@@ -18,22 +18,43 @@ const marks: [Kind, number, number][] = [
   ["hot", 640, 574], ["hot", 1103, 556], ["hot", 1053, 850], ["cold", 139, 727], ["cold", 246, 862],
 ];
 
-const furniture: { x: number; y: number; w: number; h: number; label?: string; r?: number }[] = [
-  { x: 224, y: 217, w: 66, h: 55, label: "Trash" }, { x: 326, y: 217, w: 67, h: 53 }, { x: 414, y: 217, w: 67, h: 53 },
-  { x: 812, y: 160, w: 136, h: 54, label: "EV" }, { x: 948, y: 138, w: 220, h: 76, label: "Stairs" },
-  { x: 1280, y: 328, w: 260, h: 118, label: "Guard" },
-  { x: 224, y: 446, w: 419, h: 61, label: "Sink" }, { x: 643, y: 446, w: 92, h: 61, label: "Fridge" }, { x: 737, y: 446, w: 65, h: 57 },
-  { x: 224, y: 578, w: 387, h: 97, label: "Table" }, { x: 224, y: 717, w: 511, h: 79, label: "Hood, microwave and table" },
-  { x: 48, y: 755, w: 176, h: 41, label: "A/C" }, { x: 700, y: 606, w: 35, h: 94 },
-  { x: 738, y: 628, w: 67, h: 34, label: "Table" }, { x: 738, y: 760, w: 64, h: 35 },
-  { x: 1293, y: 503, w: 122, h: 117, label: "Table" }, { x: 1293, y: 647, w: 122, h: 118, label: "Table" },
-  { x: 160, y: 797, w: 275, h: 39, label: "A/C" },
-  { x: 828, y: 916, w: 424, h: 58, label: "Sofa", r: 28 }, { x: 511, y: 940, w: 121, h: 35, label: "Table" },
+type Piece = "table" | "sofa" | "fixture" | "hvac" | "structure";
+const STYLE: Record<Piece, { fill: string; stroke: string; text: string }> = {
+  table: { fill: "#d8b98c", stroke: "#b08f60", text: "#5a4426" },
+  sofa: { fill: "#d9a198", stroke: "#b87a70", text: "#5e2f29" },
+  fixture: { fill: "#b7c7d0", stroke: "#8da2ae", text: "#2f4552" },
+  hvac: { fill: "#cfdbe3", stroke: "#9db2bd", text: "#2f4552" },
+  structure: { fill: "#6d8796", stroke: "#4f6876", text: "#ffffff" },
+};
+
+const furniture: { t: Piece; x: number; y: number; w: number; h: number; label?: string; r?: number }[] = [
+  { t: "fixture", x: 224, y: 217, w: 66, h: 55, label: "Trash" }, { t: "fixture", x: 326, y: 217, w: 67, h: 53 }, { t: "fixture", x: 414, y: 217, w: 67, h: 53 },
+  { t: "structure", x: 812, y: 160, w: 136, h: 54, label: "EV" }, { t: "structure", x: 948, y: 138, w: 220, h: 76, label: "Stairs" },
+  { t: "structure", x: 1280, y: 328, w: 260, h: 118, label: "Guard" },
+  { t: "fixture", x: 224, y: 446, w: 419, h: 61, label: "Sink" }, { t: "fixture", x: 643, y: 446, w: 92, h: 61, label: "Fridge" }, { t: "fixture", x: 737, y: 446, w: 65, h: 57 },
+  { t: "table", x: 224, y: 578, w: 387, h: 97, label: "Table" }, { t: "fixture", x: 224, y: 717, w: 511, h: 79, label: "Hood, microwave and table" },
+  { t: "hvac", x: 48, y: 755, w: 176, h: 41, label: "A/C" }, { t: "fixture", x: 700, y: 606, w: 35, h: 94 },
+  { t: "table", x: 738, y: 628, w: 67, h: 34, label: "Table" }, { t: "fixture", x: 738, y: 760, w: 64, h: 35 },
+  { t: "table", x: 1293, y: 503, w: 122, h: 117, label: "Table" }, { t: "table", x: 1293, y: 647, w: 122, h: 118, label: "Table" },
+  { t: "hvac", x: 160, y: 797, w: 275, h: 39, label: "A/C" },
+  { t: "sofa", x: 828, y: 916, w: 424, h: 58, label: "Sofa", r: 28 }, { t: "table", x: 511, y: 940, w: 121, h: 35, label: "Table" },
 ];
-const rounds: [number, number, number, string?][] = [
-  [781, 712, 41, "Couch"], [100, 836, 28], [100, 939, 28], [154, 886, 20], [1405, 898, 41, "Couch"],
+const rounds: { t: Piece; x: number; y: number; r: number; label?: string }[] = [
+  { t: "sofa", x: 781, y: 712, r: 41, label: "Couch" }, { t: "sofa", x: 100, y: 836, r: 28 }, { t: "sofa", x: 100, y: 939, r: 28 },
+  { t: "table", x: 154, y: 886, r: 20 }, { t: "sofa", x: 1405, y: 898, r: 41, label: "Couch" },
 ];
-const plants: [number, number, number][] = [[480, 822, 32], [709, 929, 30], [758, 951, 30], [1295, 949, 30], [1489, 947, 30]];
+const plants: [number, number][] = [[480, 822], [709, 929], [758, 951], [1295, 949], [1489, 947]];
+
+function Plant({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M0 4 C-20 -2 -22 -22 -4 -26 C-2 -14 -2 -6 0 4 Z" fill="#7fa878" />
+      <path d="M0 4 C20 -2 22 -22 4 -26 C2 -14 2 -6 0 4 Z" fill="#6d9a66" />
+      <path d="M0 4 C-4 -8 -2 -24 0 -32 C2 -24 4 -8 0 4 Z" fill="#8dbb85" />
+      <path d="M-14 4 H14 L10 24 H-10 Z" fill="#c9a07a" stroke="#a97f5a" strokeWidth="2" strokeLinejoin="round" />
+    </g>
+  );
+}
 
 function Icon({ kind, x, y }: { kind: Kind; x: number; y: number }) {
   const c = COLOR[kind];
@@ -79,17 +100,17 @@ export default function SensoryPlan() {
           {/* furniture */}
           {furniture.map((f, i) => (
             <g key={i}>
-              <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={f.r ?? 8} fill={ink} opacity="0.92" />
-              {f.label && <text x={f.x + f.w / 2} y={f.y + f.h / 2 + 7} textAnchor="middle" fill="#fff" fontSize={f.h < 50 ? 20 : 26} opacity="0.9">{f.label}</text>}
+              <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={f.r ?? 8} fill={STYLE[f.t].fill} stroke={STYLE[f.t].stroke} strokeWidth="2" />
+              {f.label && <text x={f.x + f.w / 2} y={f.y + f.h / 2 + 7} textAnchor="middle" fill={STYLE[f.t].text} fontSize={f.h < 50 ? 20 : 26}>{f.label}</text>}
             </g>
           ))}
-          {rounds.map(([x, y, r, label], i) => (
+          {rounds.map((c, i) => (
             <g key={i}>
-              <circle cx={x} cy={y} r={r} fill={ink} opacity="0.92" />
-              {label && <text x={x} y={y + 7} textAnchor="middle" fill="#fff" fontSize="22" opacity="0.9">{label}</text>}
+              <circle cx={c.x} cy={c.y} r={c.r} fill={STYLE[c.t].fill} stroke={STYLE[c.t].stroke} strokeWidth="2" />
+              {c.label && <text x={c.x} y={c.y + 7} textAnchor="middle" fill={STYLE[c.t].text} fontSize="22">{c.label}</text>}
             </g>
           ))}
-          {plants.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#8fb48a" stroke="#5d8a3a" strokeWidth="2" />)}
+          {plants.map(([x, y], i) => <Plant key={i} x={x} y={y} />)}
           {/* room names */}
           <g fill={ink} fontFamily="var(--font-serif, Georgia, serif)" fontSize="40" fontWeight="600">
             <text x="260" y="350">Aisle</text>

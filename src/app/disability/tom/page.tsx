@@ -41,7 +41,7 @@ export default function TomPage() {
     <div className="mx-auto max-w-5xl px-6 py-16 [&_p]:max-w-none">
       <Link href="/disability" className="font-mono text-[11px] uppercase tracking-wider text-muted hover:text-accent">← Disability</Link>
       <div className="mt-6">
-        <PageHeader wide eyebrow="TOM@Penn · 2026 – Present" title="Guided Hands, rebuilt to be quiet and affordable" lede="A low-cost, open-source version of a writing aid that turns large arm movements into precise pen control." />
+        <PageHeader wide eyebrow="TOM@Penn · 2026 – Present" title="Guided Hands: a writing aid for people with limited hand control" lede="A low-cost, open-source rebuild that turns large arm movements into precise pen control, for children and adults who cannot write by finger movement." />
       </div>
 
       <section className="grid gap-10 md:grid-cols-2">

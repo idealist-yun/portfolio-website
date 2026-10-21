@@ -153,7 +153,7 @@ export default function HeroGreeter() {
       </div>
       {v.say && (
         <span
-          className="absolute whitespace-nowrap rounded-full border border-[#c23d8c] bg-white px-3 py-1 text-[1.25rem] leading-none shadow-sm"
+          className="absolute whitespace-nowrap rounded-full border border-[#990000] bg-white px-3 py-1 text-[1.25rem] leading-none shadow-sm"
           style={{ top: H * FOOT - HEAD * v.scale, left: "78%", fontFamily: "var(--font-hand)", fontWeight: 700, color: "#1d1b18" }}
         >
           {v.say}

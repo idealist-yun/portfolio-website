@@ -267,7 +267,7 @@ const YUN: Record<YunId, YunInfo> = {
   },
 };
 const YUN_IDS = Object.keys(YUN) as YunId[];
-const yunColor = (id: YunId) => (id === "penn" ? "#c23d8c" : hallOf(YUN[id].home).color);
+const yunColor = (id: YunId) => (id === "penn" ? "#990000" : hallOf(YUN[id].home).color);
 
 type Spot = [ZoneId, "a" | "b", number];
 const ROUTES: Record<YunId, Spot[]> = {
@@ -763,7 +763,7 @@ const PROPS = buildWorld();
 
 // ------------------------------------------------------------ people
 type Kind = YunId | "you";
-const SHIRT: Record<Kind, string> = { army: "#5b7a46", care: "#6a9bff", samsung: "#eef0ff", robots: "#ff8a66", mall: "#ffd24a", penn: "#2a3f7f", you: "#ff4d6d" };
+const SHIRT: Record<Kind, string> = { army: "#5b7a46", care: "#6a9bff", samsung: "#eef0ff", robots: "#ff8a66", mall: "#ffd24a", penn: "#011f5b", you: "#ff4d6d" };
 
 export function Person({ kind, face, bob, wave }: { kind: Kind; face: 1 | -1; bob: number; wave?: boolean }) {
   const shirt = SHIRT[kind];
@@ -809,9 +809,15 @@ export function Person({ kind, face, bob, wave }: { kind: Kind; face: 1 | -1; bo
         {kind === "care" && <path d="M0,-9.5 C-3,-12.5 -3.6,-14.2 -1.8,-14.8 C-0.8,-15 0,-14.2 0,-14.2 C0,-14.2 0.8,-15 1.8,-14.8 C3.6,-14.2 3,-12.5 0,-9.5 Z" fill="#ff6b8a" />}
         {kind === "penn" && (
           <>
-            <path d="M-6.4,-24 Q0,-34 6.4,-24" fill="none" stroke="#c23d8c" strokeWidth="1.6" />
-            <circle cx="-6.6" cy="-22" r="2.2" fill="#c23d8c" />
-            <circle cx="0" cy="-12" r="2.4" fill="#d6283a" />
+            {/* everyday navy tee with a small crimson shield on the left chest, like school merch rather than a jersey */}
+            <path d="M-2.1,-17 Q0,-14.8 2.1,-17" fill="none" stroke="#f3eee2" strokeWidth="0.6" />
+            <g transform={`scale(${face} 1)`}>
+              <path d="M-4.1,-15.2 H-0.5 V-12.4 Q-0.5,-10.6 -2.3,-9.8 Q-4.1,-10.6 -4.1,-12.4 Z" fill="#990000" stroke="#ffffff" strokeWidth="0.4" strokeLinejoin="round" />
+              <path d="M-4.1,-13.6 H-0.5 M-2.3,-15.2 V-9.8" stroke="#ffffff" strokeWidth="0.4" />
+              <text x="-0.9" y="-6.6" textAnchor="middle" fontSize="2.2" fontWeight="800" letterSpacing="0.1" fill="#ffffff" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+                PENN
+              </text>
+            </g>
           </>
         )}
         {kind === "mall" && (
@@ -1714,8 +1720,8 @@ export default function ObservationRoom({
           const h = ls.length * 14 + 10;
           return (
             <g transform={`translate(${sc[0]} ${sc[1] - 52})`} pointerEvents="none">
-              <rect x={-w / 2} y={-h} width={w} height={h} rx="9" fill="#fff" stroke="#c23d8c" strokeWidth="2" />
-              <path d="M-5,0 L0,8 L5,0 Z" fill="#fff" stroke="#c23d8c" strokeWidth="2" />
+              <rect x={-w / 2} y={-h} width={w} height={h} rx="9" fill="#fff" stroke="#990000" strokeWidth="2" />
+              <path d="M-5,0 L0,8 L5,0 Z" fill="#fff" stroke="#990000" strokeWidth="2" />
               <rect x="-6" y="-2" width="12" height="4" fill="#fff" />
               {ls.map((l, i) => (
                 <text key={i} x="0" y={-h + 15 + i * 14 - 1} textAnchor="middle" fontSize="11" fontWeight={600} fill={INK} style={{ fontFamily: SANS }}>

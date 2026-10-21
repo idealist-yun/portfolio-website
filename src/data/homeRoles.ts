@@ -56,7 +56,7 @@ export const roleCards: Record<string, RoleCard> = {
     "title": "Demand dashboard (AX)",
     "tag": "Samsung",
     "line": "A self-serve demand dashboard with an AI chatbot, built solo with vibe coding.",
-    "image": "",
+    "image": "/images/home/ax-card.webp",
     "href": "/project/samsung-ax-dashboard"
   },
   "samsung-bixby-cooking-assistant": {

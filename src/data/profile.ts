@@ -18,5 +18,13 @@ export const nav = [
   { href: "/", label: "Home" },
   { href: "/project", label: "Work" },
   { href: "/research", label: "Research" },
+  { href: "/toy", label: "Toy" },
+  { href: "/disability", label: "Disability" },
   { href: "/resume", label: "Resume" },
+];
+
+// Shown under "More" in the header.
+export const moreNav = [
+  { href: "/journey", label: "Journey" },
+  { href: "/leadership", label: "Leadership" },
 ];

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Toy — Ian Lee" };
@@ -11,6 +12,7 @@ const toys = [
     status: "In development",
     image: "/images/toy/pendleton-art.jpg",
     contain: false,
+    playHref: "/toy/pendleton",
     credit: { label: "Art: official illustration of the novel, from its Tumblbug campaign", href: "https://tumblbug.com/pendleton2" },
     what: "A game I am making as a fan of a Korean web novel. You walk around the novel's academy as one of its characters, in a top-down pixel adventure that switches to 3D action for fights.",
     points: [
@@ -78,6 +80,9 @@ export default function ToyPage() {
               <ul className="mt-4 list-disc space-y-1.5 pl-5 text-[15px] leading-[1.6] text-foreground/75">
                 {t.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
+              {t.playHref && (
+                <Link href={t.playHref} className="mt-4 mr-5 inline-block rounded-full border border-foreground px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground hover:bg-foreground hover:text-background">Play in your browser →</Link>
+              )}
               {t.href && (
                 <a href={t.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-mono text-[11px] uppercase tracking-wider text-accent underline underline-offset-4">{t.linkLabel} →</a>
               )}

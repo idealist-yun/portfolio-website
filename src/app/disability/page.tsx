@@ -3,6 +3,7 @@ import Link from "next/link";
 import { whyQuote } from "@/data/concept";
 import { PageHeader } from "@/components/ui";
 import Body from "@/components/Body";
+import KanoModel from "@/components/KanoModel";
 import PageReader from "@/components/PageReader";
 import { projects } from "@/data/projects";
 import { trendPages, trendPdf, trendTitle } from "@/data/trend2023";
@@ -64,7 +65,8 @@ export default function DisabilityPage() {
         <section className="max-w-none">
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{assumption.heading}</h2>
           <div className="mt-4 h-px w-10 bg-accent" />
-          <Body items={assumption.body} alt={origin.title} />
+          <Body items={assumption.body.filter((b) => typeof b === "string")} alt={origin.title} />
+          <KanoModel />
         </section>
       </div>
 

@@ -241,21 +241,21 @@ function Visual({ i }: { i: number }) {
     );
   }
   if (i === 2) {
-    const cell = "relative aspect-[4/3] overflow-hidden rounded-lg border border-black/10 bg-white";
+    const cell = "relative aspect-square overflow-hidden rounded-lg border border-black/10 bg-white";
     const tag = "absolute right-2 top-2 rounded-full bg-[#f3eee2]/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider";
     return (
       <div className="grid gap-3">
         <div className="grid gap-3 md:grid-cols-4">
           <div className={cell}>
-            <Image src="/images/home/step2-strategy-matrix-b.jpg" alt="A fan by owner matrix with three strategies" fill sizes="(min-width: 768px) 25vw, 100vw" className="object-contain p-3" />
-            <span className={tag} style={{ color: MUTED }}>Strategy matrix</span>
+            <Image src="/images/home/step2-strategy-matrix-b.jpg" alt="A fan by owner matrix with three strategies" fill sizes="(min-width: 768px) 25vw, 100vw" className="object-contain px-3 pb-10 pt-3" />
+            <span className="absolute bottom-2 left-2 rounded-full bg-[#f3eee2]/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider" style={{ color: MUTED }}>Strategy matrix</span>
           </div>
           <div className={cell}>
-            <Image src="/images/full/starfield-existing-branch-09.jpg" alt="Customer routes across the floors of a mall, added brands and existing brands" fill sizes="(min-width: 768px) 25vw, 100vw" className="object-contain p-3" />
-            <span className={tag} style={{ color: MUTED }}>Where the added brands go</span>
+            <Image src="/images/home/step3-floor-model.jpg" alt="Customer routes across the floors of a mall, added brands and existing brands" fill sizes="(min-width: 768px) 25vw, 100vw" className="object-contain px-2 pb-9 pt-2" />
+            <span className="absolute bottom-2 left-2 rounded-full bg-[#f3eee2]/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider" style={{ color: MUTED }}>Where the added brands go</span>
           </div>
-          <div className="relative aspect-[1500/803] overflow-hidden rounded-lg border border-black/10 bg-[#fbf8ef] md:col-span-2 md:aspect-auto md:min-h-0">
-            <div className="flex h-full w-full items-center"><BixbyStrategyBoard /></div>
+          <div className="relative aspect-[1774/887] overflow-hidden rounded-lg border border-black/10 bg-white md:col-span-2 md:aspect-auto md:min-h-0">
+            <Image src="/images/home/bixby-concept.webp" alt="A cooking assistant concept: archive recipes, sync them to the fridge, and let it speak the next step while the cook's hands are busy" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain" />
           </div>
         </div>
         <div className="relative overflow-hidden rounded-lg border border-black/10 bg-white p-3 sm:p-5">

@@ -64,7 +64,7 @@ export const roleCards: Record<string, RoleCard> = {
     "title": "Bixby cooking assistant",
     "tag": "Samsung",
     "line": "A hands-free voice cooking assistant for screen-based fridges, proposed after finding why the screen went unused.",
-    "image": "",
+    "image": "/images/home/bixby-scene.webp",
     "href": "/project/samsung-bixby-cooking-assistant"
   },
   "samsung-brand-fandom": {

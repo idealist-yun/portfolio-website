@@ -68,6 +68,11 @@ export default function DisabilityPage() {
           <Body items={assumption.body.filter((b) => typeof b === "string")} alt={origin.title} />
           <KanoModel />
         </section>
+        <section className="max-w-none">
+          <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{example.heading}</h2>
+          <div className="mt-4 h-px w-10 bg-accent" />
+          <Body items={example.body} alt={origin.title} />
+        </section>
       </div>
 
       <h2 className="mt-14 font-serif text-2xl text-foreground">Projects, in order</h2>
@@ -86,11 +91,6 @@ export default function DisabilityPage() {
                     <Body items={bookIntro} alt={origin.title} />
                   </div>
                   <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />
-                  <div className="mt-8 max-w-none">
-                    <h4 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{example.heading}</h4>
-                    <div className="mt-4 h-px w-10 bg-accent" />
-                    <Body items={example.body} alt={origin.title} />
-                  </div>
                 </div>
               )}
             </div>

@@ -54,9 +54,18 @@ export default function GreenhousePage() {
             <p className="mt-5 text-[18px] leading-[1.7] text-foreground/80">
               I walked through the Greenhouse, the kitchen, the aisle and the table area and marked what I noticed: noise, smell, visual disturbance, crowding and temperature. Each note sits where it happened, on the floor plan and on photos of the spaces.
             </p>
-            <div className="mt-6"><SensoryPlan /></div>
-            <PageReader single title="Sensory & social map: annotated views" pages={[2, 3, 4, 5, 6].map((n) => `/images/greenhouse/sensory-${n}.jpg`)} />
-            <p className="mt-2 text-sm text-muted">Annotated views: entrance to the Greenhouse, entrance to the kitchen, the table, the couch and the hidden couch. Swipe or use the arrows.</p>
+            <PageReader
+              single
+              title="Sensory & social map"
+              slides={[
+                <SensoryPlan key="plan" bare />,
+                ...[2, 3, 4, 5, 6].map((n) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={n} src={`/images/greenhouse/sensory-${n}.jpg`} alt="Annotated photo of a Greenhouse area with sensory and social notes" className="h-auto w-full bg-white" />
+                )),
+              ]}
+            />
+            <p className="mt-2 text-sm text-muted">The floor plan with five sensory and social layers, then annotated views: entrance to the Greenhouse, entrance to the kitchen, the table, the couch and the hidden couch. Swipe or use the arrows.</p>
           </div>
 
           <figure>

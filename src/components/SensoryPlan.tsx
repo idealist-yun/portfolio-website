@@ -81,11 +81,11 @@ const legend: { kind: Kind; label: string }[] = [
   { kind: "cold", label: "Cool" },
 ];
 
-export default function SensoryPlan() {
+export default function SensoryPlan({ bare = false }: { bare?: boolean }) {
   const ink = "#1f4a5c";
   return (
     <figure>
-      <div className="overflow-hidden rounded-lg border border-border bg-[#fbf8f1] p-3 sm:p-5">
+      <div className={`overflow-hidden bg-[#fbf8f1] p-3 sm:p-5 ${bare ? "" : "rounded-lg border border-border"}`}>
         <svg viewBox="0 0 1620 1040" className="h-auto w-full" role="img" aria-label="Floor plan of the Greenhouse area marked with noise, smell, visual, crowd and temperature spots.">
           {/* zones */}
           <rect x="48" y="80" width="1120" height="137" fill="#fffdf7" stroke={ink} strokeWidth="2" />
@@ -135,7 +135,7 @@ export default function SensoryPlan() {
           ))}
         </ul>
       </div>
-      <figcaption className="mt-2 text-sm text-muted">Floor plan with the five sensory and social layers: where it is loud, smelly, visually busy, crowded, warm or cool.</figcaption>
+      {!bare && <figcaption className="mt-2 text-sm text-muted">Floor plan with the five sensory and social layers: where it is loud, smelly, visually busy, crowded, warm or cool.</figcaption>}
     </figure>
   );
 }

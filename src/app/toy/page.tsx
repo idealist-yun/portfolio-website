@@ -86,7 +86,7 @@ export default function ToyPage() {
                 <Link href={t.playHref} className="mt-4 mr-5 inline-block rounded-full border border-foreground px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground hover:bg-foreground hover:text-background">{t.playLabel ?? "Play in your browser"} →</Link>
               )}
               {t.href && (
-                <a href={t.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-mono text-[11px] uppercase tracking-wider text-accent underline underline-offset-4">{t.linkLabel} →</a>
+                <a href={t.href} target="_blank" rel="noopener noreferrer" className="mt-4 mr-5 inline-block rounded-full border border-foreground px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground hover:bg-foreground hover:text-background">{t.linkLabel} →</a>
               )}
               <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-muted">{t.tools}</p>
             </div>

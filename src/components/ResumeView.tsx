@@ -277,15 +277,7 @@ export default function ResumeView() {
   const [version, setVersion] = useState<Version>("full");
   const cur = versions.find((v) => v.id === version)!;
 
-  const pick = (v: (typeof versions)[number]) => {
-    setVersion(v.id);
-    const a = document.createElement("a");
-    a.href = v.file;
-    a.download = "";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  };
+  const pick = (v: (typeof versions)[number]) => setVersion(v.id);
 
   return (
     <>
@@ -295,7 +287,7 @@ export default function ResumeView() {
           {profile.location} | {profile.email} | {profile.phone} | idealist-sangyun-lee.vercel.app
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs uppercase tracking-wider text-muted">Pick a version · downloads and reshapes the page</span>
+          <span className="mr-1 text-xs uppercase tracking-wider text-muted">Pick a version to reshape the page</span>
         </div>
         <div role="tablist" aria-label="Resume version" className="mt-2 flex flex-wrap gap-2">
           {versions.map((v) => (
@@ -319,12 +311,18 @@ export default function ResumeView() {
             Email me
           </a>
         </div>
-        <p className="mt-4 text-sm text-muted">
-          Showing the <span className="font-medium text-foreground">{cur.label}</span> version. {cur.blurb}{" "}
-          <a href={cur.file} download className="text-accent underline underline-offset-4">
-            Download again (PDF)
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-sm text-muted">
+            Showing the <span className="font-medium text-foreground">{cur.label}</span> version. {cur.blurb}
+          </p>
+          <a
+            href={cur.file}
+            download
+            className="rounded-full border border-foreground px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground transition-colors hover:bg-foreground hover:text-background"
+          >
+            Download PDF ↓
           </a>
-        </p>
+        </div>
       </div>
 
       <div key={version} className="animate-[resumeIn_.35s_ease-out]">

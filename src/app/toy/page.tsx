@@ -37,14 +37,17 @@ const toys = [
   {
     title: "dots.mag",
     kind: "Magazine",
-    status: "In production",
-    image: "/images/toy/dotsmag.jpg",
+    status: "Issue 01 live",
+    image: "/images/toy/dotsmag-site.jpg",
     contain: false,
-    what: "A magazine about business, design and engineering, made with a student crew. The first issue looks at the mobility industry. It is planned as a properly published issue with an ISBN, with a sleek but kitschy tone.",
+    href: "https://courtney-shin.github.io/gru-up-wireframe-1/index.html",
+    linkLabel: "Visit dots mag",
+    what: "A magazine about business, design and engineering, made by GRU alumni with the Service Design Lab at Sungkyunkwan University and published twice a year. Its line is \u201ceverything starts from a dot.\u201d Issue 01 (June 2026) looks at how the vehicle industry changes, from racing culture to the software-defined vehicle.",
     points: [
       "Each article follows one research template: a question, evidence and method, a visual, and a conclusion",
       "Topics include F1 as the industry's lab, what makes a brand feel luxurious, whether electric cars really pay off and how much people would pay for an AI taxi",
       "Written by undergraduates, with feedback and direction from me",
+      "The magazine has its own site, with Korean and English versions",
     ],
     tools: "Editorial · Research · Design",
   },
@@ -67,6 +70,9 @@ export default function ToyPage() {
               <ul className="mt-4 list-disc space-y-1.5 pl-5 text-[15px] leading-[1.6] text-foreground/75">
                 {t.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
+              {t.href && (
+                <a href={t.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-mono text-[11px] uppercase tracking-wider text-accent underline underline-offset-4">{t.linkLabel} →</a>
+              )}
               <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-muted">{t.tools}</p>
             </div>
           </li>

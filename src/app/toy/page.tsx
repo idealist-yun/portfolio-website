@@ -9,7 +9,7 @@ const toys = [
     title: "Pendleton Revolution",
     kind: "Fan game",
     status: "In development",
-    image: "/images/toy/pendleton.jpg",
+    image: "/images/toy/pendleton-sprites.jpg",
     contain: false,
     what: "A game I am making as a fan of a Korean web novel. You walk around the novel's academy as one of its characters, in a top-down pixel adventure that switches to 3D action for fights.",
     points: [

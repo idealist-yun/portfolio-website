@@ -140,6 +140,59 @@ export default function GreenhousePage() {
           Drag to rotate · scroll to zoom · tap a red dot for a photo · not to scale
         </p>
       </section>
+
+      <section className="px-6 pb-24 pt-14">
+        <div className="mx-auto max-w-5xl space-y-12">
+          <div>
+            <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">How the redesign was reasoned</h2>
+            <div className="mt-4 h-px w-10 bg-accent" />
+            <p className="mt-5 text-[18px] leading-[1.7] text-foreground/80">
+              The Greenhouse today has no clear reason to enter and stay. Residents told us that when someone is already there, walking in feels like an intrusion. So the redesign does not add one more function. It changes what each corner is for, and where its seats are looking.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="font-serif text-2xl text-foreground">1. What the research said</h3>
+            <ul className="mt-4 list-disc space-y-3 pl-6 text-[18px] leading-[1.7] text-foreground/80">
+              <li><strong className="font-semibold text-foreground">Purpose is unclear.</strong> Most residents spend time outside their rooms to study and to meet friends. The Greenhouse does not obviously offer either.</li>
+              <li><strong className="font-semibold text-foreground">Distance is a choice.</strong> In card sorting, students wanted to pick their social distance in a shared space: alone, alone together, one-to-one or a small group.</li>
+              <li><strong className="font-semibold text-foreground">The vibe they want.</strong> Warm, lived-in, cozy, connected to nature. They avoided rooms that feel empty, formal or overly polished.</li>
+              <li><strong className="font-semibold text-foreground">Closing a door is not enough.</strong> In rapid prototyping, a closed door cut the noise but not the visual disturbance. The glass boundary toward the guard desk, the gaps in planting and people walking past outside kept breaking concentration.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-serif text-2xl text-foreground">2. The principle</h3>
+            <p className="mt-4 text-[18px] leading-[1.7] text-foreground/80">
+              Control visual exposure and social intensity, not only noise. Direct views toward nature or toward one another, not toward passing people. Where nature acts as a visual buffer, seats look outward. Where the guard desk or foot traffic is exposed, seats look inward or are screened.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="font-serif text-2xl text-foreground">3. How each zone was reassigned</h3>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {[
+                { name: "Social space", move: "Study, meals and events share the space. The two white tables are turned and set in a row with chairs on the north side, so seated people look toward the greenhouse. The navy laundry cart is removed, and the tables keep their wheels for event layouts. A black curtain on the glass toward the guard desk is closed by default." },
+                { name: "Hidden space", move: "A small-group room for two or three people, with three chairs along the west glass facing a movable screen. Giving it a clear purpose answers the worry that a group already inside makes it unwelcome. A curtain at the edge opens and closes it." },
+                { name: "Reading station", move: "A one-person corner in the south-east, with a bean bag, a side panel and a shelf overhead. A deep canopy and a white screen on the glass mean no eye contact with people outside." },
+                { name: "Guard boundary", move: "Not an activity zone but a support: a curtain between the social table and the guard desk that softens movement and eye contact without removing the guard's presence." },
+              ].map((z) => (
+                <div key={z.name} className="rounded-lg border border-border p-5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent">{z.name}</p>
+                  <p className="mt-2 text-[16px] leading-[1.65] text-foreground/80">{z.move}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-serif text-2xl text-foreground">Still open</h3>
+            <p className="mt-4 text-[18px] leading-[1.7] text-foreground/80">
+              The central sofa area has no defined role yet, and it is the natural place for a one-to-one seat. Study seating is limited, and the warm, lived-in feeling is weaker than the research asked for. Screens that block eye contact also block the view of plants, so how to separate the two is still being worked out.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

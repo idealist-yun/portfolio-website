@@ -28,6 +28,8 @@ const toys = [
     status: "Working prototype",
     image: "/images/toy/tradingagents.jpg",
     contain: false,
+    playHref: "/toy/tradingagents",
+    playLabel: "Try the demo",
     what: "A small team of AI analysts that researches a stock the way a trading desk would, then writes up a BUY, HOLD or SELL view with its reasons. It is deliberately not an auto-trading bot: the output is a research note that a person reads and judges.",
     points: [
       "Analysts for market data, technicals, fundamentals and sentiment each score the stock",
@@ -81,7 +83,7 @@ export default function ToyPage() {
                 {t.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
               {t.playHref && (
-                <Link href={t.playHref} className="mt-4 mr-5 inline-block rounded-full border border-foreground px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground hover:bg-foreground hover:text-background">Play in your browser →</Link>
+                <Link href={t.playHref} className="mt-4 mr-5 inline-block rounded-full border border-foreground px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground hover:bg-foreground hover:text-background">{t.playLabel ?? "Play in your browser"} →</Link>
               )}
               {t.href && (
                 <a href={t.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-mono text-[11px] uppercase tracking-wider text-accent underline underline-offset-4">{t.linkLabel} →</a>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090706">
+    <title>TradingAgents Lite</title>
+    <link rel="stylesheet" href="app.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <a class="brand" href="#floor" aria-label="TradingAgents Lite Agent Floor">
+          <span class="brand-mark" aria-hidden="true">TA</span>
+          <span><strong>TradingAgents Lite</strong><small>Portfolio Research Desk</small></span>
+        </a>
+        <nav id="view-tabs" class="view-tabs" aria-label="화면 선택">
+          <button class="active" data-view="floor">Agent Floor</button>
+          <button data-view="portfolio">포트폴리오</button>
+          <button data-view="research">리서치</button>
+        </nav>
+        <form id="portfolio-form" class="refresh-form">
+          <input id="portfolio-path" value="portfolio.json" type="hidden">
+          <span id="global-updated" class="updated-label">데이터 대기</span>
+          <button type="submit" class="refresh-button" title="최신 데이터로 다시 분석" aria-label="최신 데이터로 다시 분석">
+            <span aria-hidden="true">↻</span><span>새로 분석</span>
+          </button>
+        </form>
+      </header>
+
+      <section id="floor-view" class="app-view active" data-view-panel="floor">
+        <header class="view-heading floor-heading">
+          <div>
+            <p class="eyebrow">Live Multi-Agent Simulation</p>
+            <h1 id="floor-title">Agent Floor</h1>
+          </div>
+          <div class="floor-actions">
+            <button id="replay-floor" class="icon-command" type="button" title="현재 종목 분석 과정 다시 보기" aria-label="현재 종목 분석 과정 다시 보기">↻</button>
+            <button id="queue-toggle" class="command-button" type="button">전체 종목 실행</button>
+          </div>
+        </header>
+
+        <section class="game-console" aria-label="2D Agent Floor">
+          <div class="game-toolbar">
+            <div class="security-readout">
+              <span id="floor-market">--</span>
+              <strong id="floor-security">분석 대기</strong>
+              <small id="floor-signal">데이터를 불러오는 중입니다</small>
+            </div>
+            <div id="floor-progress" class="floor-progress" aria-label="분석 단계"></div>
+            <div class="market-readout">
+              <span id="floor-source">시장 데이터 대기</span>
+              <strong id="floor-market-state">CONNECTING</strong>
+            </div>
+          </div>
+
+          <div class="game-layout">
+            <div class="game-viewport" aria-label="에이전트 사무실 게임 화면">
+              <div id="agent-floor" class="agent-floor"></div>
+            </div>
+            <aside id="agent-inspector" class="agent-inspector" aria-live="polite">
+              <div class="inspector-head">
+                <span id="inspector-kicker">AGENT CONSOLE</span>
+                <strong id="inspector-title">에이전트를 선택하세요</strong>
+              </div>
+              <p id="inspector-summary">캐릭터를 클릭하면 담당 분석과 근거를 확인할 수 있습니다.</p>
+              <div id="inspector-metrics" class="inspector-metrics"></div>
+              <ul id="inspector-list"></ul>
+              <div class="live-feed">
+                <span>LIVE DESK FEED</span>
+                <ul id="floor-feed"></ul>
+              </div>
+            </aside>
+          </div>
+
+          <footer class="queue-console">
+            <div class="queue-label"><span>ANALYSIS QUEUE</span><strong id="queue-count">0 종목</strong></div>
+            <div id="floor-queue" class="floor-queue"></div>
+          </footer>
+        </section>
+      </section>
+
+      <section id="portfolio-view" class="app-view" data-view-panel="portfolio" hidden>
+        <header class="view-heading">
+          <div><p class="eyebrow">Portfolio Control</p><h1>포트폴리오</h1></div>
+        </header>
+        <section class="summary-grid" id="summary-grid">
+          <article class="metric"><span>분석 종목</span><strong id="metric-count">0</strong></article>
+          <article class="metric"><span>우선 점검</span><strong id="metric-review">0</strong></article>
+          <article class="metric"><span>추가매수 후보</span><strong id="metric-buy">0</strong></article>
+          <article class="metric"><span>업데이트</span><strong id="metric-loaded">-</strong></article>
+        </section>
+        <section class="portfolio-workspace">
+          <div class="portfolio-toolbar">
+            <div id="filter-tabs" class="filter-tabs" aria-label="종목 필터">
+              <button class="active" data-filter="all">전체</button>
+              <button data-filter="review">우선 점검</button>
+              <button data-filter="buy">추가/진입</button>
+              <button data-filter="profit">수익 보호</button>
+            </div>
+            <p>신호강도는 예측 확률이 아니라 현재 지표가 한쪽으로 기운 정도입니다.</p>
+          </div>
+          <div class="position-table-head" aria-hidden="true">
+            <span>종목</span><span>현재가 / 평단</span><span>손익</span><span>전고점 대비</span><span>판단</span>
+          </div>
+          <div id="holdings-list" class="position-list"></div>
+          <div class="candidate-divider"><span>관심 종목</span></div>
+          <div id="candidates-list" class="position-list"></div>
+        </section>
+      </section>
+
+      <section id="research-view" class="app-view" data-view-panel="research" hidden>
+        <header class="view-heading">
+          <div><p class="eyebrow">Research Workspace</p><h1 id="selected-title">상세 리서치</h1></div>
+          <span class="action-pill" id="selected-action">WAIT</span>
+        </header>
+        <section class="research-layout">
+          <aside class="research-nav">
+            <div class="panel-label"><span>종목 선택</span><strong>분석 목록</strong></div>
+            <div id="research-security-list" class="research-security-list"></div>
+          </aside>
+          <section class="research-main">
+            <div class="research-chart-panel">
+              <div><span>PRICE / MA20 / MA60</span><strong id="research-chart-title">가격 차트</strong></div>
+              <canvas id="research-chart" aria-label="선택 종목 가격 차트"></canvas>
+            </div>
+            <div id="workflow" class="workflow"></div>
+            <div class="debate-grid">
+              <article><h2>긍정 근거</h2><ul id="bull-list"></ul></article>
+              <article><h2>위험 요인</h2><ul id="bear-list"></ul></article>
+            </div>
+          </section>
+          <section class="detail-panel">
+            <div id="detail-tabs" class="detail-tabs" aria-label="상세 보기">
+              <button class="active" data-view="brief">요약</button>
+              <button data-view="tasks">오늘 할 일</button>
+              <button data-view="report">전체 리포트</button>
+            </div>
+            <section id="brief-output" class="brief-output"><p>분석 데이터를 불러오는 중입니다.</p></section>
+            <section id="tasks-output" class="tasks-output" hidden></section>
+            <pre id="detail-output" hidden>분석 데이터를 불러오는 중입니다.</pre>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

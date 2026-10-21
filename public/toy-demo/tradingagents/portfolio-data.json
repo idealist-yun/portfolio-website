@@ -1,0 +1,1601 @@
+{
+  "portfolio": "portfolio.example.json",
+  "generatedAt": "2026-10-21T19:17:33",
+  "results": [
+    {
+      "ticker": "005930",
+      "market": "KR",
+      "name": "Samsung Electronics",
+      "bucket": "holding",
+      "action": "BUY",
+      "confidence": 0.6642955387422739,
+      "latestClose": 145.4,
+      "shares": 20.0,
+      "averageCost": 73000.0,
+      "pnlPct": -0.9980082191780822,
+      "pnlAmount": -1457092.0,
+      "nextAction": "제한적 추가매수 검토",
+      "targetWeightPct": 10.0,
+      "thesis": "Semiconductor cycle recovery candidate already held.",
+      "notes": "Replace sample CSV with real KR price data before relying on the comment.",
+      "targetPrice": null,
+      "stopLossPrice": null,
+      "targetReturnPct": null,
+      "maxAddAmount": null,
+      "holdingPeriod": null,
+      "concern": null,
+      "summary": [
+        "다음 행동은 '제한적 추가매수 검토'입니다.",
+        "현재 손익률은 -99.8%이며, 평균단가 기준으로 판단합니다.",
+        "현재가는 데이터 기간 전고점(2026-03-30) 대비 0.0% 낮습니다.",
+        "20일 평균이 60일 평균 위에 있어 중기 추세는 상대적으로 우호적입니다."
+      ],
+      "checklist": [
+        "목표가 또는 목표 수익률을 입력하기",
+        "손절 기준 가격을 입력하기",
+        "보유 기간을 단기/중기/장기 중 하나로 정하기",
+        "이 종목에서 가장 걱정되는 리스크 1개를 적기",
+        "손실 원인이 시장 전체인지, 종목 고유 이슈인지 분리하기",
+        "한 번에 매수하지 말고 2~3회 분할 기준 정하기"
+      ],
+      "financialChecks": [
+        "최근 분기 매출과 영업이익이 전년 대비 성장했는지 확인",
+        "PER/PBR/PSR이 동종 업계 평균보다 과도하게 높은지 확인",
+        "부채비율, 현금흐름, 가이던스 하향 여부 확인",
+        "전자공시 또는 IR 자료에서 최근 수주/실적 코멘트 확인",
+        "밸류에이션 부담이 추가매수를 정당화하는지 숫자로 확인"
+      ],
+      "newsChecks": [
+        "최근 헤드라인 확인: Samsung, SK Hynix upgrade China plants under U.S. export curbs",
+        "최근 헤드라인 확인: Samsung, SK Hynix upgrade China plants to make advanced memory chips - Reuters",
+        "최근 헤드라인 확인: SK Hynix And Samsung Upgrade China Memory Plants To Counter Local AI Rivals",
+        "아직 입력한 우려 사항이 없으므로 리스크 메모를 먼저 작성"
+      ],
+      "fundamentals": {
+        "available": false,
+        "reason": "Yahoo Finance 재무 요약 연결 실패: HTTP Error 401: Unauthorized"
+      },
+      "headlines": [
+        "Samsung, SK Hynix upgrade China plants under U.S. export curbs",
+        "Samsung, SK Hynix upgrade China plants to make advanced memory chips - Reuters",
+        "SK Hynix And Samsung Upgrade China Memory Plants To Counter Local AI Rivals",
+        "Micron Is Making Record Profits. Its Taiwan Workers Are Walking Out",
+        "What it’s like to use the iPhone Duo for a week"
+      ],
+      "communityPosts": [],
+      "communityFeed": {
+        "available": false,
+        "source": "KR market",
+        "posts": [],
+        "reason": "미국 커뮤니티 피드는 US 종목에만 연결합니다."
+      },
+      "dataSource": "data/sample_prices.csv",
+      "priceSeries": [
+        {
+          "date": "2026-01-02",
+          "close": 101.0
+        },
+        {
+          "date": "2026-01-05",
+          "close": 102.2
+        },
+        {
+          "date": "2026-01-06",
+          "close": 102.8
+        },
+        {
+          "date": "2026-01-07",
+          "close": 103.4
+        },
+        {
+          "date": "2026-01-08",
+          "close": 102.9
+        },
+        {
+          "date": "2026-01-09",
+          "close": 104.6
+        },
+        {
+          "date": "2026-01-12",
+          "close": 105.5
+        },
+        {
+          "date": "2026-01-13",
+          "close": 105.9
+        },
+        {
+          "date": "2026-01-14",
+          "close": 106.6
+        },
+        {
+          "date": "2026-01-15",
+          "close": 107.8
+        },
+        {
+          "date": "2026-01-16",
+          "close": 107.2
+        },
+        {
+          "date": "2026-01-20",
+          "close": 109.0
+        },
+        {
+          "date": "2026-01-21",
+          "close": 109.8
+        },
+        {
+          "date": "2026-01-22",
+          "close": 110.5
+        },
+        {
+          "date": "2026-01-23",
+          "close": 111.1
+        },
+        {
+          "date": "2026-01-26",
+          "close": 111.8
+        },
+        {
+          "date": "2026-01-27",
+          "close": 112.5
+        },
+        {
+          "date": "2026-01-28",
+          "close": 112.0
+        },
+        {
+          "date": "2026-01-29",
+          "close": 113.6
+        },
+        {
+          "date": "2026-01-30",
+          "close": 114.7
+        },
+        {
+          "date": "2026-02-02",
+          "close": 115.1
+        },
+        {
+          "date": "2026-02-03",
+          "close": 116.2
+        },
+        {
+          "date": "2026-02-04",
+          "close": 115.7
+        },
+        {
+          "date": "2026-02-05",
+          "close": 117.4
+        },
+        {
+          "date": "2026-02-06",
+          "close": 118.5
+        },
+        {
+          "date": "2026-02-09",
+          "close": 118.9
+        },
+        {
+          "date": "2026-02-10",
+          "close": 119.4
+        },
+        {
+          "date": "2026-02-11",
+          "close": 120.5
+        },
+        {
+          "date": "2026-02-12",
+          "close": 120.9
+        },
+        {
+          "date": "2026-02-13",
+          "close": 121.7
+        },
+        {
+          "date": "2026-02-17",
+          "close": 122.4
+        },
+        {
+          "date": "2026-02-18",
+          "close": 123.6
+        },
+        {
+          "date": "2026-02-19",
+          "close": 124.1
+        },
+        {
+          "date": "2026-02-20",
+          "close": 125.5
+        },
+        {
+          "date": "2026-02-23",
+          "close": 125.9
+        },
+        {
+          "date": "2026-02-24",
+          "close": 126.8
+        },
+        {
+          "date": "2026-02-25",
+          "close": 127.6
+        },
+        {
+          "date": "2026-02-26",
+          "close": 128.4
+        },
+        {
+          "date": "2026-02-27",
+          "close": 129.7
+        },
+        {
+          "date": "2026-03-02",
+          "close": 130.4
+        },
+        {
+          "date": "2026-03-03",
+          "close": 131.2
+        },
+        {
+          "date": "2026-03-04",
+          "close": 131.8
+        },
+        {
+          "date": "2026-03-05",
+          "close": 132.6
+        },
+        {
+          "date": "2026-03-06",
+          "close": 133.2
+        },
+        {
+          "date": "2026-03-09",
+          "close": 133.9
+        },
+        {
+          "date": "2026-03-10",
+          "close": 134.4
+        },
+        {
+          "date": "2026-03-11",
+          "close": 135.3
+        },
+        {
+          "date": "2026-03-12",
+          "close": 135.8
+        },
+        {
+          "date": "2026-03-13",
+          "close": 136.9
+        },
+        {
+          "date": "2026-03-16",
+          "close": 137.5
+        },
+        {
+          "date": "2026-03-17",
+          "close": 138.4
+        },
+        {
+          "date": "2026-03-18",
+          "close": 138.9
+        },
+        {
+          "date": "2026-03-19",
+          "close": 139.8
+        },
+        {
+          "date": "2026-03-20",
+          "close": 140.4
+        },
+        {
+          "date": "2026-03-23",
+          "close": 141.1
+        },
+        {
+          "date": "2026-03-24",
+          "close": 141.8
+        },
+        {
+          "date": "2026-03-25",
+          "close": 142.6
+        },
+        {
+          "date": "2026-03-26",
+          "close": 143.3
+        },
+        {
+          "date": "2026-03-27",
+          "close": 144.5
+        },
+        {
+          "date": "2026-03-30",
+          "close": 145.4
+        }
+      ],
+      "agentFloor": [
+        {
+          "name": "시장 데이터",
+          "role": "terminal",
+          "detail": "최신 가격 수신 완료",
+          "status": "complete"
+        },
+        {
+          "name": "기술 분석가",
+          "role": "chart",
+          "detail": "기술적 추세는 우호적입니다.",
+          "status": "approved"
+        },
+        {
+          "name": "심리 분석가",
+          "role": "pulse",
+          "detail": "단기 가격/거래량 흐름은 긍정적입니다.",
+          "status": "approved"
+        },
+        {
+          "name": "재무 분석가",
+          "role": "ledger",
+          "detail": "아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.",
+          "status": "approved"
+        },
+        {
+          "name": "Bull 리서처",
+          "role": "bull",
+          "detail": "긍정 점수 1.99",
+          "status": "complete"
+        },
+        {
+          "name": "Bear 리서처",
+          "role": "bear",
+          "detail": "부정 점수 0.00",
+          "status": "complete"
+        },
+        {
+          "name": "트레이더",
+          "role": "trade",
+          "detail": "긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다.",
+          "status": "complete"
+        },
+        {
+          "name": "리스크 매니저",
+          "role": "shield",
+          "detail": "승인",
+          "status": "approved"
+        },
+        {
+          "name": "펀드매니저",
+          "role": "manager",
+          "detail": "최종 판단 BUY",
+          "status": "final"
+        }
+      ],
+      "tags": [
+        "제한적 추가매수 검토",
+        "손실 점검",
+        "중기 추세 우호"
+      ],
+      "reportPath": "reports/2026-10-21/005930.md",
+      "snapshot": {
+        "sma20": 137.94,
+        "sma60": 122.70666666666666,
+        "momentum20": 0.11503067484662576,
+        "momentum60": 0.43960396039603966,
+        "drawdown60": 0.005565862708719799,
+        "high60": 145.4,
+        "high60Date": "2026-03-30",
+        "dropFrom60High": 0.0,
+        "high120": 145.4,
+        "high120Date": "2026-03-30",
+        "dropFrom120High": 0.0,
+        "periodHigh": 145.4,
+        "periodHighDate": "2026-03-30",
+        "dropFromPeriodHigh": 0.0,
+        "daysSincePeriodHigh": 0,
+        "volatility60": 0.00431383651999838,
+        "volumePressure": 0.1572338830584708
+      },
+      "workflow": [
+        {
+          "stage": "Analyst Team",
+          "status": "complete",
+          "detail": "3개 리포트 생성"
+        },
+        {
+          "stage": "Bull/Bear Debate",
+          "status": "complete",
+          "detail": "긍정 근거가 우세합니다."
+        },
+        {
+          "stage": "Trader",
+          "status": "complete",
+          "detail": "긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다."
+        },
+        {
+          "stage": "Risk Manager",
+          "status": "approved",
+          "detail": "에이전트 평균 점수 0.66; 최근 최대 낙폭 0.56%"
+        },
+        {
+          "stage": "Fund Manager",
+          "status": "final",
+          "detail": "BUY"
+        }
+      ],
+      "reports": [
+        {
+          "agent": "technical_analyst",
+          "score": 1.0,
+          "thesis": "기술적 추세는 우호적입니다.",
+          "evidence": [
+            "최근 종가 145.40, 20일 이동평균 137.94",
+            "20일 이동평균 137.94, 장기 이동평균 126.39",
+            "20일 모멘텀 11.50%"
+          ],
+          "risks": []
+        },
+        {
+          "agent": "sentiment_analyst",
+          "score": 0.6857461024498885,
+          "thesis": "단기 가격/거래량 흐름은 긍정적입니다.",
+          "evidence": [
+            "최근 9거래일 중 9일이 전일 대비 상승 마감",
+            "최근 거래량은 평균 대비 8.6%"
+          ],
+          "risks": [
+            "현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요."
+          ]
+        },
+        {
+          "agent": "fundamentals_analyst",
+          "score": 0.30714051377693324,
+          "thesis": "아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.",
+          "evidence": [
+            "최근 최대 낙폭 0.56%",
+            "실현 일간 변동성 0.43%"
+          ],
+          "risks": [
+            "재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다."
+          ]
+        }
+      ],
+      "bullPoints": [
+        "최근 종가 145.40, 20일 이동평균 137.94",
+        "20일 이동평균 137.94, 장기 이동평균 126.39",
+        "최근 9거래일 중 9일이 전일 대비 상승 마감",
+        "최근 거래량은 평균 대비 8.6%"
+      ],
+      "bearPoints": [
+        "현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.",
+        "재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다."
+      ],
+      "markdown": "# 005930 (Samsung Electronics) 판단: 추가매수/진입 검토\n\n- 시장: KR\n- 신호강도: 66%\n- 판단 근거: 긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다.\n- 제안 최대 비중: 10%\n- 손절 기준: 8%\n- 투자 가설: Semiconductor cycle recovery candidate already held.\n\n## 시장 참고사항\n- 한국 종목은 데이터 제공자에 따라 .KS/.KQ 같은 거래소 접미사가 필요할 수 있습니다.\n- 매매 전 공시, 유동성, 외국인/기관 수급을 별도로 확인하세요.\n\n## 애널리스트 리포트\n\n### technical_analyst\n- 점수: 1.00\n- 요약: 기술적 추세는 우호적입니다.\n- 근거:\n  - 최근 종가 145.40, 20일 이동평균 137.94\n  - 20일 이동평균 137.94, 장기 이동평균 126.39\n  - 20일 모멘텀 11.50%\n\n### sentiment_analyst\n- 점수: 0.69\n- 요약: 단기 가격/거래량 흐름은 긍정적입니다.\n- 근거:\n  - 최근 9거래일 중 9일이 전일 대비 상승 마감\n  - 최근 거래량은 평균 대비 8.6%\n- 위험 요인:\n  - 현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.\n\n### fundamentals_analyst\n- 점수: 0.31\n- 요약: 아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.\n- 근거:\n  - 최근 최대 낙폭 0.56%\n  - 실현 일간 변동성 0.43%\n- 위험 요인:\n  - 재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다.\n\n## 긍정/부정 토론\n- 요약: 긍정 근거가 우세합니다.\n- 긍정 점수: 1.99\n- 부정 점수: 0.00\n- 긍정 근거:\n  - 최근 종가 145.40, 20일 이동평균 137.94\n  - 20일 이동평균 137.94, 장기 이동평균 126.39\n  - 최근 9거래일 중 9일이 전일 대비 상승 마감\n  - 최근 거래량은 평균 대비 8.6%\n- 위험 요인:\n  - 현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.\n  - 재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다.\n\n## 리스크 점검\n- 에이전트 평균 점수 0.66\n- 최근 최대 낙폭 0.56%\n\n## 판단이 틀렸다고 볼 조건\n- 가격이 설정한 손절 기준 아래에서 마감\n- 다음 점검에서 에이전트 합의 점수가 0 아래로 하락\n- 새로운 재무/뉴스 데이터가 현재 투자 가설과 충돌\n\n## 포트폴리오 맥락\n- 구분: 보유 종목\n- 보유 수량: 20\n- 매수 단가: 73000.00\n- 최신 종가 기준 손익률: -99.80%\n- 목표 비중: 10.0%\n- 메모: Replace sample CSV with real KR price data before relying on the comment.\n\n## 투자 판단 코멘트\n- 다음 행동: 제한적 추가매수 검토\n- 현재 신호는 보유 지속을 지지합니다.\n- 목표 비중보다 낮고 투자 가설이 여전히 유효할 때만 추가매수를 검토하세요.\n- 단순 물타기/불타기보다, 판단이 틀렸다고 볼 조건을 먼저 정해두는 편이 좋습니다.\n\n## 자동 리서치 요약\n- 다음 행동: 제한적 추가매수 검토\n- 20일 모멘텀: 11.5%\n- 60일 모멘텀: 44.0%\n- 데이터 기간 전고점: 145.40 (2026-03-30)\n- 전고점 대비 현재 낙폭: 0.0%\n- 120거래일 전고점 대비 낙폭: 0.0%\n- 60거래일 전고점 대비 낙폭: 0.0%\n- 60거래일 최대 낙폭: 0.6%\n- 60거래일 일간 변동성: 0.4%\n\n### 핵심 3줄\n- 다음 행동은 '제한적 추가매수 검토'입니다.\n- 현재 손익률은 -99.8%이며, 평균단가 기준으로 판단합니다.\n- 현재가는 데이터 기간 전고점(2026-03-30) 대비 0.0% 낮습니다.\n\n### 오늘 할 일\n- [ ] 목표가 또는 목표 수익률을 입력하기\n- [ ] 손절 기준 가격을 입력하기\n- [ ] 보유 기간을 단기/중기/장기 중 하나로 정하기\n- [ ] 이 종목에서 가장 걱정되는 리스크 1개를 적기\n- [ ] 손실 원인이 시장 전체인지, 종목 고유 이슈인지 분리하기\n- [ ] 한 번에 매수하지 말고 2~3회 분할 기준 정하기\n\n### 재무/밸류에이션 확인\n- [ ] 최근 분기 매출과 영업이익이 전년 대비 성장했는지 확인\n- [ ] PER/PBR/PSR이 동종 업계 평균보다 과도하게 높은지 확인\n- [ ] 부채비율, 현금흐름, 가이던스 하향 여부 확인\n- [ ] 전자공시 또는 IR 자료에서 최근 수주/실적 코멘트 확인\n- [ ] 밸류에이션 부담이 추가매수를 정당화하는지 숫자로 확인\n\n### 뉴스/공시 확인\n- 최근 헤드라인: Samsung, SK Hynix upgrade China plants under U.S. export curbs\n- 최근 헤드라인: Samsung, SK Hynix upgrade China plants to make advanced memory chips - Reuters\n- 최근 헤드라인: SK Hynix And Samsung Upgrade China Memory Plants To Counter Local AI Rivals\n- 최근 헤드라인: Micron Is Making Record Profits. Its Taiwan Workers Are Walking Out\n- 최근 헤드라인: What it’s like to use the iPhone Duo for a week\n- [ ] 최근 헤드라인 확인: Samsung, SK Hynix upgrade China plants under U.S. export curbs\n- [ ] 최근 헤드라인 확인: Samsung, SK Hynix upgrade China plants to make advanced memory chips - Reuters\n- [ ] 최근 헤드라인 확인: SK Hynix And Samsung Upgrade China Memory Plants To Counter Local AI Rivals\n- [ ] 아직 입력한 우려 사항이 없으므로 리스크 메모를 먼저 작성\n"
+    },
+    {
+      "ticker": "AAPL",
+      "market": "US",
+      "name": "Apple",
+      "bucket": "holding",
+      "action": "BUY",
+      "confidence": 0.6642955387422739,
+      "latestClose": 145.4,
+      "shares": 10.0,
+      "averageCost": 128.5,
+      "pnlPct": 0.1315175097276265,
+      "pnlAmount": 169.00000000000006,
+      "nextAction": "제한적 추가매수 검토",
+      "targetWeightPct": 12.0,
+      "thesis": "Quality compounder to review as a long-term core holding.",
+      "notes": "Use this report to judge whether to hold, trim, or add.",
+      "targetPrice": null,
+      "stopLossPrice": null,
+      "targetReturnPct": null,
+      "maxAddAmount": null,
+      "holdingPeriod": null,
+      "concern": null,
+      "summary": [
+        "다음 행동은 '제한적 추가매수 검토'입니다.",
+        "현재 손익률은 13.2%이며, 평균단가 기준으로 판단합니다.",
+        "현재가는 데이터 기간 전고점(2026-03-30) 대비 0.0% 낮습니다.",
+        "20일 평균이 60일 평균 위에 있어 중기 추세는 상대적으로 우호적입니다."
+      ],
+      "checklist": [
+        "목표가 또는 목표 수익률을 입력하기",
+        "손절 기준 가격을 입력하기",
+        "보유 기간을 단기/중기/장기 중 하나로 정하기",
+        "이 종목에서 가장 걱정되는 리스크 1개를 적기",
+        "한 번에 매수하지 말고 2~3회 분할 기준 정하기"
+      ],
+      "financialChecks": [
+        "최근 분기 매출과 영업이익이 전년 대비 성장했는지 확인",
+        "PER/PBR/PSR이 동종 업계 평균보다 과도하게 높은지 확인",
+        "부채비율, 현금흐름, 가이던스 하향 여부 확인",
+        "최근 10-Q/실적 콜에서 가이던스와 마진 코멘트 확인",
+        "밸류에이션 부담이 추가매수를 정당화하는지 숫자로 확인"
+      ],
+      "newsChecks": [
+        "최근 헤드라인 확인: Here Are 5 ETFs Retirees Use to Get Paid Without Leaning on the Magnificent Seven",
+        "최근 헤드라인 확인: Hop-on Targets Full Digitalage Commercial Launch Before Year-End 2026",
+        "최근 헤드라인 확인: Apple vs. SK hynix: Which Tech Stock Is a Better Buy in 2026?",
+        "Reddit 커뮤니티 글은 투자 근거가 아니라 과열/논쟁 여부 확인용으로만 사용",
+        "아직 입력한 우려 사항이 없으므로 리스크 메모를 먼저 작성"
+      ],
+      "fundamentals": {
+        "available": false,
+        "reason": "Yahoo Finance 재무 요약 연결 실패: HTTP Error 401: Unauthorized"
+      },
+      "headlines": [
+        "Here Are 5 ETFs Retirees Use to Get Paid Without Leaning on the Magnificent Seven",
+        "Hop-on Targets Full Digitalage Commercial Launch Before Year-End 2026",
+        "Apple vs. SK hynix: Which Tech Stock Is a Better Buy in 2026?",
+        "Alphabet Has Lost About $860 Billion Since Its Peak, Nearly a Whole Walmart. Apple Has Avoided the AI Race and Is Near All-Time Highs.",
+        "Apple Faces ‘Slightly Challenging’ Earnings Setup Near Record Highs, Morgan Stanley Says — Sees Limited Upside Potential"
+      ],
+      "communityPosts": [
+        {
+          "source": "StockTwits",
+          "community": "@HankHedgeHogFund",
+          "title": "$AAPL Bears want puts from the top rope...get this to $350 you greedy bulls",
+          "score": 1,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/AAPL"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@TopOptionAlert",
+          "title": "$AAPL NOV20 355C · still actionable\n\nZone: $341.58 to $346.40\nInvalidation: close under $338.83\nObjectives: $348.15, then $365\n\nThe math: up 1.2% to the first objective and 6.1% to the second, against 1.5% risk on the invalidation, about 4 to 1 to the second\n\nDear friend, think of this swing setup like a house at the top of the street that buyers keep walking back to look at again. Apple rose about 1.3 percent today and closed at 343.99 dollars, after dipping to 338.83 and climbing back to finish near the high at 345.25, which in plain words means buyers used the dip instead of fearing it. With the report coming on November 2, that strength matters, because a name holding this close to its 348.15 high into a big date is telling you demand is still there before the news, and the NOV20 calls give that story room to work after the report rather than ending on it.\n\nP.S. Watch 348.15 first. A close above that high changes this from knocking on the door to walking through it.",
+          "score": 1,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/AAPL"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@HankHedgeHogFund",
+          "title": "$AAPL please gap this up on $SPY weakness",
+          "score": 3,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/AAPL"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@JFDI",
+          "title": "Awesome the new $AAPL update is killing my battery. Shocker 🙄",
+          "score": 3,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/AAPL"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@VolumeSpreadAnalysis",
+          "title": "$AAPL\n\nPrice: $343.99\nVolume: Average or below\nCatalyst: Market digesting recent iPhone demand chatter and anticipation ahead of next earnings report.\nResistance: $352\nSupport: $336\n\nBull case: Reclaiming $352 on rising volume opens the door for a push toward new highs.\nBear case: A breakdown below $336 with heavier volume signals sellers taking control into earnings.\n\nWhat I&#39;m watching: Need to see volume expand in either direction before trusting a breakout or breakdown.\n\nNote: I’m not a financial advisor or a market predictor, and I don’t offer any premium subscriptions or paid services. Feel free to check out the link in my bio: @VolumeSpreadAnalysis",
+          "score": 2,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/AAPL"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@HankHedgeHogFund",
+          "title": "$SPY when in doubt just rotate to $AAPL, it will easily grow into its 40 P/E with its $2K phones",
+          "score": 3,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/AAPL"
+        }
+      ],
+      "communityFeed": {
+        "available": true,
+        "source": "StockTwits",
+        "posts": [
+          {
+            "source": "StockTwits",
+            "community": "@HankHedgeHogFund",
+            "title": "$AAPL Bears want puts from the top rope...get this to $350 you greedy bulls",
+            "score": 1,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/AAPL"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@TopOptionAlert",
+            "title": "$AAPL NOV20 355C · still actionable\n\nZone: $341.58 to $346.40\nInvalidation: close under $338.83\nObjectives: $348.15, then $365\n\nThe math: up 1.2% to the first objective and 6.1% to the second, against 1.5% risk on the invalidation, about 4 to 1 to the second\n\nDear friend, think of this swing setup like a house at the top of the street that buyers keep walking back to look at again. Apple rose about 1.3 percent today and closed at 343.99 dollars, after dipping to 338.83 and climbing back to finish near the high at 345.25, which in plain words means buyers used the dip instead of fearing it. With the report coming on November 2, that strength matters, because a name holding this close to its 348.15 high into a big date is telling you demand is still there before the news, and the NOV20 calls give that story room to work after the report rather than ending on it.\n\nP.S. Watch 348.15 first. A close above that high changes this from knocking on the door to walking through it.",
+            "score": 1,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/AAPL"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@HankHedgeHogFund",
+            "title": "$AAPL please gap this up on $SPY weakness",
+            "score": 3,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/AAPL"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@JFDI",
+            "title": "Awesome the new $AAPL update is killing my battery. Shocker 🙄",
+            "score": 3,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/AAPL"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@VolumeSpreadAnalysis",
+            "title": "$AAPL\n\nPrice: $343.99\nVolume: Average or below\nCatalyst: Market digesting recent iPhone demand chatter and anticipation ahead of next earnings report.\nResistance: $352\nSupport: $336\n\nBull case: Reclaiming $352 on rising volume opens the door for a push toward new highs.\nBear case: A breakdown below $336 with heavier volume signals sellers taking control into earnings.\n\nWhat I&#39;m watching: Need to see volume expand in either direction before trusting a breakout or breakdown.\n\nNote: I’m not a financial advisor or a market predictor, and I don’t offer any premium subscriptions or paid services. Feel free to check out the link in my bio: @VolumeSpreadAnalysis",
+            "score": 2,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/AAPL"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@HankHedgeHogFund",
+            "title": "$SPY when in doubt just rotate to $AAPL, it will easily grow into its 40 P/E with its $2K phones",
+            "score": 3,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/AAPL"
+          }
+        ],
+        "reason": null
+      },
+      "dataSource": "data/sample_prices.csv",
+      "priceSeries": [
+        {
+          "date": "2026-01-02",
+          "close": 101.0
+        },
+        {
+          "date": "2026-01-05",
+          "close": 102.2
+        },
+        {
+          "date": "2026-01-06",
+          "close": 102.8
+        },
+        {
+          "date": "2026-01-07",
+          "close": 103.4
+        },
+        {
+          "date": "2026-01-08",
+          "close": 102.9
+        },
+        {
+          "date": "2026-01-09",
+          "close": 104.6
+        },
+        {
+          "date": "2026-01-12",
+          "close": 105.5
+        },
+        {
+          "date": "2026-01-13",
+          "close": 105.9
+        },
+        {
+          "date": "2026-01-14",
+          "close": 106.6
+        },
+        {
+          "date": "2026-01-15",
+          "close": 107.8
+        },
+        {
+          "date": "2026-01-16",
+          "close": 107.2
+        },
+        {
+          "date": "2026-01-20",
+          "close": 109.0
+        },
+        {
+          "date": "2026-01-21",
+          "close": 109.8
+        },
+        {
+          "date": "2026-01-22",
+          "close": 110.5
+        },
+        {
+          "date": "2026-01-23",
+          "close": 111.1
+        },
+        {
+          "date": "2026-01-26",
+          "close": 111.8
+        },
+        {
+          "date": "2026-01-27",
+          "close": 112.5
+        },
+        {
+          "date": "2026-01-28",
+          "close": 112.0
+        },
+        {
+          "date": "2026-01-29",
+          "close": 113.6
+        },
+        {
+          "date": "2026-01-30",
+          "close": 114.7
+        },
+        {
+          "date": "2026-02-02",
+          "close": 115.1
+        },
+        {
+          "date": "2026-02-03",
+          "close": 116.2
+        },
+        {
+          "date": "2026-02-04",
+          "close": 115.7
+        },
+        {
+          "date": "2026-02-05",
+          "close": 117.4
+        },
+        {
+          "date": "2026-02-06",
+          "close": 118.5
+        },
+        {
+          "date": "2026-02-09",
+          "close": 118.9
+        },
+        {
+          "date": "2026-02-10",
+          "close": 119.4
+        },
+        {
+          "date": "2026-02-11",
+          "close": 120.5
+        },
+        {
+          "date": "2026-02-12",
+          "close": 120.9
+        },
+        {
+          "date": "2026-02-13",
+          "close": 121.7
+        },
+        {
+          "date": "2026-02-17",
+          "close": 122.4
+        },
+        {
+          "date": "2026-02-18",
+          "close": 123.6
+        },
+        {
+          "date": "2026-02-19",
+          "close": 124.1
+        },
+        {
+          "date": "2026-02-20",
+          "close": 125.5
+        },
+        {
+          "date": "2026-02-23",
+          "close": 125.9
+        },
+        {
+          "date": "2026-02-24",
+          "close": 126.8
+        },
+        {
+          "date": "2026-02-25",
+          "close": 127.6
+        },
+        {
+          "date": "2026-02-26",
+          "close": 128.4
+        },
+        {
+          "date": "2026-02-27",
+          "close": 129.7
+        },
+        {
+          "date": "2026-03-02",
+          "close": 130.4
+        },
+        {
+          "date": "2026-03-03",
+          "close": 131.2
+        },
+        {
+          "date": "2026-03-04",
+          "close": 131.8
+        },
+        {
+          "date": "2026-03-05",
+          "close": 132.6
+        },
+        {
+          "date": "2026-03-06",
+          "close": 133.2
+        },
+        {
+          "date": "2026-03-09",
+          "close": 133.9
+        },
+        {
+          "date": "2026-03-10",
+          "close": 134.4
+        },
+        {
+          "date": "2026-03-11",
+          "close": 135.3
+        },
+        {
+          "date": "2026-03-12",
+          "close": 135.8
+        },
+        {
+          "date": "2026-03-13",
+          "close": 136.9
+        },
+        {
+          "date": "2026-03-16",
+          "close": 137.5
+        },
+        {
+          "date": "2026-03-17",
+          "close": 138.4
+        },
+        {
+          "date": "2026-03-18",
+          "close": 138.9
+        },
+        {
+          "date": "2026-03-19",
+          "close": 139.8
+        },
+        {
+          "date": "2026-03-20",
+          "close": 140.4
+        },
+        {
+          "date": "2026-03-23",
+          "close": 141.1
+        },
+        {
+          "date": "2026-03-24",
+          "close": 141.8
+        },
+        {
+          "date": "2026-03-25",
+          "close": 142.6
+        },
+        {
+          "date": "2026-03-26",
+          "close": 143.3
+        },
+        {
+          "date": "2026-03-27",
+          "close": 144.5
+        },
+        {
+          "date": "2026-03-30",
+          "close": 145.4
+        }
+      ],
+      "agentFloor": [
+        {
+          "name": "시장 데이터",
+          "role": "terminal",
+          "detail": "최신 가격 수신 완료",
+          "status": "complete"
+        },
+        {
+          "name": "기술 분석가",
+          "role": "chart",
+          "detail": "기술적 추세는 우호적입니다.",
+          "status": "approved"
+        },
+        {
+          "name": "심리 분석가",
+          "role": "pulse",
+          "detail": "단기 가격/거래량 흐름은 긍정적입니다.",
+          "status": "approved"
+        },
+        {
+          "name": "재무 분석가",
+          "role": "ledger",
+          "detail": "아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.",
+          "status": "approved"
+        },
+        {
+          "name": "Bull 리서처",
+          "role": "bull",
+          "detail": "긍정 점수 1.99",
+          "status": "complete"
+        },
+        {
+          "name": "Bear 리서처",
+          "role": "bear",
+          "detail": "부정 점수 0.00",
+          "status": "complete"
+        },
+        {
+          "name": "트레이더",
+          "role": "trade",
+          "detail": "긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다.",
+          "status": "complete"
+        },
+        {
+          "name": "리스크 매니저",
+          "role": "shield",
+          "detail": "승인",
+          "status": "approved"
+        },
+        {
+          "name": "펀드매니저",
+          "role": "manager",
+          "detail": "최종 판단 BUY",
+          "status": "final"
+        }
+      ],
+      "tags": [
+        "제한적 추가매수 검토",
+        "중기 추세 우호"
+      ],
+      "reportPath": "reports/2026-10-21/aapl.md",
+      "snapshot": {
+        "sma20": 137.94,
+        "sma60": 122.70666666666666,
+        "momentum20": 0.11503067484662576,
+        "momentum60": 0.43960396039603966,
+        "drawdown60": 0.005565862708719799,
+        "high60": 145.4,
+        "high60Date": "2026-03-30",
+        "dropFrom60High": 0.0,
+        "high120": 145.4,
+        "high120Date": "2026-03-30",
+        "dropFrom120High": 0.0,
+        "periodHigh": 145.4,
+        "periodHighDate": "2026-03-30",
+        "dropFromPeriodHigh": 0.0,
+        "daysSincePeriodHigh": 0,
+        "volatility60": 0.00431383651999838,
+        "volumePressure": 0.1572338830584708
+      },
+      "workflow": [
+        {
+          "stage": "Analyst Team",
+          "status": "complete",
+          "detail": "3개 리포트 생성"
+        },
+        {
+          "stage": "Bull/Bear Debate",
+          "status": "complete",
+          "detail": "긍정 근거가 우세합니다."
+        },
+        {
+          "stage": "Trader",
+          "status": "complete",
+          "detail": "긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다."
+        },
+        {
+          "stage": "Risk Manager",
+          "status": "approved",
+          "detail": "에이전트 평균 점수 0.66; 최근 최대 낙폭 0.56%"
+        },
+        {
+          "stage": "Fund Manager",
+          "status": "final",
+          "detail": "BUY"
+        }
+      ],
+      "reports": [
+        {
+          "agent": "technical_analyst",
+          "score": 1.0,
+          "thesis": "기술적 추세는 우호적입니다.",
+          "evidence": [
+            "최근 종가 145.40, 20일 이동평균 137.94",
+            "20일 이동평균 137.94, 장기 이동평균 126.39",
+            "20일 모멘텀 11.50%"
+          ],
+          "risks": []
+        },
+        {
+          "agent": "sentiment_analyst",
+          "score": 0.6857461024498885,
+          "thesis": "단기 가격/거래량 흐름은 긍정적입니다.",
+          "evidence": [
+            "최근 9거래일 중 9일이 전일 대비 상승 마감",
+            "최근 거래량은 평균 대비 8.6%"
+          ],
+          "risks": [
+            "현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요."
+          ]
+        },
+        {
+          "agent": "fundamentals_analyst",
+          "score": 0.30714051377693324,
+          "thesis": "아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.",
+          "evidence": [
+            "최근 최대 낙폭 0.56%",
+            "실현 일간 변동성 0.43%"
+          ],
+          "risks": [
+            "재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다."
+          ]
+        }
+      ],
+      "bullPoints": [
+        "최근 종가 145.40, 20일 이동평균 137.94",
+        "20일 이동평균 137.94, 장기 이동평균 126.39",
+        "최근 9거래일 중 9일이 전일 대비 상승 마감",
+        "최근 거래량은 평균 대비 8.6%"
+      ],
+      "bearPoints": [
+        "현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.",
+        "재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다."
+      ],
+      "markdown": "# AAPL (Apple) 판단: 추가매수/진입 검토\n\n- 시장: US\n- 신호강도: 66%\n- 판단 근거: 긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다.\n- 제안 최대 비중: 10%\n- 손절 기준: 8%\n- 투자 가설: Quality compounder to review as a long-term core holding.\n\n## 시장 참고사항\n- 미국 종목은 이후 무료 시세/뉴스 데이터 확장이 비교적 쉽습니다.\n- 매매 전 프리마켓과 애프터마켓 변동은 별도로 확인하세요.\n\n## 애널리스트 리포트\n\n### technical_analyst\n- 점수: 1.00\n- 요약: 기술적 추세는 우호적입니다.\n- 근거:\n  - 최근 종가 145.40, 20일 이동평균 137.94\n  - 20일 이동평균 137.94, 장기 이동평균 126.39\n  - 20일 모멘텀 11.50%\n\n### sentiment_analyst\n- 점수: 0.69\n- 요약: 단기 가격/거래량 흐름은 긍정적입니다.\n- 근거:\n  - 최근 9거래일 중 9일이 전일 대비 상승 마감\n  - 최근 거래량은 평균 대비 8.6%\n- 위험 요인:\n  - 현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.\n\n### fundamentals_analyst\n- 점수: 0.31\n- 요약: 아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.\n- 근거:\n  - 최근 최대 낙폭 0.56%\n  - 실현 일간 변동성 0.43%\n- 위험 요인:\n  - 재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다.\n\n## 긍정/부정 토론\n- 요약: 긍정 근거가 우세합니다.\n- 긍정 점수: 1.99\n- 부정 점수: 0.00\n- 긍정 근거:\n  - 최근 종가 145.40, 20일 이동평균 137.94\n  - 20일 이동평균 137.94, 장기 이동평균 126.39\n  - 최근 9거래일 중 9일이 전일 대비 상승 마감\n  - 최근 거래량은 평균 대비 8.6%\n- 위험 요인:\n  - 현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.\n  - 재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다.\n\n## 리스크 점검\n- 에이전트 평균 점수 0.66\n- 최근 최대 낙폭 0.56%\n\n## 판단이 틀렸다고 볼 조건\n- 가격이 설정한 손절 기준 아래에서 마감\n- 다음 점검에서 에이전트 합의 점수가 0 아래로 하락\n- 새로운 재무/뉴스 데이터가 현재 투자 가설과 충돌\n\n## 포트폴리오 맥락\n- 구분: 보유 종목\n- 보유 수량: 10\n- 매수 단가: 128.50\n- 최신 종가 기준 손익률: 13.15%\n- 목표 비중: 12.0%\n- 메모: Use this report to judge whether to hold, trim, or add.\n\n## 투자 판단 코멘트\n- 다음 행동: 제한적 추가매수 검토\n- 현재 신호는 보유 지속을 지지합니다.\n- 목표 비중보다 낮고 투자 가설이 여전히 유효할 때만 추가매수를 검토하세요.\n- 단순 물타기/불타기보다, 판단이 틀렸다고 볼 조건을 먼저 정해두는 편이 좋습니다.\n\n## 자동 리서치 요약\n- 다음 행동: 제한적 추가매수 검토\n- 20일 모멘텀: 11.5%\n- 60일 모멘텀: 44.0%\n- 데이터 기간 전고점: 145.40 (2026-03-30)\n- 전고점 대비 현재 낙폭: 0.0%\n- 120거래일 전고점 대비 낙폭: 0.0%\n- 60거래일 전고점 대비 낙폭: 0.0%\n- 60거래일 최대 낙폭: 0.6%\n- 60거래일 일간 변동성: 0.4%\n\n### 핵심 3줄\n- 다음 행동은 '제한적 추가매수 검토'입니다.\n- 현재 손익률은 13.2%이며, 평균단가 기준으로 판단합니다.\n- 현재가는 데이터 기간 전고점(2026-03-30) 대비 0.0% 낮습니다.\n\n### 오늘 할 일\n- [ ] 목표가 또는 목표 수익률을 입력하기\n- [ ] 손절 기준 가격을 입력하기\n- [ ] 보유 기간을 단기/중기/장기 중 하나로 정하기\n- [ ] 이 종목에서 가장 걱정되는 리스크 1개를 적기\n- [ ] 한 번에 매수하지 말고 2~3회 분할 기준 정하기\n\n### 재무/밸류에이션 확인\n- [ ] 최근 분기 매출과 영업이익이 전년 대비 성장했는지 확인\n- [ ] PER/PBR/PSR이 동종 업계 평균보다 과도하게 높은지 확인\n- [ ] 부채비율, 현금흐름, 가이던스 하향 여부 확인\n- [ ] 최근 10-Q/실적 콜에서 가이던스와 마진 코멘트 확인\n- [ ] 밸류에이션 부담이 추가매수를 정당화하는지 숫자로 확인\n\n### 뉴스/공시 확인\n- 최근 헤드라인: Here Are 5 ETFs Retirees Use to Get Paid Without Leaning on the Magnificent Seven\n- 최근 헤드라인: Hop-on Targets Full Digitalage Commercial Launch Before Year-End 2026\n- 최근 헤드라인: Apple vs. SK hynix: Which Tech Stock Is a Better Buy in 2026?\n- 최근 헤드라인: Alphabet Has Lost About $860 Billion Since Its Peak, Nearly a Whole Walmart. Apple Has Avoided the AI Race and Is Near All-Time Highs.\n- 최근 헤드라인: Apple Faces ‘Slightly Challenging’ Earnings Setup Near Record Highs, Morgan Stanley Says — Sees Limited Upside Potential\n- [ ] 최근 헤드라인 확인: Here Are 5 ETFs Retirees Use to Get Paid Without Leaning on the Magnificent Seven\n- [ ] 최근 헤드라인 확인: Hop-on Targets Full Digitalage Commercial Launch Before Year-End 2026\n- [ ] 최근 헤드라인 확인: Apple vs. SK hynix: Which Tech Stock Is a Better Buy in 2026?\n- [ ] Reddit 커뮤니티 글은 투자 근거가 아니라 과열/논쟁 여부 확인용으로만 사용\n- [ ] 아직 입력한 우려 사항이 없으므로 리스크 메모를 먼저 작성\n\n### 미국 커뮤니티 참고\n- @HankHedgeHogFund: $AAPL Bears want puts from the top rope...get this to $350 you greedy bulls (score 1, comments None)\n- @TopOptionAlert: $AAPL NOV20 355C · still actionable\n\nZone: $341.58 to $346.40\nInvalidation: close under $338.83\nObjectives: $348.15, then $365\n\nThe math: up 1.2% to the first objective and 6.1% to the second, against 1.5% risk on the invalidation, about 4 to 1 to the second\n\nDear friend, think of this swing setup like a house at the top of the street that buyers keep walking back to look at again. Apple rose about 1.3 percent today and closed at 343.99 dollars, after dipping to 338.83 and climbing back to finish near the high at 345.25, which in plain words means buyers used the dip instead of fearing it. With the report coming on November 2, that strength matters, because a name holding this close to its 348.15 high into a big date is telling you demand is still there before the news, and the NOV20 calls give that story room to work after the report rather than ending on it.\n\nP.S. Watch 348.15 first. A close above that high changes this from knocking on the door to walking through it. (score 1, comments None)\n- @HankHedgeHogFund: $AAPL please gap this up on $SPY weakness (score 3, comments None)\n- @JFDI: Awesome the new $AAPL update is killing my battery. Shocker 🙄 (score 3, comments None)\n- @VolumeSpreadAnalysis: $AAPL\n\nPrice: $343.99\nVolume: Average or below\nCatalyst: Market digesting recent iPhone demand chatter and anticipation ahead of next earnings report.\nResistance: $352\nSupport: $336\n\nBull case: Reclaiming $352 on rising volume opens the door for a push toward new highs.\nBear case: A breakdown below $336 with heavier volume signals sellers taking control into earnings.\n\nWhat I&#39;m watching: Need to see volume expand in either direction before trusting a breakout or breakdown.\n\nNote: I’m not a financial advisor or a market predictor, and I don’t offer any premium subscriptions or paid services. Feel free to check out the link in my bio: @VolumeSpreadAnalysis (score 2, comments None)\n"
+    },
+    {
+      "ticker": "NVDA",
+      "market": "US",
+      "name": "NVIDIA",
+      "bucket": "candidate",
+      "action": "BUY",
+      "confidence": 0.6642955387422739,
+      "latestClose": 145.4,
+      "shares": null,
+      "averageCost": null,
+      "pnlPct": null,
+      "pnlAmount": null,
+      "nextAction": "분할 진입 검토",
+      "targetWeightPct": 8.0,
+      "thesis": "AI infrastructure demand remains strong; looking for a better entry point.",
+      "notes": "Use this report to decide whether the setup deserves a staged entry.",
+      "targetPrice": null,
+      "stopLossPrice": null,
+      "targetReturnPct": null,
+      "maxAddAmount": null,
+      "holdingPeriod": null,
+      "concern": null,
+      "summary": [
+        "다음 행동은 '분할 진입 검토'입니다.",
+        "현재가는 데이터 기간 전고점(2026-03-30) 대비 0.0% 낮습니다.",
+        "20일 평균이 60일 평균 위에 있어 중기 추세는 상대적으로 우호적입니다.",
+        "투자 가설이 아직 정성 메모 중심이라, 실적/뉴스로 검증할 필요가 있습니다."
+      ],
+      "checklist": [
+        "목표가 또는 목표 수익률을 입력하기",
+        "손절 기준 가격을 입력하기",
+        "보유 기간을 단기/중기/장기 중 하나로 정하기",
+        "이 종목에서 가장 걱정되는 리스크 1개를 적기",
+        "한 번에 매수하지 말고 2~3회 분할 기준 정하기"
+      ],
+      "financialChecks": [
+        "최근 분기 매출과 영업이익이 전년 대비 성장했는지 확인",
+        "PER/PBR/PSR이 동종 업계 평균보다 과도하게 높은지 확인",
+        "부채비율, 현금흐름, 가이던스 하향 여부 확인",
+        "최근 10-Q/실적 콜에서 가이던스와 마진 코멘트 확인",
+        "밸류에이션 부담이 추가매수를 정당화하는지 숫자로 확인"
+      ],
+      "newsChecks": [
+        "최근 헤드라인 확인: Crypto Exchanges Want Your Next Stock Trade in 2027",
+        "최근 헤드라인 확인: Think It's Too Risky to Invest in the Stock Market Right Now? History Says Waiting Is Even Riskier.",
+        "최근 헤드라인 확인: Everpure (P) stock trades up, here is why",
+        "Reddit 커뮤니티 글은 투자 근거가 아니라 과열/논쟁 여부 확인용으로만 사용",
+        "아직 입력한 우려 사항이 없으므로 리스크 메모를 먼저 작성"
+      ],
+      "fundamentals": {
+        "available": false,
+        "reason": "Yahoo Finance 재무 요약 연결 실패: HTTP Error 401: Unauthorized"
+      },
+      "headlines": [
+        "Crypto Exchanges Want Your Next Stock Trade in 2027",
+        "Think It's Too Risky to Invest in the Stock Market Right Now? History Says Waiting Is Even Riskier.",
+        "Everpure (P) stock trades up, here is why",
+        "Why Netflix Stock Dropped Today",
+        "Why Weatherford International Stock Crushed it Today"
+      ],
+      "communityPosts": [
+        {
+          "source": "StockTwits",
+          "community": "@inspector_gadget86",
+          "title": "$META Meta to Pay Historic $25 Billion in New Mexico Deception Case $GOOGL $SPY $NVDA",
+          "score": 1,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/NVDA"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@Franking71",
+          "title": "$NVDA under $215.00 tomorrow",
+          "score": 2,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/NVDA"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@JJG1005",
+          "title": "$NVDA loose it all tomorrow \nTypical horseshit.",
+          "score": 2,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/NVDA"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@ray1313",
+          "title": "$NVDA the only thing thats fake with this post is the poster",
+          "score": 2,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/NVDA"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@TheMer0vingian",
+          "title": "$MU $AMD $NVDA $INTC chip shortage is nothing new. AI buildout started in 2018 its about to be done. major bear cycle incoming for the semis who will shave off 50-70% from their highs. so much blood coming across the overall market",
+          "score": 3,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/NVDA"
+        },
+        {
+          "source": "StockTwits",
+          "community": "@Thelonius_Stonk",
+          "title": "$NVDA pretty",
+          "score": 4,
+          "comments": null,
+          "url": "https://stocktwits.com/symbol/NVDA"
+        }
+      ],
+      "communityFeed": {
+        "available": true,
+        "source": "StockTwits",
+        "posts": [
+          {
+            "source": "StockTwits",
+            "community": "@inspector_gadget86",
+            "title": "$META Meta to Pay Historic $25 Billion in New Mexico Deception Case $GOOGL $SPY $NVDA",
+            "score": 1,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/NVDA"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@Franking71",
+            "title": "$NVDA under $215.00 tomorrow",
+            "score": 2,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/NVDA"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@JJG1005",
+            "title": "$NVDA loose it all tomorrow \nTypical horseshit.",
+            "score": 2,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/NVDA"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@ray1313",
+            "title": "$NVDA the only thing thats fake with this post is the poster",
+            "score": 2,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/NVDA"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@TheMer0vingian",
+            "title": "$MU $AMD $NVDA $INTC chip shortage is nothing new. AI buildout started in 2018 its about to be done. major bear cycle incoming for the semis who will shave off 50-70% from their highs. so much blood coming across the overall market",
+            "score": 3,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/NVDA"
+          },
+          {
+            "source": "StockTwits",
+            "community": "@Thelonius_Stonk",
+            "title": "$NVDA pretty",
+            "score": 4,
+            "comments": null,
+            "url": "https://stocktwits.com/symbol/NVDA"
+          }
+        ],
+        "reason": null
+      },
+      "dataSource": "data/sample_prices.csv",
+      "priceSeries": [
+        {
+          "date": "2026-01-02",
+          "close": 101.0
+        },
+        {
+          "date": "2026-01-05",
+          "close": 102.2
+        },
+        {
+          "date": "2026-01-06",
+          "close": 102.8
+        },
+        {
+          "date": "2026-01-07",
+          "close": 103.4
+        },
+        {
+          "date": "2026-01-08",
+          "close": 102.9
+        },
+        {
+          "date": "2026-01-09",
+          "close": 104.6
+        },
+        {
+          "date": "2026-01-12",
+          "close": 105.5
+        },
+        {
+          "date": "2026-01-13",
+          "close": 105.9
+        },
+        {
+          "date": "2026-01-14",
+          "close": 106.6
+        },
+        {
+          "date": "2026-01-15",
+          "close": 107.8
+        },
+        {
+          "date": "2026-01-16",
+          "close": 107.2
+        },
+        {
+          "date": "2026-01-20",
+          "close": 109.0
+        },
+        {
+          "date": "2026-01-21",
+          "close": 109.8
+        },
+        {
+          "date": "2026-01-22",
+          "close": 110.5
+        },
+        {
+          "date": "2026-01-23",
+          "close": 111.1
+        },
+        {
+          "date": "2026-01-26",
+          "close": 111.8
+        },
+        {
+          "date": "2026-01-27",
+          "close": 112.5
+        },
+        {
+          "date": "2026-01-28",
+          "close": 112.0
+        },
+        {
+          "date": "2026-01-29",
+          "close": 113.6
+        },
+        {
+          "date": "2026-01-30",
+          "close": 114.7
+        },
+        {
+          "date": "2026-02-02",
+          "close": 115.1
+        },
+        {
+          "date": "2026-02-03",
+          "close": 116.2
+        },
+        {
+          "date": "2026-02-04",
+          "close": 115.7
+        },
+        {
+          "date": "2026-02-05",
+          "close": 117.4
+        },
+        {
+          "date": "2026-02-06",
+          "close": 118.5
+        },
+        {
+          "date": "2026-02-09",
+          "close": 118.9
+        },
+        {
+          "date": "2026-02-10",
+          "close": 119.4
+        },
+        {
+          "date": "2026-02-11",
+          "close": 120.5
+        },
+        {
+          "date": "2026-02-12",
+          "close": 120.9
+        },
+        {
+          "date": "2026-02-13",
+          "close": 121.7
+        },
+        {
+          "date": "2026-02-17",
+          "close": 122.4
+        },
+        {
+          "date": "2026-02-18",
+          "close": 123.6
+        },
+        {
+          "date": "2026-02-19",
+          "close": 124.1
+        },
+        {
+          "date": "2026-02-20",
+          "close": 125.5
+        },
+        {
+          "date": "2026-02-23",
+          "close": 125.9
+        },
+        {
+          "date": "2026-02-24",
+          "close": 126.8
+        },
+        {
+          "date": "2026-02-25",
+          "close": 127.6
+        },
+        {
+          "date": "2026-02-26",
+          "close": 128.4
+        },
+        {
+          "date": "2026-02-27",
+          "close": 129.7
+        },
+        {
+          "date": "2026-03-02",
+          "close": 130.4
+        },
+        {
+          "date": "2026-03-03",
+          "close": 131.2
+        },
+        {
+          "date": "2026-03-04",
+          "close": 131.8
+        },
+        {
+          "date": "2026-03-05",
+          "close": 132.6
+        },
+        {
+          "date": "2026-03-06",
+          "close": 133.2
+        },
+        {
+          "date": "2026-03-09",
+          "close": 133.9
+        },
+        {
+          "date": "2026-03-10",
+          "close": 134.4
+        },
+        {
+          "date": "2026-03-11",
+          "close": 135.3
+        },
+        {
+          "date": "2026-03-12",
+          "close": 135.8
+        },
+        {
+          "date": "2026-03-13",
+          "close": 136.9
+        },
+        {
+          "date": "2026-03-16",
+          "close": 137.5
+        },
+        {
+          "date": "2026-03-17",
+          "close": 138.4
+        },
+        {
+          "date": "2026-03-18",
+          "close": 138.9
+        },
+        {
+          "date": "2026-03-19",
+          "close": 139.8
+        },
+        {
+          "date": "2026-03-20",
+          "close": 140.4
+        },
+        {
+          "date": "2026-03-23",
+          "close": 141.1
+        },
+        {
+          "date": "2026-03-24",
+          "close": 141.8
+        },
+        {
+          "date": "2026-03-25",
+          "close": 142.6
+        },
+        {
+          "date": "2026-03-26",
+          "close": 143.3
+        },
+        {
+          "date": "2026-03-27",
+          "close": 144.5
+        },
+        {
+          "date": "2026-03-30",
+          "close": 145.4
+        }
+      ],
+      "agentFloor": [
+        {
+          "name": "시장 데이터",
+          "role": "terminal",
+          "detail": "최신 가격 수신 완료",
+          "status": "complete"
+        },
+        {
+          "name": "기술 분석가",
+          "role": "chart",
+          "detail": "기술적 추세는 우호적입니다.",
+          "status": "approved"
+        },
+        {
+          "name": "심리 분석가",
+          "role": "pulse",
+          "detail": "단기 가격/거래량 흐름은 긍정적입니다.",
+          "status": "approved"
+        },
+        {
+          "name": "재무 분석가",
+          "role": "ledger",
+          "detail": "아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.",
+          "status": "approved"
+        },
+        {
+          "name": "Bull 리서처",
+          "role": "bull",
+          "detail": "긍정 점수 1.99",
+          "status": "complete"
+        },
+        {
+          "name": "Bear 리서처",
+          "role": "bear",
+          "detail": "부정 점수 0.00",
+          "status": "complete"
+        },
+        {
+          "name": "트레이더",
+          "role": "trade",
+          "detail": "긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다.",
+          "status": "complete"
+        },
+        {
+          "name": "리스크 매니저",
+          "role": "shield",
+          "detail": "승인",
+          "status": "approved"
+        },
+        {
+          "name": "펀드매니저",
+          "role": "manager",
+          "detail": "최종 판단 BUY",
+          "status": "final"
+        }
+      ],
+      "tags": [
+        "분할 진입 검토",
+        "중기 추세 우호"
+      ],
+      "reportPath": "reports/2026-10-21/nvda.md",
+      "snapshot": {
+        "sma20": 137.94,
+        "sma60": 122.70666666666666,
+        "momentum20": 0.11503067484662576,
+        "momentum60": 0.43960396039603966,
+        "drawdown60": 0.005565862708719799,
+        "high60": 145.4,
+        "high60Date": "2026-03-30",
+        "dropFrom60High": 0.0,
+        "high120": 145.4,
+        "high120Date": "2026-03-30",
+        "dropFrom120High": 0.0,
+        "periodHigh": 145.4,
+        "periodHighDate": "2026-03-30",
+        "dropFromPeriodHigh": 0.0,
+        "daysSincePeriodHigh": 0,
+        "volatility60": 0.00431383651999838,
+        "volumePressure": 0.1572338830584708
+      },
+      "workflow": [
+        {
+          "stage": "Analyst Team",
+          "status": "complete",
+          "detail": "3개 리포트 생성"
+        },
+        {
+          "stage": "Bull/Bear Debate",
+          "status": "complete",
+          "detail": "긍정 근거가 우세합니다."
+        },
+        {
+          "stage": "Trader",
+          "status": "complete",
+          "detail": "긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다."
+        },
+        {
+          "stage": "Risk Manager",
+          "status": "approved",
+          "detail": "에이전트 평균 점수 0.66; 최근 최대 낙폭 0.56%"
+        },
+        {
+          "stage": "Fund Manager",
+          "status": "final",
+          "detail": "BUY"
+        }
+      ],
+      "reports": [
+        {
+          "agent": "technical_analyst",
+          "score": 1.0,
+          "thesis": "기술적 추세는 우호적입니다.",
+          "evidence": [
+            "최근 종가 145.40, 20일 이동평균 137.94",
+            "20일 이동평균 137.94, 장기 이동평균 126.39",
+            "20일 모멘텀 11.50%"
+          ],
+          "risks": []
+        },
+        {
+          "agent": "sentiment_analyst",
+          "score": 0.6857461024498885,
+          "thesis": "단기 가격/거래량 흐름은 긍정적입니다.",
+          "evidence": [
+            "최근 9거래일 중 9일이 전일 대비 상승 마감",
+            "최근 거래량은 평균 대비 8.6%"
+          ],
+          "risks": [
+            "현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요."
+          ]
+        },
+        {
+          "agent": "fundamentals_analyst",
+          "score": 0.30714051377693324,
+          "thesis": "아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.",
+          "evidence": [
+            "최근 최대 낙폭 0.56%",
+            "실현 일간 변동성 0.43%"
+          ],
+          "risks": [
+            "재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다."
+          ]
+        }
+      ],
+      "bullPoints": [
+        "최근 종가 145.40, 20일 이동평균 137.94",
+        "20일 이동평균 137.94, 장기 이동평균 126.39",
+        "최근 9거래일 중 9일이 전일 대비 상승 마감",
+        "최근 거래량은 평균 대비 8.6%"
+      ],
+      "bearPoints": [
+        "현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.",
+        "재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다."
+      ],
+      "markdown": "# NVDA (NVIDIA) 판단: 추가매수/진입 검토\n\n- 시장: US\n- 신호강도: 66%\n- 판단 근거: 긍정 근거가 더 강하고, 제한적인 비중 확대는 검토 가능합니다.\n- 제안 최대 비중: 10%\n- 손절 기준: 8%\n- 투자 가설: AI infrastructure demand remains strong; looking for a better entry point.\n\n## 시장 참고사항\n- 미국 종목은 이후 무료 시세/뉴스 데이터 확장이 비교적 쉽습니다.\n- 매매 전 프리마켓과 애프터마켓 변동은 별도로 확인하세요.\n\n## 애널리스트 리포트\n\n### technical_analyst\n- 점수: 1.00\n- 요약: 기술적 추세는 우호적입니다.\n- 근거:\n  - 최근 종가 145.40, 20일 이동평균 137.94\n  - 20일 이동평균 137.94, 장기 이동평균 126.39\n  - 20일 모멘텀 11.50%\n\n### sentiment_analyst\n- 점수: 0.69\n- 요약: 단기 가격/거래량 흐름은 긍정적입니다.\n- 근거:\n  - 최근 9거래일 중 9일이 전일 대비 상승 마감\n  - 최근 거래량은 평균 대비 8.6%\n- 위험 요인:\n  - 현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.\n\n### fundamentals_analyst\n- 점수: 0.31\n- 요약: 아직 재무/밸류에이션 데이터가 연결되지 않아, 변동성과 낙폭 중심으로 보수 평가합니다.\n- 근거:\n  - 최근 최대 낙폭 0.56%\n  - 실현 일간 변동성 0.43%\n- 위험 요인:\n  - 재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다.\n\n## 긍정/부정 토론\n- 요약: 긍정 근거가 우세합니다.\n- 긍정 점수: 1.99\n- 부정 점수: 0.00\n- 긍정 근거:\n  - 최근 종가 145.40, 20일 이동평균 137.94\n  - 20일 이동평균 137.94, 장기 이동평균 126.39\n  - 최근 9거래일 중 9일이 전일 대비 상승 마감\n  - 최근 거래량은 평균 대비 8.6%\n- 위험 요인:\n  - 현재 심리 지표는 가격/거래량만 사용합니다. 뉴스 데이터 연결 전까지 보조 지표로만 보세요.\n  - 재무제표, 실적, 밸류에이션, 가이던스 데이터는 아직 연결되지 않았습니다.\n\n## 리스크 점검\n- 에이전트 평균 점수 0.66\n- 최근 최대 낙폭 0.56%\n\n## 판단이 틀렸다고 볼 조건\n- 가격이 설정한 손절 기준 아래에서 마감\n- 다음 점검에서 에이전트 합의 점수가 0 아래로 하락\n- 새로운 재무/뉴스 데이터가 현재 투자 가설과 충돌\n\n## 포트폴리오 맥락\n- 구분: 관심 종목\n- 목표 비중: 8.0%\n- 메모: Use this report to decide whether the setup deserves a staged entry.\n\n## 투자 판단 코멘트\n- 다음 행동: 분할 진입 검토\n- 이 관심 종목은 매수 타이밍을 더 깊게 검토할 만합니다.\n- 한 번에 진입하기보다 분할 진입 계획을 먼저 세우는 편이 좋습니다.\n- 실제 매수 전 가격 데이터, 뉴스, 밸류에이션, 유동성을 별도로 확인하세요.\n\n## 자동 리서치 요약\n- 다음 행동: 분할 진입 검토\n- 20일 모멘텀: 11.5%\n- 60일 모멘텀: 44.0%\n- 데이터 기간 전고점: 145.40 (2026-03-30)\n- 전고점 대비 현재 낙폭: 0.0%\n- 120거래일 전고점 대비 낙폭: 0.0%\n- 60거래일 전고점 대비 낙폭: 0.0%\n- 60거래일 최대 낙폭: 0.6%\n- 60거래일 일간 변동성: 0.4%\n\n### 핵심 3줄\n- 다음 행동은 '분할 진입 검토'입니다.\n- 현재가는 데이터 기간 전고점(2026-03-30) 대비 0.0% 낮습니다.\n- 20일 평균이 60일 평균 위에 있어 중기 추세는 상대적으로 우호적입니다.\n\n### 오늘 할 일\n- [ ] 목표가 또는 목표 수익률을 입력하기\n- [ ] 손절 기준 가격을 입력하기\n- [ ] 보유 기간을 단기/중기/장기 중 하나로 정하기\n- [ ] 이 종목에서 가장 걱정되는 리스크 1개를 적기\n- [ ] 한 번에 매수하지 말고 2~3회 분할 기준 정하기\n\n### 재무/밸류에이션 확인\n- [ ] 최근 분기 매출과 영업이익이 전년 대비 성장했는지 확인\n- [ ] PER/PBR/PSR이 동종 업계 평균보다 과도하게 높은지 확인\n- [ ] 부채비율, 현금흐름, 가이던스 하향 여부 확인\n- [ ] 최근 10-Q/실적 콜에서 가이던스와 마진 코멘트 확인\n- [ ] 밸류에이션 부담이 추가매수를 정당화하는지 숫자로 확인\n\n### 뉴스/공시 확인\n- 최근 헤드라인: Crypto Exchanges Want Your Next Stock Trade in 2027\n- 최근 헤드라인: Think It's Too Risky to Invest in the Stock Market Right Now? History Says Waiting Is Even Riskier.\n- 최근 헤드라인: Everpure (P) stock trades up, here is why\n- 최근 헤드라인: Why Netflix Stock Dropped Today\n- 최근 헤드라인: Why Weatherford International Stock Crushed it Today\n- [ ] 최근 헤드라인 확인: Crypto Exchanges Want Your Next Stock Trade in 2027\n- [ ] 최근 헤드라인 확인: Think It's Too Risky to Invest in the Stock Market Right Now? History Says Waiting Is Even Riskier.\n- [ ] 최근 헤드라인 확인: Everpure (P) stock trades up, here is why\n- [ ] Reddit 커뮤니티 글은 투자 근거가 아니라 과열/논쟁 여부 확인용으로만 사용\n- [ ] 아직 입력한 우려 사항이 없으므로 리스크 메모를 먼저 작성\n\n### 미국 커뮤니티 참고\n- @inspector_gadget86: $META Meta to Pay Historic $25 Billion in New Mexico Deception Case $GOOGL $SPY $NVDA (score 1, comments None)\n- @Franking71: $NVDA under $215.00 tomorrow (score 2, comments None)\n- @JJG1005: $NVDA loose it all tomorrow \nTypical horseshit. (score 2, comments None)\n- @ray1313: $NVDA the only thing thats fake with this post is the poster (score 2, comments None)\n- @TheMer0vingian: $MU $AMD $NVDA $INTC chip shortage is nothing new. AI buildout started in 2018 its about to be done. major bear cycle incoming for the semis who will shave off 50-70% from their highs. so much blood coming across the overall market (score 3, comments None)\n"
+    }
+  ]
+}

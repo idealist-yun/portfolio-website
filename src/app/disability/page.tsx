@@ -68,13 +68,13 @@ export default function DisabilityPage() {
     <div className="mx-auto max-w-5xl px-6 py-16 [&_p]:max-w-none [&_ul]:max-w-none [&_h3+p]:max-w-none">
       <PageHeader eyebrow="Disability" title="The question behind everything else." lede={`“${whyQuote}”`} />
 
-      <ul className="-mx-6 mb-14 flex gap-4 overflow-x-auto px-6 pb-2 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+      <ul className="mb-14 grid grid-cols-2 gap-4 sm:grid-cols-5">
         {cards.map((c) => (
-          <li key={c.title} className="w-44 shrink-0 lg:w-auto">
+          <li key={c.title} className="min-w-0">
             <Link href={c.href} className="group block">
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-white">
                 {c.image ? (
-                  <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 190px, 176px" className={`${"contain" in c && c.contain ? "object-contain p-3" : "object-cover"} transition-transform duration-300 group-hover:scale-105`} />
+                  <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 46vw" className={`${"contain" in c && c.contain ? "object-contain p-3" : "object-cover"} transition-transform duration-300 group-hover:scale-105`} />
                 ) : (
                   <div className="flex h-full items-end bg-accent p-3">
                     <span className="font-serif text-2xl leading-none text-white">Guided Hands</span>

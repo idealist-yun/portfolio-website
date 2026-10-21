@@ -94,7 +94,7 @@ export const featured: Featured[] = [
     universe: "robotics",
     title: "VIP Concierge Robot",
     line: "Three serving robots for the SKKU President's Office, choreographed after a Joseon royal-court ceremony.",
-    image: "/images/cards/vip-concierge-robot.jpg",
+    image: "/images/home/vip-card-j.jpg",
   },
   {
     slug: "military-3d-battlefield-mapping",

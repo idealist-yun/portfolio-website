@@ -149,7 +149,8 @@ export default function ProjectBento({ theme }: { theme: Theme }) {
               <Link
                 href={f.href}
                 className="relative block h-full overflow-hidden rounded-[inherit] transition-all duration-300"
-                style={{
+style={{
+                  background: f.image.includes("vip-card") ? "#fff" : undefined,
                   opacity: on ? 1 : 0.3,
                   filter: on ? "none" : "grayscale(1)",
                   boxShadow: on ? t.shadow : "none",
@@ -160,7 +161,7 @@ export default function ProjectBento({ theme }: { theme: Theme }) {
                   alt=""
                   fill
                   sizes="(min-width:1024px) 50vw, 100vw"
-                  className={`object-cover transition-all duration-500 group-hover:scale-[1.06] ${t.imageFx}`}
+                  className={`${f.image.includes("vip-card") ? "object-contain" : "object-cover"} transition-all duration-500 group-hover:scale-[1.06] ${t.imageFx}`}
                 /> : <div className="absolute inset-0 bg-[#24386b]" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                 <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">

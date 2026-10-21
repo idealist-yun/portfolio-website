@@ -7,7 +7,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "disability",
     "title": "Disability service design",
     "tag": "Care",
-    "line": "Participated in a research initiative led by the National Rehabilitation Center, focusing on disability progression in an aging society.",
+    "line": "Research with the National Rehabilitation Center on how disability progresses in an aging society.",
     "image": "/images/cards/disability-as-market.jpg",
     "href": "/project/disability-as-market"
   },
@@ -15,7 +15,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "simulation",
     "title": "Manufacturing digital twin",
     "tag": "Simulation & AI",
-    "line": "To build an AI persona–based digital simulation system for labor-intensive manufacturing environments where traditional digital-twin techniques are difficult to apply.",
+    "line": "An AI persona-based digital simulation for training workers in labor-intensive manufacturing.",
     "image": "/images/cards/manufacturing-worker-training-ai.jpg",
     "href": "/project/manufacturing-worker-training-ai"
   },
@@ -31,7 +31,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "military",
     "title": "Military HR system",
     "tag": "Military",
-    "line": "By measuring soldiers' military service experiences, I proposed an HR system that uses data to predict the military service trajectory of newly enlisted personnel.",
+    "line": "An HR system that predicts the service trajectory of new recruits from their own experience data.",
     "image": "/images/cards/military-hr-big-data.jpg",
     "href": "/project/military-hr-big-data"
   },
@@ -47,7 +47,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "disability",
     "title": "Hospital inpatient app",
     "tag": "Care",
-    "line": "By using metaverse service, planning rehabilitation and welfare-oriented services, especially collaborative artwork, for hospitalized patients.",
+    "line": "Rehabilitation and welfare services for hospitalized patients, built around collaborative artwork.",
     "image": "/images/cards/saihst-hospital-metaverse.jpg",
     "href": "/project/saihst-hospital-metaverse"
   },
@@ -55,7 +55,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "consumer",
     "title": "Demand dashboard (AX)",
     "tag": "Samsung",
-    "line": "Built a self-serve demand-intelligence tool solo, via vibe coding, reconciling data across CMI and every regional sales org for leadership decision-making.",
+    "line": "A self-serve demand dashboard with an AI chatbot, built solo with vibe coding.",
     "image": "",
     "href": "/project/samsung-ax-dashboard"
   },
@@ -63,7 +63,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "consumer",
     "title": "Bixby cooking assistant",
     "tag": "Samsung",
-    "line": "Found the real reason a screen-based fridge wasn't earning its screen, and proposed a hands-free voice service instead — since adopted as an official product initiative.",
+    "line": "A hands-free voice cooking assistant for screen-based fridges, proposed after finding why the screen went unused.",
     "image": "",
     "href": "/project/samsung-bixby-cooking-assistant"
   },
@@ -71,7 +71,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "consumer",
     "title": "Samsung brand fandom",
     "tag": "Retail & Consumer",
-    "line": "Consulting on Samsung Electronics' Branding Strategy Through a Comparative Analysis of Home Appliance Branding Strategies with Competitors.",
+    "line": "Samsung's home-appliance branding compared with competitors to sharpen its branding strategy.",
     "image": "/images/cards/samsung-brand-fandom.jpg",
     "href": "/project/samsung-brand-fandom"
   },
@@ -79,7 +79,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "consumer",
     "title": "Mini-Fridge life-log",
     "tag": "Retail & Consumer",
-    "line": "Analyzed the current usage of home appliances and customer lifestyles to develop a scenario for Samsung Affiliate A's new product.",
+    "line": "Home-appliance usage and lifestyle data turned into a scenario for a new Samsung product.",
     "image": "/images/cards/samsung-lifelog-minifridge.jpg",
     "href": "/project/samsung-lifelog-minifridge"
   },
@@ -95,7 +95,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "consumer",
     "title": "Starfield, new branch #1",
     "tag": "Retail & Consumer",
-    "line": "Consulting on predicting customer characteristics for a newly planned Starfield location and proposing corresponding services based on these predictions.",
+    "line": "Predicting customers for a newly planned Starfield location and proposing services to match.",
     "image": "/images/cards/starfield-new-branch-1.jpg",
     "href": "/project/starfield-new-branch-1"
   },
@@ -103,7 +103,7 @@ export const roleCards: Record<string, RoleCard> = {
     "universe": "public",
     "title": "Undergraduate works",
     "tag": "Design thinking",
-    "line": "After being introduced to design thinking, founded a student club to practice and apply design-thinking methodologies in real projects.",
+    "line": "A student club founded to practice design thinking on real projects.",
     "image": "/images/cards/undergraduate-works.jpg",
     "href": "/project/undergraduate-works"
   },
@@ -112,7 +112,7 @@ export const roleCards: Record<string, RoleCard> = {
     "title": "VIP Concierge Robot",
     "tag": "Robotics & HRI",
     "line": "Three serving robots for the SKKU President's Office, choreographed after a Joseon royal-court ceremony.",
-    "image": "/images/cards/vip-concierge-robot.jpg",
+    "image": "/images/home/vip-card-j.jpg",
     "href": "/project/vip-concierge-robot"
   }
 };

@@ -4,6 +4,8 @@ import { projects } from "@/data/projects";
 import { relatedFor } from "@/data/projectMeta";
 import Reveal from "@/components/Reveal";
 import Body from "@/components/Body";
+import PageReader from "@/components/PageReader";
+import { trendPages, trendPdf, trendTitle } from "@/data/trend2023";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -88,6 +90,9 @@ export default async function ProjectDetail({
             </h2>
             <div className="mt-4 h-px w-10 bg-accent" />
             <Body items={s.body} alt={project.title} />
+            {project.slug === "disability-as-market" && i === 0 && (
+              <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} label="Read the 2023 chapter" />
+            )}
           </Reveal>
         ))}
       </div>

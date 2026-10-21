@@ -20,6 +20,7 @@ const stages = [
     title: "Redesign around the problems",
     body: "Our hypothesis: print the whole piece instead of assembling bearings. The metal ball-bearing channel is replaced by a V-slot rail with 3D-printed wheels, pressed against the rail by an eccentric nut, so there is no metal-on-metal contact and no play. Printing the frame also lets structure and shell become one part, so the device can look like something a child wants to use at school, not an obvious medical aid.",
     images: [
+      { src: "/images/tom/tom-9521.jpg", alt: "Teammates discussing the redesign in front of the whiteboard" },
       { src: "/images/tom/tom-9514.jpg", alt: "Whiteboard sketch of the redesign: hypothesis, print whole pieces" },
       { src: "/images/tom/tom-9515.jpg", alt: "Whiteboard sketch of the handle and rail" },
     ],
@@ -74,7 +75,7 @@ export default function TomPage() {
               <h2 className="font-serif text-2xl text-foreground">{s.title}</h2>
             </div>
             <p className="mt-3 text-[18px] leading-[1.7] text-foreground/80">{s.body}</p>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className={`mt-6 grid gap-4 ${s.images.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               {s.images.map((im) => (
                 <div key={im.src} className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-white">
                   <Image src={im.src} alt={im.alt} fill sizes="(min-width: 640px) 480px, 100vw" className={im.src.includes("onshape") ? "object-contain p-2" : "object-cover"} />

@@ -5,23 +5,19 @@ import { whyQuote } from "@/data/concept";
 import { PageHeader } from "@/components/ui";
 import Body from "@/components/Body";
 import KanoModel from "@/components/KanoModel";
-import PageReader from "@/components/PageReader";
 import { projects } from "@/data/projects";
-import { trendPages, trendPdf, trendTitle } from "@/data/trend2023";
 
 const origin = projects.find((p) => p.slug === "disability-as-market")!;
 const beginning = origin.sections.find((s) => s.heading === "Beginning")!;
 const assumption = origin.sections.find((s) => s.heading === "Assumption")!;
 const example = origin.sections.find((s) => s.heading.startsWith("Example"))!;
-// Beginning: the first paragraph is my own motive; the rest (and the cover image) belong to the book.
 const motive = beginning.body.slice(0, 1);
-const bookIntro = beginning.body.slice(1).filter((b) => typeof b === "string" || "img" in b);
 
 
 export const metadata: Metadata = { title: "Disability — Ian Lee" };
 
 const cards = [
-  { href: "#social-trends", title: "2023 Social Trends", sub: "Book chapter", image: "/images/trend2023/cover.jpg", contain: true },
+  { href: "/disability/social-trends", title: "2023 Social Trends", sub: "Book chapter", image: "/images/trend2023/cover.jpg", contain: true },
   { href: "/project/disability-as-market", title: "NRC", sub: "Research + hackathon", image: "/images/full/disability-as-market-04.jpg" },
   { href: "/research/disability-persona-augmentation", title: "Graduate thesis", sub: "Persona augmentation", image: "/images/cards/disability-persona-augmentation.jpg" },
   { href: null, title: "TOM@Penn", sub: "Guided Hands", image: null },
@@ -86,13 +82,6 @@ export default function DisabilityPage() {
           <Body items={example.body} alt={origin.title} />
         </section>
       </div>
-
-      <section id="social-trends" className="mt-14 scroll-mt-24">
-        <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">2023 Social Trends</h2>
-        <div className="mt-4 h-px w-10 bg-accent" />
-        <Body items={bookIntro} alt={origin.title} />
-        <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />
-      </section>
 
       <h2 className="mt-14 font-serif text-2xl text-foreground">Related work</h2>
       <ul className="mt-4 divide-y divide-border border-y border-border">

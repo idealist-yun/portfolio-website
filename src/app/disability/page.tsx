@@ -20,7 +20,7 @@ const cards = [
   { href: "/disability/social-trends", title: "2023 Social Trends", sub: "Book chapter", image: "/images/trend2023/cover.jpg", contain: true },
   { href: "/project/disability-as-market", title: "NRC", sub: "Research + hackathon", image: "/images/full/disability-as-market-04.jpg" },
   { href: "/research/disability-persona-augmentation", title: "Graduate thesis", sub: "Persona augmentation", image: "/images/cards/disability-persona-augmentation.jpg" },
-  { href: "/disability/tom", title: "TOM@Penn", sub: "Guided Hands", image: "/images/tom/tom-cover.jpg" },
+  { href: "/disability/tom", title: "TOM@Penn", sub: "Guided Hands", image: "/images/tom/guided-hands-original.jpg" },
   { href: "/greenhouse", title: "Spatial Design for Neurodivergent", sub: "Greenhouse", image: "/images/greenhouse/cover-tobe.jpg" },
 ];
 

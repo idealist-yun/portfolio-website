@@ -54,6 +54,14 @@ export default function TomPage() {
           <p className="mt-4 text-[18px] leading-[1.7] text-foreground/80">
             The original sells for about $849 (US) plus shipping, which puts it out of reach for many families and clinics. I took on the challenge of making an affordable version through Tikkun Olam Makers (TOM) at Penn, a community that builds open-source assistive devices together with the people who need them.
           </p>
+          <figure className="mt-6">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-border bg-white">
+              <Image src="/images/tom/guided-hands-original.jpg" alt="A child painting with the original Guided Hands: a wrist-braced hand on a handpiece that glides on two rods over the paper" fill sizes="(min-width: 1024px) 976px, 100vw" className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-sm text-muted">
+              The original Guided Hands. Large arm movements slide the handpiece along two rods, and the pen follows. Image: <a href="https://www.imaginablesolutions.com/products/guided-hands%E2%84%A2" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">ImaginAble Solutions</a>.
+            </figcaption>
+          </figure>
         </div>
         <div>
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">Design for stages</h2>

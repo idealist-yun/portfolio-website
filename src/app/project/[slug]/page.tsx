@@ -91,7 +91,7 @@ export default async function ProjectDetail({
             <div className="mt-4 h-px w-10 bg-accent" />
             <Body items={s.body} alt={project.title} />
             {project.slug === "disability-as-market" && i === 0 && (
-              <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} label="Read the 2023 chapter" />
+              <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />
             )}
           </Reveal>
         ))}

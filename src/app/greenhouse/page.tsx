@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Eyebrow } from "@/components/ui";
+import SensoryPlan from "@/components/SensoryPlan";
 import GreenhouseScene from "@/components/GreenhouseScene";
 import GreenhouseSceneToBe from "@/components/GreenhouseSceneToBe";
 
@@ -52,12 +53,7 @@ export default function GreenhousePage() {
             <p className="mt-5 text-[18px] leading-[1.7] text-foreground/80">
               I walked through the Greenhouse, the kitchen, the aisle and the table area and marked what I noticed: noise, smell, visual disturbance, crowding and temperature. Each note sits where it happened, on the floor plan and on photos of the spaces.
             </p>
-            <figure className="mt-6">
-              <div className="overflow-hidden rounded-lg border border-border bg-white">
-                <Image src="/images/greenhouse/sensory-1.jpg" alt="Floor plan of the Greenhouse area with sensory and social icons for noise, smell, visual, crowd and temperature" width={1800} height={1013} className="h-auto w-full" />
-              </div>
-              <figcaption className="mt-2 text-sm text-muted">Floor plan with the five sensory and social layers.</figcaption>
-            </figure>
+            <div className="mt-6"><SensoryPlan /></div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {[2, 3, 4, 5, 6].map((n) => (
                 <div key={n} className="overflow-hidden rounded-lg border border-border bg-white">

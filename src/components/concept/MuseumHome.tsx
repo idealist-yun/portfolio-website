@@ -445,9 +445,6 @@ export default function MuseumHome({ preview = false }: { preview?: boolean }) {
             <Link href="/resume" className="underline underline-offset-4 hover:text-black">
               Resume
             </Link>
-            <Link href="/classic" className="underline underline-offset-4 hover:text-black">
-              Classic layout
-            </Link>
           </div>
         </div>
       </footer>

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { whyQuote } from "@/data/concept";
 import { PageHeader } from "@/components/ui";
+import PageReader from "@/components/PageReader";
+
+const trendPages = Array.from({ length: 27 }, (_, n) => `/images/trend2023/p-${String(n + 1).padStart(2, "0")}.jpg`);
 
 export const metadata: Metadata = { title: "Disability — Ian Lee" };
 
@@ -16,6 +19,7 @@ const threads = [
     when: "2023",
     href: "/project/disability-as-market",
     title: "2023 Social Trends",
+    reader: true,
     body: "A chapter for a publishing project with graduate students from law, statistics, biotechnology and service design. It first put the idea on paper: disability as a market, not only welfare.",
   },
   {
@@ -81,6 +85,7 @@ export default function DisabilityPage() {
                 {t.href ? <Link href={t.href} className="hover:text-accent">{t.title}</Link> : t.title}
               </h3>
               <p className="mt-1 max-w-xl text-[15px] leading-relaxed text-muted">{t.body}</p>
+              {t.reader && <PageReader pages={trendPages} pdf="/files/2023-social-trend-chapter.pdf" title="2023 Social Trend: Disability & Universal Design" />}
             </div>
           </li>
         ))}

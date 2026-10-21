@@ -44,7 +44,7 @@ export default function TomPage() {
         <PageHeader wide eyebrow="TOM@Penn · 2026 – Present" title="Guided Hands: a writing aid for people with limited hand control" lede="A low-cost, open-source rebuild that turns large arm movements into precise pen control, for children and adults who cannot write by finger movement." />
       </div>
 
-      <section className="grid gap-10 md:grid-cols-2">
+      <section className="space-y-12">
         <div>
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">The need</h2>
           <div className="mt-4 h-px w-10 bg-accent" />

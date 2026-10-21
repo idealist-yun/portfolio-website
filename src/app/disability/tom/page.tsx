@@ -52,7 +52,7 @@ export default function TomPage() {
             Some children and adults, for example with cerebral palsy or motor control disorders, cannot control their fingers well enough to write, draw or use a tablet. Guided Hands lets them move the whole arm while a sliding frame turns that motion into smooth movement of the pen.
           </p>
           <p className="mt-4 text-[18px] leading-[1.7] text-foreground/80">
-            The original sells for C$1,099 (Canadian dollars) plus shipping, which puts it out of reach for many families and clinics. Tikkun Olam Makers, a community that builds open-source assistive devices with people who need them, set out to make an affordable version.
+            The original sells for about $849 (US) plus shipping, which puts it out of reach for many families and clinics. Tikkun Olam Makers, a community that builds open-source assistive devices with people who need them, set out to make an affordable version.
           </p>
         </div>
         <div>

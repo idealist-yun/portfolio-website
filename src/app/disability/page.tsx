@@ -2,22 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { whyQuote } from "@/data/concept";
 import { PageHeader } from "@/components/ui";
+import Body from "@/components/Body";
+import PageReader from "@/components/PageReader";
+import { projects } from "@/data/projects";
+import { trendPages, trendPdf, trendTitle } from "@/data/trend2023";
+
+const origin = projects.find((p) => p.slug === "disability-as-market")!;
+const originSections = origin.sections.filter((s) => ["Beginning", "Assumption"].includes(s.heading) || s.heading.startsWith("Example"));
 
 
 export const metadata: Metadata = { title: "Disability — Ian Lee" };
 
-const kano = [
-  { quality: "Must-be", means: "Dissatisfaction if missing", answer: "Universal design" },
-  { quality: "One-dimensional", means: "Satisfaction rises with performance", answer: "Assistive technology" },
-  { quality: "Attractive", means: "Delight nobody asked for", answer: "Service design", open: true },
-];
-
 const threads = [
   {
     when: "2023",
-    href: "/project/disability-as-market",
     title: "2023 Social Trends",
-    body: "A chapter for a publishing project with graduate students from law, statistics, biotechnology and service design. It first put the idea on paper: disability as a market, not only welfare.",
+    body: "The chapter above, written for a publishing project with graduate students from law, statistics, biotechnology and service design. It first put the idea on paper: disability as a market, not only welfare.",
   },
   {
     when: "2023 – 2024",
@@ -49,28 +49,18 @@ export default function DisabilityPage() {
     <div className="mx-auto max-w-5xl px-6 py-16">
       <PageHeader eyebrow="Disability" title="The question behind everything else." lede={`“${whyQuote}”`} />
 
-      <section className="max-w-2xl">
-        <p className="text-[15px] leading-relaxed text-muted">
-          My younger sibling has a developmental disability. I made it my mission to improve the lives of people with disabilities and to ease the guilt their families carry. Studying service design and business, I came to believe this has to be approached inside the market, not only through welfare.
-        </p>
-        <h2 className="mt-10 font-serif text-2xl text-foreground">Reading disability through the Kano model</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted">
-          Kano separates quality into what people expect, what scales with performance, and what delights. Mapping disability approaches onto it left one slot empty.
-        </p>
-      </section>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        {kano.map((k) => (
-          <div key={k.quality} className={`rounded-lg border p-5 ${k.open ? "border-accent" : "border-border"}`}>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted">{k.quality}</p>
-            <p className="mt-1 text-sm text-muted">{k.means}</p>
-            <p className={`mt-3 font-serif text-xl ${k.open ? "text-accent" : "text-foreground"}`}>{k.answer}</p>
-          </div>
+      <div className="space-y-12">
+        {originSections.map((sec) => (
+          <section key={sec.heading}>
+            <div className="max-w-2xl">
+              <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{sec.heading}</h2>
+              <div className="mt-4 h-px w-10 bg-accent" />
+              <Body items={sec.body} alt={origin.title} />
+            </div>
+            {sec.heading === "Beginning" && <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />}
+          </section>
         ))}
       </div>
-      <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-muted">
-        The attractive layer is where a market can be built. The Bradley Timepiece, a tactile watch made for blind users, raised $600,000 on Kickstarter in 2013, and about 98% of its sales came from sighted customers. I used the same logic in 2023 to predict that AirPods would take on hearing aid functions.
-      </p>
 
       <h2 className="mt-14 font-serif text-2xl text-foreground">Projects, in order</h2>
       <ol className="mt-4 divide-y divide-border border-y border-border">

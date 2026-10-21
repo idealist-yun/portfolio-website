@@ -4,8 +4,6 @@ import { projects } from "@/data/projects";
 import { relatedFor } from "@/data/projectMeta";
 import Reveal from "@/components/Reveal";
 import Body from "@/components/Body";
-import PageReader from "@/components/PageReader";
-import { trendPages, trendPdf, trendTitle } from "@/data/trend2023";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -83,16 +81,13 @@ export default async function ProjectDetail({
       </div>
 
       <div className="mt-16 space-y-16">
-        {project.sections.map((s, i) => (
+        {project.sections.filter((s) => !(project.slug === "disability-as-market" && (["Beginning", "Assumption"].includes(s.heading) || s.heading.startsWith("Example")))).map((s, i) => (
           <Reveal key={i} delay={Math.min(i, 4) * 60}>
             <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">
               {s.heading}
             </h2>
             <div className="mt-4 h-px w-10 bg-accent" />
             <Body items={s.body} alt={project.title} />
-            {project.slug === "disability-as-market" && i === 0 && (
-              <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />
-            )}
           </Reveal>
         ))}
       </div>

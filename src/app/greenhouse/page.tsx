@@ -46,6 +46,28 @@ export default function GreenhousePage() {
             </ul>
           </div>
 
+          <div>
+            <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">Sensory &amp; social map</h2>
+            <div className="mt-4 h-px w-10 bg-accent" />
+            <p className="mt-5 text-[18px] leading-[1.7] text-foreground/80">
+              I walked through the Greenhouse, the kitchen, the aisle and the table area and marked what I noticed: noise, smell, visual disturbance, crowding and temperature. Each note sits where it happened, on the floor plan and on photos of the spaces.
+            </p>
+            <figure className="mt-6">
+              <div className="overflow-hidden rounded-lg border border-border bg-white">
+                <Image src="/images/greenhouse/sensory-1.jpg" alt="Floor plan of the Greenhouse area with sensory and social icons for noise, smell, visual, crowd and temperature" width={1800} height={1013} className="h-auto w-full" />
+              </div>
+              <figcaption className="mt-2 text-sm text-muted">Floor plan with the five sensory and social layers.</figcaption>
+            </figure>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {[2, 3, 4, 5, 6].map((n) => (
+                <div key={n} className="overflow-hidden rounded-lg border border-border bg-white">
+                  <Image src={`/images/greenhouse/sensory-${n}.jpg`} alt="Annotated photo of a Greenhouse area with sensory and social notes" width={1800} height={1013} className="h-auto w-full" />
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-muted">Annotated views: entrance to the Greenhouse, entrance to the kitchen, the table, the couch and the hidden couch.</p>
+          </div>
+
           <figure>
             <div className="overflow-hidden rounded-lg border border-border bg-white">
               <Image src="/images/greenhouse/study-heatmap.jpg" alt="Map survey heatmap of favorite places on the Penn campus, 23 respondents" width={1800} height={1203} className="h-auto w-full" />

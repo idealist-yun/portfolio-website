@@ -11,8 +11,8 @@ const stages = [
     title: "Rebuild the handover design",
     body: "We started by printing the design TOM handed over, to see for ourselves why earlier attempts stalled. Two problems showed up: the sliding was too loud, and the bearings sat loosely in the frame. Both come from the same cause, metal bearings rolling loosely in a metal channel.",
     images: [
-      { src: "/images/tom/tom-9522.jpg", alt: "3D-printed Guided Hands handover design: handle ball on a shaft with two end mounts" },
-      { src: "/images/tom/tom-9523.jpg", alt: "Holding the printed handover design to test the grip" },
+      { src: "/images/tom/tom-9522-r.jpg", alt: "3D-printed Guided Hands handover design: handle ball on a shaft with two end mounts" },
+      { src: "/images/tom/tom-9523-r.jpg", alt: "Holding the printed handover design to test the grip" },
     ],
   },
   {
@@ -30,7 +30,7 @@ const stages = [
     title: "Build and iterate",
     body: "The current version is being printed and modeled in Onshape. The next steps are tuning the rail resistance and testing it with users.",
     images: [
-      { src: "/images/tom/tom-9955.jpg", alt: "Current 3D-printed base plate with mounts and rail post" },
+      { src: "/images/tom/tom-9955-r.jpg", alt: "Current 3D-printed base plate with mounts and rail post" },
       { src: "/images/tom/tom-onshape.jpg", alt: "Onshape model of the base plate, rods and mounts" },
     ],
   },
@@ -75,9 +75,9 @@ export default function TomPage() {
               <h2 className="font-serif text-2xl text-foreground">{s.title}</h2>
             </div>
             <p className="mt-3 text-[18px] leading-[1.7] text-foreground/80">{s.body}</p>
-            <div className={`mt-6 grid gap-4 ${s.images.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+            <div className={`mt-6 grid items-center gap-4 ${s.images.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               {s.images.map((im) => (
-                <div key={im.src} className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-white">
+                <div key={im.src} className={`relative overflow-hidden ${/9521|onshape/.test(im.src) ? "aspect-[4/3]" : "aspect-[3/4]"} rounded-lg border border-border bg-white`}>
                   <Image src={im.src} alt={im.alt} fill sizes="(min-width: 640px) 480px, 100vw" className={im.src.includes("onshape") ? "object-contain p-2" : "object-cover"} />
                 </div>
               ))}

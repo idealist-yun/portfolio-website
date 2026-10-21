@@ -9,8 +9,9 @@ const toys = [
     title: "Pendleton Revolution",
     kind: "Fan game",
     status: "In development",
-    image: "/images/toy/pendleton-sprites.jpg",
+    image: "/images/toy/pendleton-art.jpg",
     contain: false,
+    credit: { label: "Art: official illustration of the novel, from its Tumblbug campaign", href: "https://tumblbug.com/pendleton2" },
     what: "A game I am making as a fan of a Korean web novel. You walk around the novel's academy as one of its characters, in a top-down pixel adventure that switches to 3D action for fights.",
     points: [
       "Two playable characters, chosen at the start",
@@ -60,8 +61,15 @@ export default function ToyPage() {
       <ul className="space-y-16">
         {toys.map((t) => (
           <li key={t.title} className="grid items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-black">
-              <Image src={t.image} alt={t.title} fill sizes="(min-width: 768px) 440px, 100vw" className={t.contain ? "object-contain" : "object-cover"} />
+            <div>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-black">
+                <Image src={t.image} alt={t.title} fill sizes="(min-width: 768px) 440px, 100vw" className={t.contain ? "object-contain" : "object-cover"} />
+              </div>
+              {t.credit && (
+                <p className="mt-2 text-xs text-muted">
+                  <a href={t.credit.href} target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">{t.credit.label}</a>
+                </p>
+              )}
             </div>
             <div>
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted">{t.kind} · {t.status}</p>

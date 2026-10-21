@@ -33,7 +33,7 @@ const next = [
 export default function DisabilityPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 [&_p]:max-w-none [&_ul]:max-w-none [&_h3+p]:max-w-none">
-      <PageHeader eyebrow="Disability" title="The question behind everything else." lede={`“${whyQuote}”`} />
+      <PageHeader wide eyebrow="Disability" title="The question behind everything else." lede={`“${whyQuote}”`} />
 
       <ul className="mb-14 grid grid-cols-2 gap-4 sm:grid-cols-5">
         {cards.map((c) => {

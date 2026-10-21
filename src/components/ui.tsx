@@ -12,15 +12,17 @@ export function PageHeader({
   eyebrow,
   title,
   lede,
+  wide,
 }: {
   eyebrow: string;
   title: string;
   lede?: string;
+  wide?: boolean;
 }) {
   return (
-    <div className="mb-16 max-w-2xl">
+    <div className={`mb-16 ${wide ? "" : "max-w-2xl"}`}>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-6xl">
+      <h1 className={`mt-3 ${wide ? "text-balance" : ""} font-serif text-5xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-6xl`}>
         {title}
       </h1>
       {lede && (

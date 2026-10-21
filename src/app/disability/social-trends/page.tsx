@@ -18,7 +18,7 @@ export default function SocialTrendsPage() {
     <div className="mx-auto max-w-5xl px-6 py-16 [&_p]:max-w-none">
       <Link href="/disability" className="font-mono text-[11px] uppercase tracking-wider text-muted hover:text-accent">← Disability</Link>
       <div className="mt-6">
-        <PageHeader eyebrow="Book chapter · 2023" title="2023 Social Trends" lede="Disability & Universal Design, reinterpreted through universality and market logic." />
+        <PageHeader wide eyebrow="Book chapter · 2023" title="2023 Social Trends" lede="Disability & Universal Design, reinterpreted through universality and market logic." />
       </div>
       <Body items={bookIntro} alt={origin.title} />
       <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />

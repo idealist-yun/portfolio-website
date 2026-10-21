@@ -37,6 +37,22 @@ export default function GreenhousePage() {
             </p>
           </div>
 
+        </div>
+      </section>
+
+      <div className="px-6 pb-3">
+        <div className="mx-auto max-w-5xl">
+          <Eyebrow>As-Is</Eyebrow>
+        </div>
+      </div>
+      <section className="relative h-[72vh] min-h-[420px] w-full overflow-hidden border-y border-border">
+        <GreenhouseScene />
+        <p className="pointer-events-none absolute bottom-4 left-6 text-xs text-muted">
+          Drag to rotate · scroll to zoom · tap a red dot for a photo · not to scale
+        </p>
+      </section>
+      <section className="px-6 pb-16 pt-12">
+        <div className="mx-auto max-w-5xl space-y-12">
           <div>
             <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">What I did</h2>
             <div className="mt-4 h-px w-10 bg-accent" />
@@ -104,23 +120,12 @@ export default function GreenhousePage() {
             <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">Where it stands</h2>
             <div className="mt-4 h-px w-10 bg-accent" />
             <p className="mt-5 text-[18px] leading-[1.7] text-foreground/80">
-              Redesign in progress. A small group of neurodivergent students will give input alongside the general residents, and the two kinds of input are reconciled in one prototype. The 3D models below show the Greenhouse as it is today and the redesign as it develops.
+              Redesign in progress. A small group of neurodivergent students will give input alongside the general residents, and the two kinds of input are reconciled in one prototype. The 3D model above shows the Greenhouse as it is today, and the redesign below develops from it.
             </p>
           </div>
         </div>
       </section>
 
-      <div className="px-6 pb-3">
-        <div className="mx-auto max-w-5xl">
-          <Eyebrow>As-Is</Eyebrow>
-        </div>
-      </div>
-      <section className="relative h-[72vh] min-h-[420px] w-full overflow-hidden border-y border-border">
-        <GreenhouseScene />
-        <p className="pointer-events-none absolute bottom-4 left-6 text-xs text-muted">
-          Drag to rotate · scroll to zoom · tap a red dot for a photo · not to scale
-        </p>
-      </section>
       <div className="px-6 pb-3 pt-12">
         <div className="mx-auto max-w-5xl">
           <Eyebrow>To-Be</Eyebrow>

@@ -52,16 +52,16 @@ const next = [
 
 export default function DisabilityPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16">
+    <div className="mx-auto max-w-5xl px-6 py-16 [&_p]:max-w-none [&_ul]:max-w-none [&_h3+p]:max-w-none">
       <PageHeader eyebrow="Disability" title="The question behind everything else." lede={`“${whyQuote}”`} />
 
       <div className="space-y-12">
-        <section className="max-w-2xl">
+        <section className="max-w-none">
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">Beginning</h2>
           <div className="mt-4 h-px w-10 bg-accent" />
           <Body items={motive} alt={origin.title} />
         </section>
-        <section className="max-w-2xl">
+        <section className="max-w-none">
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{assumption.heading}</h2>
           <div className="mt-4 h-px w-10 bg-accent" />
           <Body items={assumption.body} alt={origin.title} />
@@ -77,14 +77,14 @@ export default function DisabilityPage() {
               <h3 className="font-serif text-xl text-foreground">
                 {t.href ? <Link href={t.href} className="hover:text-accent">{t.title}</Link> : t.title}
               </h3>
-              <p className="mt-1 max-w-xl text-[15px] leading-relaxed text-muted">{t.body}</p>
+              <p className="mt-1 max-w-none text-[15px] leading-relaxed text-muted">{t.body}</p>
               {t.book && (
                 <div className="mt-6">
-                  <div className="max-w-2xl">
+                  <div className="max-w-none">
                     <Body items={bookIntro} alt={origin.title} />
                   </div>
                   <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />
-                  <div className="mt-8 max-w-2xl">
+                  <div className="mt-8 max-w-none">
                     <h4 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{example.heading}</h4>
                     <div className="mt-4 h-px w-10 bg-accent" />
                     <Body items={example.body} alt={origin.title} />

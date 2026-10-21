@@ -8,7 +8,12 @@ import { projects } from "@/data/projects";
 import { trendPages, trendPdf, trendTitle } from "@/data/trend2023";
 
 const origin = projects.find((p) => p.slug === "disability-as-market")!;
-const originSections = origin.sections.filter((s) => ["Beginning", "Assumption"].includes(s.heading) || s.heading.startsWith("Example"));
+const beginning = origin.sections.find((s) => s.heading === "Beginning")!;
+const assumption = origin.sections.find((s) => s.heading === "Assumption")!;
+const example = origin.sections.find((s) => s.heading.startsWith("Example"))!;
+// Beginning: the first paragraph is my own motive; the rest (and the cover image) belong to the book.
+const motive = beginning.body.slice(0, 1);
+const bookIntro = beginning.body.slice(1).filter((b) => typeof b === "string" || "img" in b);
 
 
 export const metadata: Metadata = { title: "Disability — Ian Lee" };
@@ -17,7 +22,8 @@ const threads = [
   {
     when: "2023",
     title: "2023 Social Trends",
-    body: "The chapter above, written for a publishing project with graduate students from law, statistics, biotechnology and service design. It first put the idea on paper: disability as a market, not only welfare.",
+    book: true,
+    body: "A chapter for a publishing project with graduate students from law, statistics, biotechnology and service design. It first put the idea on paper: disability as a market, not only welfare.",
   },
   {
     when: "2023 – 2024",
@@ -50,16 +56,16 @@ export default function DisabilityPage() {
       <PageHeader eyebrow="Disability" title="The question behind everything else." lede={`“${whyQuote}”`} />
 
       <div className="space-y-12">
-        {originSections.map((sec) => (
-          <section key={sec.heading}>
-            <div className="max-w-2xl">
-              <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{sec.heading}</h2>
-              <div className="mt-4 h-px w-10 bg-accent" />
-              <Body items={sec.body} alt={origin.title} />
-            </div>
-            {sec.heading === "Beginning" && <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />}
-          </section>
-        ))}
+        <section className="max-w-2xl">
+          <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">Beginning</h2>
+          <div className="mt-4 h-px w-10 bg-accent" />
+          <Body items={motive} alt={origin.title} />
+        </section>
+        <section className="max-w-2xl">
+          <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{assumption.heading}</h2>
+          <div className="mt-4 h-px w-10 bg-accent" />
+          <Body items={assumption.body} alt={origin.title} />
+        </section>
       </div>
 
       <h2 className="mt-14 font-serif text-2xl text-foreground">Projects, in order</h2>
@@ -72,6 +78,19 @@ export default function DisabilityPage() {
                 {t.href ? <Link href={t.href} className="hover:text-accent">{t.title}</Link> : t.title}
               </h3>
               <p className="mt-1 max-w-xl text-[15px] leading-relaxed text-muted">{t.body}</p>
+              {t.book && (
+                <div className="mt-6">
+                  <div className="max-w-2xl">
+                    <Body items={bookIntro} alt={origin.title} />
+                  </div>
+                  <PageReader pages={trendPages} pdf={trendPdf} title={trendTitle} />
+                  <div className="mt-8 max-w-2xl">
+                    <h4 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{example.heading}</h4>
+                    <div className="mt-4 h-px w-10 bg-accent" />
+                    <Body items={example.body} alt={origin.title} />
+                  </div>
+                </div>
+              )}
             </div>
           </li>
         ))}

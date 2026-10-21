@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Props = { pages: string[]; pdf: string; title: string };
+type Props = { pages: string[]; pdf?: string; title: string; single?: boolean };
 
 // Inline book viewer: two-page spread on wide screens, single page on narrow ones.
-export default function PageReader({ pages, pdf, title }: Props) {
+export default function PageReader({ pages, pdf, title, single = false }: Props) {
   const [i, setI] = useState(0);
   const [spread, setSpread] = useState(false);
   const touch = useRef<number | null>(null);
@@ -15,11 +15,11 @@ export default function PageReader({ pages, pdf, title }: Props) {
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 900px)");
-    const on = () => setSpread(mq.matches);
+    const on = () => setSpread(!single && mq.matches);
     on();
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
-  }, []);
+  }, [single]);
 
   const left = spread ? i - (i % 2) : i;
   const go = useCallback((d: number) => setI(Math.min(last, Math.max(0, left + d * step))), [last, left, step]);
@@ -40,7 +40,7 @@ export default function PageReader({ pages, pdf, title }: Props) {
     >
       <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-white/70">
         <span>{title}</span>
-        <a href={pdf} download className="hover:text-white hover:underline">Download PDF</a>
+        {pdf && <a href={pdf} download className="hover:text-white hover:underline">Download PDF</a>}
       </div>
       <div
         className="relative flex items-center justify-center gap-1"

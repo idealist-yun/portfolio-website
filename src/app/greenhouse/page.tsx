@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Eyebrow } from "@/components/ui";
+import PageReader from "@/components/PageReader";
 import SensoryPlan from "@/components/SensoryPlan";
 import GreenhouseScene from "@/components/GreenhouseScene";
 import GreenhouseSceneToBe from "@/components/GreenhouseSceneToBe";
@@ -54,14 +55,8 @@ export default function GreenhousePage() {
               I walked through the Greenhouse, the kitchen, the aisle and the table area and marked what I noticed: noise, smell, visual disturbance, crowding and temperature. Each note sits where it happened, on the floor plan and on photos of the spaces.
             </p>
             <div className="mt-6"><SensoryPlan /></div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {[2, 3, 4, 5, 6].map((n) => (
-                <div key={n} className="overflow-hidden rounded-lg border border-border bg-white">
-                  <Image src={`/images/greenhouse/sensory-${n}.jpg`} alt="Annotated photo of a Greenhouse area with sensory and social notes" width={1800} height={1013} className="h-auto w-full" />
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-sm text-muted">Annotated views: entrance to the Greenhouse, entrance to the kitchen, the table, the couch and the hidden couch.</p>
+            <PageReader single title="Sensory & social map: annotated views" pages={[2, 3, 4, 5, 6].map((n) => `/images/greenhouse/sensory-${n}.jpg`)} />
+            <p className="mt-2 text-sm text-muted">Annotated views: entrance to the Greenhouse, entrance to the kitchen, the table, the couch and the hidden couch. Swipe or use the arrows.</p>
           </div>
 
           <figure>

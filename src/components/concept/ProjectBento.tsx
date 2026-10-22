@@ -130,7 +130,11 @@ export default function ProjectBento({ theme }: { theme: Theme }) {
       </div>
 
       <div className="mt-8 grid auto-rows-[250px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {(byRole && role
+        {(byRole && filter
+          ? Object.entries(roleCards)
+              .filter(([, c]) => c.universe === filter)
+              .map(([k, c]) => ({ slug: k, title: c.title, line: c.line, image: c.image, href: c.href, tag: universeOf(c.universe).name, universe: c.universe }))
+          : byRole && role
           ? role.cards.map((k) => {
               const c = roleCards[k];
               return { slug: k, title: c.title, line: c.line, image: c.image, href: c.href, tag: universeOf(c.universe).name, universe: c.universe };
@@ -138,7 +142,7 @@ export default function ProjectBento({ theme }: { theme: Theme }) {
           : featured.map((f) => ({ slug: f.slug, title: f.title, line: f.line, image: f.image, href: hrefFor(f), tag: universeOf(f.universe).name, universe: f.universe }))
         ).map((f, i) => {
           const dot = universeOf(f.universe).color;
-          const on = !filter || filter === f.universe;
+          const on = byRole || !filter || filter === f.universe;
           const big = i === 0;
           return (
             <TiltCard

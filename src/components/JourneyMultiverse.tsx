@@ -36,7 +36,7 @@ const css = `
 .jm svg .node{transition:opacity .2s}
 `;
 
-export default function JourneyMultiverse({ hero }: { hero?: ReactNode }) {
+export default function JourneyMultiverse({ hero, embedded = false }: { hero?: ReactNode; embedded?: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [tip, setTip] = useState<{ x: number; y: number; title: string; meta: string; methods: string } | null>(null);
 
@@ -77,6 +77,33 @@ export default function JourneyMultiverse({ hero }: { hero?: ReactNode }) {
     svg.querySelectorAll<SVGElement>(".route").forEach((r) => r.classList.toggle("filter-dim", !!id && r.dataset.route !== id));
     svg.querySelectorAll<SVGElement>(".node").forEach((n) => n.classList.toggle("filter-dim", !!id && !(n.dataset.methods ?? "").split(" ").includes(id)));
   };
+
+  if (embedded) {
+    // The map inside the home frame: legend on top, the map scrolls inside the frame.
+    return (
+      <section className="jm min-w-[1180px]" aria-label="Journey map" style={{ ["--paper" as string]: "#f6f9fd" }}>
+        <style>{css}</style>
+        <div className="sticky left-0 flex flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-3 text-[11px]">
+          {methods.map((m) => (
+            <button key={m.id} type="button" onMouseEnter={() => trace(m.id)} onMouseLeave={() => trace(null)} className="flex items-center gap-1.5 whitespace-nowrap text-foreground/85">
+              <i className="inline-block h-[3px] w-5 rounded-full" style={{ background: m.color }} />
+              {m.name}
+            </button>
+          ))}
+          <a href="/journey" className="ml-auto whitespace-nowrap text-accent underline underline-offset-2">Open full page ↗</a>
+        </div>
+        <svg ref={svgRef} viewBox="0 0 1800 920" role="img" aria-label="Journey map across domains and methods, from 2020 to planned work beyond 2027" className="block h-auto w-full px-2" dangerouslySetInnerHTML={{ __html: journeyMapMarkup }} />
+        {tip && (
+          <div className="pointer-events-none fixed z-50 max-w-[290px] border border-border bg-background px-3.5 py-3 text-xs leading-snug shadow-lg" style={{ left: tip.x, top: tip.y }}>
+            <b className="mb-1 block font-serif text-[15px]">{tip.title}</b>
+            <em className="not-italic text-muted">{tip.meta}</em>
+            <br />
+            {tip.methods}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="jm" aria-label="Journey map">

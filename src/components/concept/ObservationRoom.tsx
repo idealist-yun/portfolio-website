@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import JourneyMultiverse from "@/components/JourneyMultiverse";
 import { featured, hrefFor, journey, universeOf, whyQuote } from "@/data/concept";
 
 type Pt = [number, number];
@@ -290,7 +290,7 @@ const WELCOME = "Welcome. This museum is about one person, in six chapters. Foll
 const TOUR: ZoneId[] = ["army", "care", "access", "tom", "robots", "lab", "mall", "raemian", "fandom", "lifelog", "samsung", "bixby"];
 type Docent = { pos: Pt; path: Pt[]; seg: number; mode: "walk" | "do"; left: number; i: number; node: string; face: 1 | -1; hall: ZoneId | null };
 
-type Choice = { label: string; go?: string; href?: string };
+type Choice = { label: string; go?: string; href?: string; view?: "journey" };
 type DNode = { text: string; choices: Choice[] };
 function dialogNode(who: string, key: string): DNode {
   if (who.startsWith("x:")) {
@@ -303,11 +303,11 @@ function dialogNode(who: string, key: string): DNode {
     if (key === "start")
       return {
         text: "Start in the Care & Assistive wing: the question behind everything is there. Then the long SDI Lab wing in front is where it all began. Talk to each Ian on the way.",
-        choices: [{ label: "Show me the journey map", href: "/journey" }, { label: "Thanks" }],
+        choices: [{ label: "Show me the journey map", view: "journey" }, { label: "Thanks" }],
       };
     return {
       text: "I'm the docent. Every Ian you see here is Ian at one chapter of their life, living in the wing of their theme. Talk to all six to fill your passport.",
-      choices: [{ label: "Where do I start?", go: "start" }, { label: "Show me the journey map", href: "/journey" }, { label: "Thanks" }],
+      choices: [{ label: "Where do I start?", go: "start" }, { label: "Show me the journey map", view: "journey" }, { label: "Thanks" }],
     };
   }
   const y = YUN[who as YunId];
@@ -914,6 +914,7 @@ export default function ObservationRoom({
   const play = true;
   const hoverFrame = useRef(false);
   const [expanded, setExpanded] = useState(false);
+  const [view, setView] = useState<"museum" | "journey">("museum");
   const [dlg, setDlg] = useState<{ who: string; key: string } | null>(null);
   const [met, setMet] = useState<YunId[]>([]);
   const [selInt, setSelInt] = useState<string | null>(null);
@@ -1021,6 +1022,11 @@ export default function ObservationRoom({
 
   const choose = useCallback(
     (c: Choice) => {
+      if (c.view) {
+        setView(c.view);
+        setDlg(null);
+        return;
+      }
       if (c.href) {
         openInTab(c.href);
         setDlg(null);
@@ -1586,6 +1592,11 @@ export default function ObservationRoom({
 
   const scenePanel = (
     <div className="relative overflow-hidden rounded-[18px]" style={{ background: "linear-gradient(180deg,#f6f9fd,#e9f0f9)" }}>
+      {view === "journey" && (
+        <div className="absolute inset-0 z-[70] overflow-auto bg-[#f6f9fd]" data-nodrag="">
+          <JourneyMultiverse embedded />
+        </div>
+      )}
       <svg
         ref={svgRef}
         data-nodrag=""
@@ -1916,9 +1927,9 @@ export default function ObservationRoom({
             Enlarge
           </button>
         )}
-        <Link href="/journey" className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
-          Journey map →
-        </Link>
+        <button type="button" onClick={() => setView((v) => (v === "journey" ? "museum" : "journey"))} className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
+          {view === "journey" ? "← Museum" : "Journey map →"}
+        </button>
       </div>
       <div className="flex items-center gap-2 text-[11px]" style={{ fontFamily: "var(--font-pixel)" }}>
         <span className="uppercase opacity-55">passport {met.length}/6</span>

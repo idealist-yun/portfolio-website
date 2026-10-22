@@ -276,7 +276,7 @@ function Visual({ i }: { i: number }) {
         <div className="flex flex-col gap-3">
           <GreenhousePanel />
           <div className="relative overflow-hidden rounded-lg border border-black/10 bg-white max-md:aspect-[824/462] md:min-h-[180px] md:flex-[2]">
-            <Image src="/images/home/step3-clay-terrain.jpg" alt="Two terrain models made quickly by hand for training before an exercise" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+            <Image src="/images/cards/saihst-hospital-metaverse.jpg" alt="Hospital inpatient app designed for Samsung Medical Center: the home screen and an exercise screen" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-contain p-2" />
           </div>
         </div>
       </div>

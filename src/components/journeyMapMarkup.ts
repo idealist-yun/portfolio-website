@@ -22,19 +22,19 @@ export const journeyMapMarkup = `
       <text class="year" x="1278" y="106">2026</text><text class="year" x="1458" y="106">2027</text><text class="year" x="1636" y="106">2028+</text>
     </g>
     <g>
-      <text class="domain" x="16" y="151">Career context</text><line x1="210" y1="155" x2="1720" y2="155" stroke="#171714" stroke-width="2"/>
+      <text class="domain" x="16" y="151">Career context</text><line x1="130" y1="155" x2="1720" y2="155" stroke="#171714" stroke-width="2"/>
       <path d="M1720 155l-10-6m10 6l-10 6" fill="none" stroke="#171714" stroke-width="2"/>
-      <circle cx="210" cy="155" r="5" fill="#171714"/><text class="career" x="210" y="140">Business × Data</text>
-      <circle cx="390" cy="155" r="5" fill="#171714"/><text class="career" x="390" y="140">GRU</text>
-      <circle cx="470" cy="155" r="5" fill="#171714"/><text class="career" x="470" y="177">SDI Lab</text>
-      <circle cx="570" cy="155" r="5" fill="#171714"/><text class="career" x="570" y="140">Army + Master’s</text>
-      <circle cx="1110" cy="155" r="5" fill="#171714"/><text class="career" x="1110" y="140">Samsung · Jul 2025</text>
-      <circle cx="1290" cy="155" r="5" fill="#171714"/><text class="career" x="1290" y="140">UPenn</text>
-      <line class="now" x1="1340" y1="75" x2="1340" y2="866"/><text x="1350" y="88" fill="#b94635" font-family="monospace" font-weight="700">NOW</text>
+      <circle cx="130" cy="155" r="5" fill="#171714"/><text class="career" x="130" y="177">Business × Data</text>
+      <circle cx="210" cy="155" r="5" fill="#171714"/><text class="career" x="210" y="140">GRU</text>
+      <circle cx="408" cy="155" r="5" fill="#171714"/><text class="career" x="408" y="177">SDI Lab</text>
+      <circle cx="606" cy="155" r="5" fill="#171714"/><text class="career" x="606" y="140">Army + Master’s</text>
+      <circle cx="1200" cy="155" r="5" fill="#171714"/><text class="career" x="1200" y="140">Samsung · Jul 2025</text>
+      <circle cx="1407" cy="155" r="5" fill="#171714"/><text class="career" x="1407" y="140">UPenn</text>
+      <line class="now" x1="1434" y1="75" x2="1434" y2="866"/><text x="1444" y="88" fill="#b94635" font-family="monospace" font-weight="700">NOW</text>
     </g>
     <g id="routes">
-      <path class="route dt" data-route="dt" stroke="var(--dt)" d="M390 251 C420 251 420 333 470 333 C570 333 680 570 930 570 C940 570 940 497 970 497 C1000 497 1000 661 1000 661 C1050 661 1120 743 1180 743 C1220 743 1245 579 1280 579"/>
-      <path class="route data" data-route="data" stroke="var(--data)" d="M210 155 C260 210 310 333 470 333 C560 333 560 333 650 333 C750 333 790 415 930 415 C930 415 930 570 1010 570 C1070 570 1080 743 1150 743 C1210 743 1220 579 1290 579 C1310 579 1320 825 1340 825"/>
+      <path class="route dt" data-route="dt" stroke="var(--dt)" d="M235 251 C330 251 400 333 470 333 C490 333 485 251 507 251 C650 251 760 570 930 570 C940 570 940 497 970 497 C1000 497 1000 661 1000 661 C1050 661 1120 743 1180 743 C1220 743 1245 579 1280 579"/>
+      <path class="route data" data-route="data" stroke="var(--data)" d="M408 155 C430 210 450 333 470 333 C560 333 560 333 650 333 C750 333 790 415 930 415 C930 415 930 570 1010 570 C1070 570 1080 743 1150 743 C1210 743 1220 579 1290 579 C1310 579 1320 825 1340 825"/>
       <path class="route proto" data-route="proto" stroke="var(--proto)" d="M235 251 C330 251 430 415 570 415 C700 415 800 497 970 497 C1000 497 950 661 1000 661 C1060 661 1100 743 1180 743 C1220 743 1230 579 1280 579 C1320 579 1320 825 1340 825"/>
       <path class="route agent pre" data-route="agent" stroke="var(--agent)" d="M1010 570 C1080 590 1180 825 1290 825"/>
       <path class="route agent" data-route="agent" stroke="var(--agent)" d="M1290 825 C1310 825 1325 825 1340 825"/>
@@ -45,7 +45,7 @@ export const journeyMapMarkup = `
     </g>
     <g id="nodes">
       <g data-href="/project/undergraduate-works" class="node" data-methods="dt proto" data-title="Undergraduate Works" data-meta="2020–2021 · early service design" transform="translate(235 251)"><circle r="8" stroke="var(--proto)"/><text class="label" x="12" y="-5">Undergraduate</text><text class="label" x="12" y="10">Works</text></g>
-      <g data-href="/project/mcst-public-communication" class="node" data-methods="dt" data-title="Public Communication" data-meta="2021 · MCST co-design" transform="translate(390 251)"><circle r="9" stroke="var(--dt)"/><text class="label" x="12" y="-4">Public</text><text class="label" x="12" y="11">Communication</text></g>
+      <g data-href="/project/mcst-public-communication" class="node" data-methods="dt" data-title="Public Communication" data-meta="2021 · MCST co-design" transform="translate(507 251)"><circle r="9" stroke="var(--dt)"/><text class="label" x="12" y="-4">Public</text><text class="label" x="12" y="11">Communication</text></g>
       <g data-href="/project/starfield-existing-branch" class="node" data-methods="dt data" data-title="Starfield family" data-meta="2021 onward · 3 distinct projects" transform="translate(470 333)"><circle class="halo" r="17"/><circle r="11" stroke="var(--data)"/><circle r="6" stroke="var(--dt)"/><text class="label major" x="24" y="-12">Starfield</text><line class="family-spoke" x1="17" y1="0" x2="50" y2="0"/><circle cx="58" cy="-13" r="4" fill="var(--paper)" stroke="var(--data)"/><text class="micro" x="68" y="-10">Existing</text><circle cx="58" cy="2" r="4" fill="var(--paper)" stroke="var(--data)"/><text class="micro" x="68" y="5">New #1</text><circle cx="58" cy="17" r="4" fill="var(--paper)" stroke="var(--dt)"/><text class="micro" x="68" y="20">New #2</text></g>
       <g data-href="/project/samsung-lifelog-minifridge" class="node" data-methods="data proto" data-title="Samsung Appliance Research" data-meta="2022–2024 · research-lab projects during Army period" transform="translate(650 333)"><circle class="halo" r="17"/><circle r="11" stroke="var(--data)"/><circle r="6" stroke="var(--proto)"/><text class="label major" x="24" y="-11">Samsung Appliance</text><text class="label major" x="24" y="5">Research</text><circle cx="33" cy="22" r="4" fill="var(--paper)" stroke="var(--data)"/><text class="micro" x="43" y="25">Brand Fandom · Mini-Fridge · Raemian</text></g>
       <g data-href="/project/military-3d-battlefield-mapping" class="node" data-methods="proto dt" data-title="3D Battlefield Map" data-meta="2022 · military spatial-training prototype" transform="translate(570 415)"><circle r="9" stroke="var(--proto)"/><text class="label" x="12" y="4">3D Battlefield Map</text></g>

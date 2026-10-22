@@ -112,9 +112,9 @@ export default function JourneyMultiverse({ hero, embedded = false }: { hero?: R
   return (
     <section className="jm" aria-label="Journey map">
       <style>{css}</style>
-      <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
-        <div className="min-w-[min(100%,32rem)] flex-1">{hero}</div>
-        <div className="flex max-w-[520px] flex-wrap justify-end gap-x-5 gap-y-2 pt-10">
+      <div className="mx-auto max-w-6xl px-6">
+        {hero}
+        <div className="-mt-8 flex flex-wrap gap-x-6 gap-y-2">
           {methods.map((m) => (
             <button key={m.id} type="button" onMouseEnter={() => trace(m.id)} onMouseLeave={() => trace(null)} onFocus={() => trace(m.id)} onBlur={() => trace(null)} className="flex items-center gap-2 whitespace-nowrap text-xs text-foreground/85">
               <i className="inline-block h-1 w-7 rounded-full" style={{ background: m.color }} />
@@ -124,11 +124,11 @@ export default function JourneyMultiverse({ hero, embedded = false }: { hero?: R
         </div>
       </div>
 
-      <div className="-mx-6 mt-7 overflow-x-auto border-y border-border px-6 py-3">
+      <div className="mx-auto mt-4 max-w-[1700px] overflow-x-auto border-y border-border px-6 py-3">
         <svg ref={svgRef} viewBox="0 0 1800 920" role="img" aria-label="Journey map across domains and methods, from 2020 to planned work beyond 2027" className="block h-auto w-full min-w-[1420px]" dangerouslySetInnerHTML={{ __html: journeyMapMarkup }} />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-muted">
+      <div className="mx-auto mt-3 flex max-w-[1700px] flex-wrap items-center gap-x-6 gap-y-2 px-6 text-[11px] text-muted">
         <strong className="font-serif text-foreground">Status</strong>
         <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-foreground bg-foreground align-middle" />Completed</span>
         <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-foreground align-middle shadow-[0_0_0_3px_var(--color-background),0_0_0_4.5px_#222]" />Current</span>

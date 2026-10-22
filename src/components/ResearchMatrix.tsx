@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { research, type ResearchStatus } from "@/data/research";
-
-type Stage = "design" | "data" | "ai" | "sim";
+import { placement, type Stage } from "@/data/researchMap";
 
 const stages: { id: Stage; name: string; does: string }[] = [
   { id: "design", name: "Design thinking", does: "Meet the people" },
@@ -18,22 +17,6 @@ const domains = [
   "Consumer Experience",
 ] as const;
 
-// Where each piece of research sits on the method path, and its short name.
-const placement: Record<string, { stage: Stage; short: string }> = {
-  "disability-persona-augmentation": { stage: "data", short: "Graduate thesis" },
-  "military-life-cycle-pattern": { stage: "data", short: "Soldier life-cycle patterns" },
-  "idd-agent-simulation": { stage: "ai", short: "IDD agent testbed" },
-  "manufacturing-worker-training-paper": { stage: "sim", short: "Factory worker training" },
-  "developmental-disability-paper-1-ijhci": { stage: "data", short: "Vineland to scenarios" },
-  "developmental-disability-paper-2-ridd": { stage: "data", short: "Amplification and clustering" },
-  "physical-disability-3d-sim": { stage: "ai", short: "Physical disability agents" },
-  "assistive-device-mapping": { stage: "sim", short: "Assistive device matching" },
-  "military-hr-simulation": { stage: "sim", short: "Military HR simulation" },
-  "wargame-simulation": { stage: "sim", short: "Wargame simulation" },
-  "hospital-inpatient-persona": { stage: "design", short: "Long-stay inpatient personas" },
-  "consumer-experience-simulation": { stage: "sim", short: "Consumer experience" },
-};
-
 const statusStyle: Record<ResearchStatus, string> = {
   Published: "bg-foreground text-background border-foreground",
   "In Progress": "bg-accent/10 text-accent border-accent",
@@ -45,7 +28,7 @@ function Chip({ slug }: { slug: string }) {
   const p = placement[slug];
   return (
     <Link
-      href={`/research/${slug}`}
+      href={item.href ?? `/research/${slug}`}
       title={item.title}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] leading-tight transition-opacity hover:opacity-70 ${statusStyle[item.status]}`}
     >

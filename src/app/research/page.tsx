@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/ui";
-import ResearchList from "@/components/ResearchList";
 import ResearchMatrix from "@/components/ResearchMatrix";
+import ResearchShelf from "@/components/ResearchShelf";
 
 export default function ResearchPage() {
   return (
@@ -13,9 +13,10 @@ export default function ResearchPage() {
       />
       <ResearchMatrix />
       <div className="mt-20">
-        <h2 className="font-serif text-2xl text-foreground">Published and in progress</h2>
-        <div className="mt-6">
-          <ResearchList statuses={["Published", "In Progress"]} hideFilter />
+        <h2 className="font-serif text-2xl text-foreground">On the shelf</h2>
+        <p className="mt-1 text-sm text-muted">The same studies as books. Pick one to open it.</p>
+        <div className="mt-8">
+          <ResearchShelf />
         </div>
       </div>
     </div>

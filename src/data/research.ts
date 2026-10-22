@@ -24,6 +24,7 @@ export type ResearchItem = {
   sections: Section[];
   demo?: { href: string };
   fromOriginal?: boolean;
+  href?: string; // when set, the item lives on its own page instead of /research/[slug]
 };
 
 export const research: ResearchItem[] = [
@@ -524,9 +525,25 @@ export const research: ResearchItem[] = [
     "fromOriginal": true
   },
   {
+    "slug": "greenhouse-participatory-design",
+    "title": "Participatory Redesign of a Dorm Common Space: The Greenhouse",
+    "status": "In Progress",
+    "venue": "IPD5280, UPenn M:IPD",
+    "date": "2026 –",
+    "href": "/greenhouse",
+    "topics": [
+      "Disability & Accessibility"
+    ],
+    "summary": "A design case on redesigning the Gregory College House Greenhouse with its residents, in three steps: formative research, prototyping and evaluation. Input from general residents and a small group of neurodivergent students is reconciled in one prototype.",
+    "images": [
+      "/images/greenhouse/cover-tobe.jpg"
+    ],
+    "sections": []
+  },
+  {
     "slug": "hospital-inpatient-persona",
     "title": "Long-Term Hospital Inpatient Experience Persona Study",
-    "status": "Planned",
+    "status": "In Progress",
     "collaborators": "with a fellow SDI Lab researcher, running his own care-tech startup",
     "topics": [
       "Healthcare"

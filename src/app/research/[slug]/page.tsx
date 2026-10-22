@@ -7,7 +7,7 @@ import LabEmbed from "@/components/LabEmbed";
 import Reveal from "@/components/Reveal";
 
 export function generateStaticParams() {
-  return research.map((r) => ({ slug: r.slug }));
+  return research.filter((r) => !r.href).map((r) => ({ slug: r.slug }));
 }
 
 const statusStyle: Record<string, string> = {

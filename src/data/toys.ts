@@ -69,7 +69,7 @@ export const toys: Toy[] = [
     title: "TOM@Penn: Guided Hands",
     kind: "Assistive device",
     status: "In progress",
-    image: "/images/tom/tom-cover.jpg",
+    image: "/images/tom/tom-cover-sq.jpg",
     contain: false,
     playHref: "/disability/tom",
     playLabel: "Read the project",

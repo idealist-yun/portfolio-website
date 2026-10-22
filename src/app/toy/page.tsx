@@ -81,7 +81,6 @@ const toys = [
     what: "A wooden mechanical pencil shaped like a wand from the Harry Potter books, to be made by hand at the Venture Lab makerspace at Penn. It is one of the things I want to build for the sake of having made it.",
     points: [
       "A wooden body shaped like a wand, with a working mechanical pencil inside",
-      "Part of a set of things I want to make in the makerspace, along with a wooden pencil sharpener",
     ],
     tools: "Makerspace · Woodworking",
   },

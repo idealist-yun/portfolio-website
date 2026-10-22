@@ -18,8 +18,8 @@ export const nav = [
   { href: "/", label: "Home" },
   { href: "/project", label: "Work" },
   { href: "/research", label: "Research" },
-  { href: "/toy", label: "Toy" },
   { href: "/disability", label: "Disability" },
+  { href: "/toy", label: "Toy" },
   { href: "/resume", label: "Resume" },
 ];
 

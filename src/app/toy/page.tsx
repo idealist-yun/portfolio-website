@@ -56,18 +56,53 @@ const toys = [
     ],
     tools: "Editorial · Research · Design",
   },
+  {
+    title: "TOM@Penn: Guided Hands",
+    kind: "Assistive device",
+    status: "In progress",
+    image: "/images/tom/tom-cover.jpg",
+    contain: false,
+    playHref: "/disability/tom",
+    playLabel: "Read the project",
+    what: "A low-cost rebuild of Guided Hands, a writing aid that turns large arm movements into precise pen control for people with limited hand control. I took it on through Tikkun Olam Makers at Penn, and I am redesigning it to slide quietly on 3D-printed parts.",
+    points: [
+      "Started by printing the handover design to see why earlier attempts stalled: the sliding was loud and the bearings sat loosely",
+      "The redesign swaps the ball-bearing channel for a V-slot rail with 3D-printed wheels held by an eccentric nut",
+      "Modeled in Onshape and printed, with a prototype now being built",
+    ],
+    tools: "Onshape · 3D printing · Open source",
+  },
+  {
+    title: "Wand pen",
+    kind: "Physical design",
+    status: "Planned",
+    image: null,
+    contain: false,
+    what: "A wooden mechanical pencil shaped like a wand from the Harry Potter books, to be made by hand at the Venture Lab makerspace at Penn. It is one of the things I want to build for the sake of having made it.",
+    points: [
+      "A wooden body shaped like a wand, with a working mechanical pencil inside",
+      "Part of a set of things I want to make in the makerspace, along with a wooden pencil sharpener",
+    ],
+    tools: "Makerspace · Woodworking",
+  },
 ];
 
 export default function ToyPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
-      <PageHeader wide eyebrow="Toy" title="Things I make for fun." lede="Small projects with no client and no deadline: a game, a research agent and a magazine." />
+      <PageHeader wide eyebrow="Toy" title="Things I make for fun." lede="Small projects with no client and no deadline: a game, a research agent, a magazine, and things I build by hand." />
       <ul className="space-y-16">
         {toys.map((t) => (
           <li key={t.title} className="grid items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div>
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-black">
-                <Image src={t.image} alt={t.title} fill sizes="(min-width: 768px) 440px, 100vw" className={t.contain ? "object-contain" : "object-cover"} />
+                {t.image ? (
+                  <Image src={t.image} alt={t.title} fill sizes="(min-width: 768px) 440px, 100vw" className={t.contain ? "object-contain" : "object-cover"} />
+                ) : (
+                  <div className="flex h-full items-end bg-[#3b2a1c] p-6">
+                    <span className="font-serif text-4xl leading-none text-[#e9d9bd]">{t.title}</span>
+                  </div>
+                )}
               </div>
               {t.credit && (
                 <p className="mt-2 text-xs text-muted">

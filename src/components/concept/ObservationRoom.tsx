@@ -303,11 +303,11 @@ function dialogNode(who: string, key: string): DNode {
     if (key === "start")
       return {
         text: "Start in the Care & Assistive wing: the question behind everything is there. Then the long SDI Lab wing in front is where it all began. Talk to each Ian on the way.",
-        choices: [{ label: "Show me the journey map", href: "/concept/journey" }, { label: "Thanks" }],
+        choices: [{ label: "Show me the journey map", href: "/journey" }, { label: "Thanks" }],
       };
     return {
       text: "I'm the docent. Every Ian you see here is Ian at one chapter of their life, living in the wing of their theme. Talk to all six to fill your passport.",
-      choices: [{ label: "Where do I start?", go: "start" }, { label: "Show me the journey map", href: "/concept/journey" }, { label: "Thanks" }],
+      choices: [{ label: "Where do I start?", go: "start" }, { label: "Show me the journey map", href: "/journey" }, { label: "Thanks" }],
     };
   }
   const y = YUN[who as YunId];
@@ -1916,7 +1916,7 @@ export default function ObservationRoom({
             Enlarge
           </button>
         )}
-        <Link href="/concept/journey" className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
+        <Link href="/journey" className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
           Journey map →
         </Link>
       </div>

@@ -17,7 +17,7 @@ const statusStyle: Record<string, string> = {
   Planned: "bg-border text-muted",
 };
 
-export default function ResearchList() {
+export default function ResearchList({ statuses, hideFilter = false }: { statuses?: string[]; hideFilter?: boolean } = {}) {
   const [topic, setTopic] = useState<ResearchTopic | "All">("All");
 
   const filtered = useMemo(
@@ -28,7 +28,7 @@ export default function ResearchList() {
 
   return (
     <div>
-      <div className="mb-10 flex flex-wrap gap-2">
+      {!hideFilter && <div className="mb-10 flex flex-wrap gap-2">
         <Tag active={topic === "All"} onClick={() => setTopic("All")}>
           All topics
         </Tag>
@@ -37,10 +37,10 @@ export default function ResearchList() {
             {t}
           </Tag>
         ))}
-      </div>
+      </div>}
 
       <div className="space-y-16">
-        {statusOrder.map((status) => {
+        {statusOrder.filter((st) => !statuses || statuses.includes(st)).map((status) => {
           const items = filtered.filter((r) => r.status === status);
           if (items.length === 0) return null;
           return (

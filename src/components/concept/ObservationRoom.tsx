@@ -961,6 +961,7 @@ export default function ObservationRoom({
     setFrameH(wrap.current?.offsetHeight ?? 0);
     setExpanded(true);
   }, []);
+
   // other parts of the page (the hand-drawn "click in" note) can open the museum
   useEffect(() => {
     window.addEventListener("museum:enlarge", expand);
@@ -1010,6 +1011,7 @@ export default function ObservationRoom({
 
   const collapse = useCallback(() => {
     setExpanded(false);
+    setView("museum"); // the journey map lives in the enlarged frame, so closing it returns to the museum
     setDlg(null);
     player.current.path = [];
     keys.current.clear();
@@ -1024,6 +1026,7 @@ export default function ObservationRoom({
     (c: Choice) => {
       if (c.view) {
         setView(c.view);
+        window.dispatchEvent(new Event("museum:enlarge"));
         setDlg(null);
         return;
       }
@@ -1927,7 +1930,7 @@ export default function ObservationRoom({
             Enlarge
           </button>
         )}
-        <button type="button" onClick={() => setView((v) => (v === "journey" ? "museum" : "journey"))} className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
+        <button type="button" onClick={() => { if (view === "journey") setView("museum"); else { setView("journey"); expand(); } }} className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
           {view === "journey" ? "← Museum" : "Journey map →"}
         </button>
       </div>

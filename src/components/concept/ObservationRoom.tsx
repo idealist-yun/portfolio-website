@@ -1011,7 +1011,6 @@ export default function ObservationRoom({
 
   const collapse = useCallback(() => {
     setExpanded(false);
-    setView("museum"); // the journey map lives in the enlarged frame, so closing it returns to the museum
     setDlg(null);
     player.current.path = [];
     keys.current.clear();
@@ -1026,7 +1025,6 @@ export default function ObservationRoom({
     (c: Choice) => {
       if (c.view) {
         setView(c.view);
-        window.dispatchEvent(new Event("museum:enlarge"));
         setDlg(null);
         return;
       }
@@ -1596,7 +1594,7 @@ export default function ObservationRoom({
   const scenePanel = (
     <div className="relative overflow-hidden rounded-[18px]" style={{ background: "linear-gradient(180deg,#f6f9fd,#e9f0f9)" }}>
       {view === "journey" && (
-        <div className="absolute inset-0 z-[70] overflow-auto bg-[#f6f9fd]" data-nodrag="">
+        <div className="absolute inset-0 z-[70] flex items-center overflow-hidden bg-[#f6f9fd]" data-nodrag="">
           <JourneyMultiverse embedded />
         </div>
       )}
@@ -1930,7 +1928,7 @@ export default function ObservationRoom({
             Enlarge
           </button>
         )}
-        <button type="button" onClick={() => { if (view === "journey") setView("museum"); else { setView("journey"); expand(); } }} className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
+        <button type="button" onClick={() => setView((v) => (v === "journey" ? "museum" : "journey"))} className="inline-flex h-8 items-center rounded-full border bg-white px-4 hover:bg-[#fff3b8]" style={{ borderColor: "rgba(31,42,68,0.3)" }}>
           {view === "journey" ? "← Museum" : "Journey map →"}
         </button>
       </div>

@@ -34,6 +34,10 @@ const css = `
 .jm svg .badge{fill:#eee9de;stroke:#8c877c;stroke-width:1}
 .jm svg .filter-dim{opacity:.12!important}
 .jm svg .node{transition:opacity .2s}
+.jm-compact svg .label:not(.major),.jm-compact svg .micro{display:none}
+.jm-compact svg .year{font-size:15px}
+.jm-compact svg .career{font-size:17px}
+.jm-compact svg .domain{font-size:22px}
 `;
 
 export default function JourneyMultiverse({ hero, embedded = false }: { hero?: ReactNode; embedded?: boolean }) {
@@ -81,18 +85,18 @@ export default function JourneyMultiverse({ hero, embedded = false }: { hero?: R
   if (embedded) {
     // The map inside the home frame: legend on top, the map scrolls inside the frame.
     return (
-      <section className="jm min-w-[1180px]" aria-label="Journey map" style={{ ["--paper" as string]: "#f6f9fd" }}>
+      <section className="jm jm-compact w-full" aria-label="Journey map" style={{ ["--paper" as string]: "#f6f9fd" }}>
         <style>{css}</style>
-        <div className="sticky left-0 flex flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-3 text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 pb-1 pt-2 text-[9.5px]">
           {methods.map((m) => (
             <button key={m.id} type="button" onMouseEnter={() => trace(m.id)} onMouseLeave={() => trace(null)} className="flex items-center gap-1.5 whitespace-nowrap text-foreground/85">
-              <i className="inline-block h-[3px] w-5 rounded-full" style={{ background: m.color }} />
+              <i className="inline-block h-[3px] w-3.5 rounded-full" style={{ background: m.color }} />
               {m.name}
             </button>
           ))}
           <a href="/journey" className="ml-auto whitespace-nowrap text-accent underline underline-offset-2">Open full page ↗</a>
         </div>
-        <svg ref={svgRef} viewBox="0 0 1800 920" role="img" aria-label="Journey map across domains and methods, from 2020 to planned work beyond 2027" className="block h-auto w-full px-2" dangerouslySetInnerHTML={{ __html: journeyMapMarkup }} />
+        <svg ref={svgRef} viewBox="0 0 1800 920" role="img" aria-label="Journey map across domains and methods, from 2020 to planned work beyond 2027" className="block h-auto w-full px-1" dangerouslySetInnerHTML={{ __html: journeyMapMarkup }} />
         {tip && (
           <div className="pointer-events-none fixed z-50 max-w-[290px] border border-border bg-background px-3.5 py-3 text-xs leading-snug shadow-lg" style={{ left: tip.x, top: tip.y }}>
             <b className="mb-1 block font-serif text-[15px]">{tip.title}</b>

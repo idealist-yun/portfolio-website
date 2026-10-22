@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { TiltCard } from "@/components/concept/widgets";
 import { archiveCount, featured, hrefFor, universeOf, universes } from "@/data/concept";
-import { homeRoles, roleCards } from "@/data/homeRoles";
+import { homeIndustries, homeRoles, roleCards } from "@/data/homeRoles";
 
 type Theme = "pastel" | "paper";
 
@@ -39,6 +39,7 @@ const T = {
 export default function ProjectBento({ theme }: { theme: Theme }) {
   const t = T[theme];
   const [filter, setFilter] = useState<string | null>(null);
+  const [industry, setIndustry] = useState<string | null>(null);
   const [roleKey, setRoleKey] = useState("all");
   const byRole = theme === "paper";
   const role = homeRoles.find((r) => r.key === roleKey) ?? null;
@@ -62,10 +63,10 @@ export default function ProjectBento({ theme }: { theme: Theme }) {
                   type="button"
                   onClick={() => {
                     setRoleKey(r.key);
-                    setFilter(null);
+                    setIndustry(null);
                   }}
                   className={`rounded-full border-2 px-3 py-1.5 text-[11px] uppercase tracking-wider transition-colors ${t.label} ${
-                    roleKey === r.key && !filter ? t.chipOn : t.chipOff
+                    roleKey === r.key && !industry ? t.chipOn : t.chipOff
                   }`}
                 >
                   {r.chip}
@@ -79,24 +80,21 @@ export default function ProjectBento({ theme }: { theme: Theme }) {
                   <path d="M16,8 L23,2 L30,8 L23,14 Z" fill="#c8431f" />
                   <path d="M30,8 H42 M33,8 L40,3 M33,8 L40,13" />
                 </svg>
-                by field
+                by industry
               </span>
-              {universes
-                .filter((u) => ["disability", "simulation", "robotics", "military", "consumer"].includes(u.id))
-                .map((u) => (
-                  <button
-                    key={u.id}
-                    type="button"
-                    onClick={() => {
-                      setFilter((f) => (f === u.id ? null : u.id));
-                      setRoleKey("all");
-                    }}
-                    className={`flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-[11px] uppercase tracking-wider transition-colors ${t.label} ${filter === u.id ? t.chipOn : t.chipOff}`}
-                  >
-                    <span className="h-2 w-2 rounded-full" style={{ background: u.color }} />
-                    {u.name}
-                  </button>
-                ))}
+              {homeIndustries.map((x) => (
+                <button
+                  key={x.key}
+                  type="button"
+                  onClick={() => {
+                    setIndustry((f) => (f === x.key ? null : x.key));
+                    setRoleKey("all");
+                  }}
+                  className={`rounded-full border-2 px-3 py-1.5 text-[11px] uppercase tracking-wider transition-colors ${t.label} ${industry === x.key ? t.chipOn : t.chipOff}`}
+                >
+                  {x.chip}
+                </button>
+              ))}
             </div>
           </div>
         ) : (
@@ -130,10 +128,11 @@ export default function ProjectBento({ theme }: { theme: Theme }) {
       </div>
 
       <div className="mt-8 grid auto-rows-[250px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {(byRole && filter
-          ? Object.entries(roleCards)
-              .filter(([, c]) => c.universe === filter)
-              .map(([k, c]) => ({ slug: k, title: c.title, line: c.line, image: c.image, href: c.href, tag: universeOf(c.universe).name, universe: c.universe }))
+        {(byRole && industry
+          ? (homeIndustries.find((x) => x.key === industry)?.cards ?? []).map((k) => {
+              const c = roleCards[k];
+              return { slug: k, title: c.title, line: c.line, image: c.image, href: c.href, tag: universeOf(c.universe).name, universe: c.universe };
+            })
           : byRole && role
           ? role.cards.map((k) => {
               const c = roleCards[k];

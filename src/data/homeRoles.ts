@@ -99,6 +99,14 @@ export const roleCards: Record<string, RoleCard> = {
     "image": "/images/cards/starfield-new-branch-1.jpg",
     "href": "/project/starfield-new-branch-1"
   },
+  "greenhouse": {
+    "universe": "disability",
+    "title": "The Greenhouse",
+    "tag": "Healthcare",
+    "line": "A sensory-friendly greenhouse plan designed around how people with sensory needs experience a space.",
+    "image": "/images/greenhouse/9104.jpg",
+    "href": "/greenhouse"
+  },
   "undergraduate-works": {
     "universe": "public",
     "title": "Undergraduate works",
@@ -170,4 +178,13 @@ export const homeRoles = [
     ],
     "total": 7
   }
+];
+
+// Home "by industry" chips: a project may appear under several industries.
+export const homeIndustries = [
+  { key: "consulting", chip: "Consulting & Strategy", cards: ["starfield-existing-branch", "starfield-new-branch-1", "samsung-ax-dashboard", "samsung-brand-fandom", "military-hr-big-data"] },
+  { key: "healthcare", chip: "Healthcare", cards: ["disability-as-market", "saihst-hospital-metaverse", "greenhouse"] },
+  { key: "consumer", chip: "Consumer & Retail", cards: ["samsung-bixby-cooking-assistant", "samsung-lifelog-minifridge", "samsung-brand-fandom", "starfield-existing-branch"] },
+  { key: "tech", chip: "Tech & AI Products", cards: ["vip-concierge-robot", "manufacturing-worker-training-ai", "research:idd-agent-simulation", "samsung-ax-dashboard", "samsung-bixby-cooking-assistant"] },
+  { key: "defense", chip: "Defense & Public", cards: ["military-3d-battlefield-mapping", "military-hr-big-data", "undergraduate-works"] },
 ];

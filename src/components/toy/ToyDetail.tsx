@@ -17,6 +17,11 @@ export default function ToyDetail({ toy }: { toy: Toy }) {
         {toy.href && <a href={toy.href} target="_blank" rel="noopener noreferrer" className={linkCls}>{toy.linkLabel} →</a>}
       </div>
       <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-muted">{toy.tools}</p>
+      {toy.credit && (
+        <p className="mt-2 text-xs text-muted">
+          <a href={toy.credit.href} target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">{toy.credit.label}</a>
+        </p>
+      )}
     </div>
   );
 }

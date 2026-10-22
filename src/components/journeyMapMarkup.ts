@@ -35,7 +35,7 @@ export const journeyMapMarkup = `
     <g id="routes">
       <path class="route dt" data-route="dt" stroke="var(--dt)" d="M390 251 C420 251 420 333 470 333 C570 333 680 570 930 570 C940 570 940 497 970 497 C1000 497 1000 661 1000 661 C1050 661 1120 743 1180 743 C1220 743 1245 579 1280 579"/>
       <path class="route data" data-route="data" stroke="var(--data)" d="M210 155 C260 210 310 333 470 333 C560 333 560 333 650 333 C750 333 790 415 930 415 C930 415 930 570 1010 570 C1070 570 1080 743 1150 743 C1210 743 1220 579 1290 579 C1310 579 1320 825 1340 825"/>
-      <path class="route proto" data-route="proto" stroke="var(--proto)" d="M235 251 C300 251 360 620 650 620 C710 620 740 415 570 415 C700 415 800 497 970 497 C1000 497 950 661 1000 661 C1060 661 1100 743 1180 743 C1220 743 1230 579 1280 579 C1320 579 1320 825 1340 825"/>
+      <path class="route proto" data-route="proto" stroke="var(--proto)" d="M235 251 C330 251 430 415 570 415 C700 415 800 497 970 497 C1000 497 950 661 1000 661 C1060 661 1100 743 1180 743 C1220 743 1230 579 1280 579 C1320 579 1320 825 1340 825"/>
       <path class="route agent pre" data-route="agent" stroke="var(--agent)" d="M1010 570 C1080 590 1180 825 1290 825"/>
       <path class="route agent" data-route="agent" stroke="var(--agent)" d="M1290 825 C1310 825 1325 825 1340 825"/>
       <path class="route data future" data-route="data" stroke="var(--data)" d="M1340 579 C1410 579 1400 540 1450 540 M1340 579 C1420 579 1430 575 1510 575"/>

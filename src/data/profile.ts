@@ -14,17 +14,16 @@ export const profile = {
   resumeOnePagePdf: "/resume/Resume_SangyunLee_1p.pdf",
 };
 
-export const nav = [
+export type NavItem = { label: string; href?: string; children?: { href: string; label: string }[] };
+
+// Items with children open a dropdown instead of navigating.
+export const nav: NavItem[] = [
   { href: "/", label: "Home" },
-  { href: "/project", label: "Work" },
+  { label: "Work", children: [{ href: "/project", label: "Grid" }, { href: "/journey", label: "Map" }] },
   { href: "/research", label: "Research" },
   { href: "/disability", label: "Disability" },
   { href: "/toy", label: "Toy" },
   { href: "/resume", label: "Resume" },
+  { label: "More", children: [{ href: "/leadership", label: "Leadership" }] },
 ];
 
-// Shown under "More" in the header.
-export const moreNav = [
-  { href: "/journey", label: "Journey" },
-  { href: "/leadership", label: "Leadership" },
-];

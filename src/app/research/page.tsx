@@ -9,7 +9,7 @@ export default function ResearchPage() {
       <div className="mb-12">
         <Eyebrow>Research</Eyebrow>
         <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-6xl">What I&apos;m building the evidence for.</h1>
-        <div className="mt-6 grid items-end gap-x-14 gap-y-8 lg:grid-cols-[1fr_auto]">
+        <div className="mt-5 grid items-start gap-x-14 gap-y-6 lg:grid-cols-[1fr_auto]">
           <p className="max-w-xl text-xl leading-relaxed text-foreground/80">
             Each study sits where its domain meets a step of my method: meet the people, find the patterns, build agents from them, and test the service.
           </p>

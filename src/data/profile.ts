@@ -19,7 +19,7 @@ export type NavItem = { label: string; href?: string; children?: { href: string;
 // Items with children open a dropdown instead of navigating.
 export const nav: NavItem[] = [
   { href: "/", label: "Home" },
-  { label: "Work", children: [{ href: "/project", label: "Grid" }, { href: "/journey", label: "Map" }] },
+  { label: "Work", children: [{ href: "/project", label: "Projects" }, { href: "/journey", label: "Journey" }] },
   { href: "/research", label: "Research" },
   { href: "/disability", label: "Disability" },
   { href: "/toy", label: "Toy" },

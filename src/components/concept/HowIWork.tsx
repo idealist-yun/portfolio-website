@@ -275,12 +275,13 @@ function Visual({ i }: { i: number }) {
         </div>
         <div className="flex flex-col gap-3">
           <GreenhousePanel />
-          <div className="grid grid-cols-[2fr_3fr] gap-3 max-md:aspect-[824/462] md:min-h-[180px] md:flex-[2]">
+          {/* both tiles take the shape of their picture, so neither is cropped and they stay the same height */}
+          <div className="grid grid-cols-[883fr_1034fr] items-stretch gap-3 aspect-[1.96/1]">
             <div className="relative overflow-hidden rounded-lg border border-black/10 bg-white">
-              <Image src="/images/home/step3-clay-left.jpg" alt="A terrain model made quickly by hand for training before an exercise" fill sizes="(min-width: 768px) 22vw, 50vw" className="object-cover" />
+              <Image src="/images/home/step3-clay-left.jpg" alt="A terrain model made quickly by hand for training before an exercise" fill sizes="(min-width: 768px) 22vw, 50vw" className="object-contain" />
             </div>
             <div className="relative overflow-hidden rounded-lg border border-black/10 bg-white">
-              <Image src="/images/home/step4-hospital-app.jpg" alt="Hospital inpatient app designed for Samsung Medical Center: the home screen and an exercise screen" fill sizes="(min-width: 768px) 28vw, 60vw" className="object-contain p-2" />
+              <Image src="/images/home/step4-hospital-app.jpg" alt="Hospital inpatient app designed for Samsung Medical Center: the home screen and an exercise screen" fill sizes="(min-width: 768px) 26vw, 55vw" className="object-contain p-1" />
             </div>
           </div>
         </div>

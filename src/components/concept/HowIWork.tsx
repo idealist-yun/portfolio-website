@@ -276,7 +276,7 @@ function Visual({ i }: { i: number }) {
         <div className="flex flex-col gap-3">
           <GreenhousePanel />
           {/* both tiles take the shape of their picture, so neither is cropped and they stay the same height */}
-          <div className="grid grid-cols-[883fr_1034fr] items-stretch gap-3 aspect-[1.96/1]">
+          <div className="grid grid-cols-[1000fr_1034fr] items-stretch gap-3 aspect-[2.1/1]">
             <div className="relative overflow-hidden rounded-lg border border-black/10 bg-white">
               <Image src="/images/home/step3-clay-left.jpg" alt="A terrain model made quickly by hand for training before an exercise" fill sizes="(min-width: 768px) 22vw, 50vw" className="object-contain" />
             </div>

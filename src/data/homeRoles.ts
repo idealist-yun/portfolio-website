@@ -123,6 +123,14 @@ export const roleCards: Record<string, RoleCard> = {
     "image": "/images/cards/veterans-reintegration.jpg",
     "href": "/project/veterans-reintegration"
   },
+  "research:disability-persona-augmentation": {
+    "universe": "disability",
+    "title": "Graduate thesis",
+    "tag": "Healthcare",
+    "line": "Data-driven AI personas of people with developmental disabilities, simulating daily-living scenarios to find unmet service needs.",
+    "image": "/images/cards/disability-persona-augmentation.jpg",
+    "href": "/research/disability-persona-augmentation"
+  },
   "greenhouse": {
     "universe": "disability",
     "title": "The Greenhouse",
@@ -207,7 +215,7 @@ export const homeRoles = [
 // Home "by industry" chips: a project may appear under several industries.
 export const homeIndustries = [
   { key: "consulting", chip: "Consulting & Strategy", cards: ["starfield-existing-branch", "starfield-new-branch-1", "samsung-ax-dashboard", "samsung-brand-fandom", "samsung-raemian-metaverse"] },
-  { key: "healthcare", chip: "Healthcare", cards: ["disability-as-market", "saihst-hospital-metaverse", "greenhouse", "research:idd-agent-simulation"] },
+  { key: "healthcare", chip: "Healthcare", cards: ["disability-as-market", "research:disability-persona-augmentation", "saihst-hospital-metaverse", "greenhouse", "research:idd-agent-simulation"] },
   { key: "consumer", chip: "Consumer & Retail", cards: ["samsung-bixby-cooking-assistant", "samsung-lifelog-minifridge", "samsung-brand-fandom", "starfield-existing-branch", "starfield-new-branch-1", "samsung-raemian-metaverse"] },
   { key: "tech", chip: "Tech & AI Products", cards: ["vip-concierge-robot", "manufacturing-worker-training-ai", "research:idd-agent-simulation", "samsung-ax-dashboard", "samsung-bixby-cooking-assistant"] },
   { key: "defense", chip: "Defense & Public", cards: ["military-3d-battlefield-mapping", "military-hr-big-data", "mcst-public-communication", "veterans-reintegration"] },

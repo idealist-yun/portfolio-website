@@ -99,6 +99,30 @@ export const roleCards: Record<string, RoleCard> = {
     "image": "/images/cards/starfield-new-branch-1.jpg",
     "href": "/project/starfield-new-branch-1"
   },
+  "samsung-raemian-metaverse": {
+    "universe": "consumer",
+    "title": "Raemian metaverse",
+    "tag": "Retail & Consumer",
+    "line": "Metaverse services for residents of a Korean apartment brand, found through hyper-local data and prototyped for the client.",
+    "image": "/images/cards/samsung-raemian-metaverse.jpg",
+    "href": "/project/samsung-raemian-metaverse"
+  },
+  "mcst-public-communication": {
+    "universe": "public",
+    "title": "Public communication strategy",
+    "tag": "Public sector",
+    "line": "A participatory policy communication lab and monitoring group for the Ministry of Culture, Sports and Tourism.",
+    "image": "/images/cards/mcst-public-communication.jpg",
+    "href": "/project/mcst-public-communication"
+  },
+  "veterans-reintegration": {
+    "universe": "military",
+    "title": "Veterans reintegration",
+    "tag": "Military",
+    "line": "Employment and healthcare support for ROTC veterans, run as president of the ROTC officers' federation.",
+    "image": "/images/cards/veterans-reintegration.jpg",
+    "href": "/project/veterans-reintegration"
+  },
   "greenhouse": {
     "universe": "disability",
     "title": "The Greenhouse",
@@ -182,9 +206,9 @@ export const homeRoles = [
 
 // Home "by industry" chips: a project may appear under several industries.
 export const homeIndustries = [
-  { key: "consulting", chip: "Consulting & Strategy", cards: ["starfield-existing-branch", "starfield-new-branch-1", "samsung-ax-dashboard", "samsung-brand-fandom", "military-hr-big-data"] },
-  { key: "healthcare", chip: "Healthcare", cards: ["disability-as-market", "saihst-hospital-metaverse", "greenhouse"] },
-  { key: "consumer", chip: "Consumer & Retail", cards: ["samsung-bixby-cooking-assistant", "samsung-lifelog-minifridge", "samsung-brand-fandom", "starfield-existing-branch"] },
+  { key: "consulting", chip: "Consulting & Strategy", cards: ["starfield-existing-branch", "starfield-new-branch-1", "samsung-ax-dashboard", "samsung-brand-fandom", "samsung-raemian-metaverse"] },
+  { key: "healthcare", chip: "Healthcare", cards: ["disability-as-market", "saihst-hospital-metaverse", "greenhouse", "research:idd-agent-simulation"] },
+  { key: "consumer", chip: "Consumer & Retail", cards: ["samsung-bixby-cooking-assistant", "samsung-lifelog-minifridge", "samsung-brand-fandom", "starfield-existing-branch", "starfield-new-branch-1", "samsung-raemian-metaverse"] },
   { key: "tech", chip: "Tech & AI Products", cards: ["vip-concierge-robot", "manufacturing-worker-training-ai", "research:idd-agent-simulation", "samsung-ax-dashboard", "samsung-bixby-cooking-assistant"] },
-  { key: "defense", chip: "Defense & Public", cards: ["military-3d-battlefield-mapping", "military-hr-big-data", "undergraduate-works"] },
+  { key: "defense", chip: "Defense & Public", cards: ["military-3d-battlefield-mapping", "military-hr-big-data", "mcst-public-communication", "veterans-reintegration"] },
 ];

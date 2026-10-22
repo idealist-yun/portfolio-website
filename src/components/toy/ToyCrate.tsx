@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toys, type Toy } from "@/data/toys";
 import ToyDetail from "./ToyDetail";
 
@@ -48,7 +48,44 @@ function Cover({ toy }: { toy: Toy }) {
 export default function ToyCrate() {
   const [open, setOpen] = useState(0);
   const root = useRef<HTMLDivElement>(null);
-  const go = useCallback((n: number) => setOpen(Math.max(0, Math.min(toys.length - 1, n))), []);
+  const count = toys.length;
+  // The bin is a loop: after the last record comes the first, and Previous from the first wraps to the last.
+  const go = useCallback((n: number) => setOpen(((n % count) + count) % count), [count]);
+  const bin = useRef<HTMLDivElement>(null);
+  const wheel = useRef({ acc: 0, last: 0 });
+  const openRef = useRef(0);
+  useEffect(() => { openRef.current = open; }, [open]);
+
+  // Scrolling the wheel over the records flips through them; the rest of the page scrolls as usual.
+  useEffect(() => {
+    const el = bin.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const w = wheel.current;
+      const now = performance.now();
+      w.acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(w.acc) >= 36 && now - w.last > 130) {
+        go(openRef.current + (w.acc > 0 ? 1 : -1));
+        w.acc = 0;
+        w.last = now;
+      }
+    };
+    let startX = 0;
+    const onStart = (e: TouchEvent) => { startX = e.touches[0].clientX; };
+    const onEnd = (e: TouchEvent) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) go(openRef.current + (dx < 0 ? 1 : -1));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onStart, { passive: true });
+    el.addEventListener("touchend", onEnd, { passive: true });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchend", onEnd);
+    };
+  }, [go]);
 
   const cur = toys[open];
 
@@ -64,17 +101,17 @@ export default function ToyCrate() {
       className="grid items-center gap-10 outline-none md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16"
     >
       {/* the bin */}
-      <div className="relative mx-auto w-full max-w-[560px] select-none pt-[118px]">
+      <div ref={bin} className="relative mx-auto w-full max-w-[560px] select-none pt-[118px]" aria-label="Scroll or swipe to flip through the records">
         <style>{`@keyframes lp-spin{to{transform:rotate(360deg)}}`}</style>
         <div className="relative aspect-square w-[80%] [perspective:1400px]">
           {toys.map((t, i) => {
-            const k = i - open; // 0 = in front, >0 = behind it in the bin, <0 = already flipped
+            const k = (i - open + count) % count; // 0 = in front, 1.. = behind it in the bin
             const color = accent[t.title] ?? "#444";
             const front = k === 0;
             const style: React.CSSProperties =
               k < 0
                 ? { transform: "translateY(55%) rotateX(38deg) scale(.96)", opacity: 0, pointerEvents: "none" }
-                : { transform: `translateY(${-k * 8}%) scale(${1 - k * 0.06})`, opacity: k > 3 ? 0 : 1, filter: front ? undefined : `brightness(${1 - k * 0.1})` };
+                : { transform: `translateY(${-k * 8}%) scale(${1 - k * 0.06})`, opacity: k > 3 ? 0 : 1, pointerEvents: k > 3 ? "none" : undefined, filter: front ? undefined : `brightness(${1 - k * 0.1})` };
             return (
               <div
                 key={t.title}
@@ -129,9 +166,9 @@ export default function ToyCrate() {
         {/* bin lip */}
         <div className="relative z-[60] -mt-2 h-4 rounded-b-[3px] bg-[#1e1b16] shadow-[0_14px_20px_-10px_rgba(0,0,0,.5)]" />
         <div className="mt-5 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-muted">
-          <button type="button" onClick={() => go(open - 1)} disabled={open === 0} className="py-1 hover:text-accent disabled:opacity-30">← Previous</button>
+          <button type="button" onClick={() => go(open - 1)} className="py-1 hover:text-accent">← Previous</button>
           <span>{open + 1} / {toys.length}</span>
-          <button type="button" onClick={() => go(open + 1)} disabled={open === toys.length - 1} className="py-1 hover:text-accent disabled:opacity-30">Next →</button>
+          <button type="button" onClick={() => go(open + 1)} className="py-1 hover:text-accent">Next →</button>
         </div>
       </div>
 

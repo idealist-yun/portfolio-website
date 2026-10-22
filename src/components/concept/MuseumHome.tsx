@@ -245,9 +245,9 @@ export default function MuseumHome({ preview = false }: { preview?: boolean }) {
             Hi, I&rsquo;m Ian, a strategic, service &amp; experience designer standing on the edge of business, design and engineering. I turn research into strategy, and test it on simulated users (generative agents) before it reaches real ones.
           </p>
           <p className="relative z-[5] mt-4 max-w-sm font-[family-name:var(--font-hand)] text-[1.6rem] leading-[1.05] md:mt-10 md:max-w-[440px] md:text-[1.7rem]" style={{ color: INK }}>
-            <span className="block">Define personas from human data.</span>
-            <span className="block">Ideate and prototype the service.</span>
-            <span className="block">Test it with simulated persona agents.</span>
+            <span className="block"><span style={{ color: RED }}>Define</span> personas from human data.</span>
+            <span className="block"><span style={{ color: RED }}>Ideate</span> and prototype the service.</span>
+            <span className="block"><span style={{ color: RED }}>Test</span> it with simulated persona agents.</span>
           </p>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-0 md:block">

@@ -60,7 +60,7 @@ function Book({ item, i }: { item: ResearchItem; i: number }) {
 export default function ResearchShelf() {
   return (
     <div className="w-fit max-w-full">
-      <div className="pt-1">
+      <div className="pt-6">
         <div className="flex w-fit items-end gap-4 px-1">
           {groups.map((g, gi) => {
             const items = research.filter((r) => r.status === g.status);

@@ -1333,8 +1333,29 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       scene.add(g);
     };
     sofaUnit(640, 331, 3, -Math.PI / 2); // Campfire: back to the fin wall, facing west
-    sofaUnit(630, 545, 1, Math.PI / 2); // Cave (1): one-person sofa, back to the divider fin wall, facing the east glass
-    sofaUnit(642, 502, 1, 0); // Cave (2): one-person sofa, back to the fin wall tail, facing the south glass
+    // Nest: two bean bag loungers with a firm, tilted backrest; each has its back to a wall and they face each other
+    const beanLounger = (px: number, py: number, rotY: number, col: number, cushion: number) => {
+      const [bx, bz] = toWorld(px, py);
+      const g = new THREE.Group();
+      const seat = put(g, reg(new THREE.SphereGeometry(0.4, 26, 16)), col, 1, 0, 0.2, 0.06);
+      seat.scale.set(1, 0.55, 1.05);
+      const back = put(g, reg(new THREE.SphereGeometry(0.43, 26, 16)), col, 1, 0, 0.5, -0.29);
+      back.scale.set(1.05, 1, 0.32);
+      back.rotation.x = -0.22;
+      for (const sg of [-1, 1]) {
+        const arm = put(g, reg(new THREE.SphereGeometry(0.14, 14, 10)), col, 1, sg * 0.37, 0.3, -0.06);
+        arm.scale.set(0.85, 1, 1.9);
+      }
+      const pil = put(g, reg(new THREE.SphereGeometry(0.17, 16, 10)), cushion, 1, 0.12, 0.5, -0.12);
+      pil.scale.set(1, 1, 0.4);
+      pil.rotation.set(-0.3, 0, 0.3);
+      g.position.set(bx, 0.04, bz);
+      g.rotation.y = rotY;
+      g.traverse((o) => { o.castShadow = true; });
+      scene.add(g);
+    };
+    beanLounger(624, 548, Math.PI / 2, 0x8fa383, 0xe4b95c); // Nest (1): back to the divider fin wall, facing east
+    beanLounger(659, 498, -Math.PI / 2, 0xc8765a, 0xe3d6bd); // Nest (2): back to the east glass, facing west
     // lounge chair: a deep pebble seat and a high curved back
     const loungeChair = (px: number, py: number, faceX: number, faceY: number, col: number) => {
       const [wx, wz] = toWorld(px, py);
@@ -1862,7 +1883,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       [618, 281, 662, 381], [580, 262, 620, 298], [580, 376, 620, 412], [576, 296, 614, 340], [574, 340, 614, 382], // sofa group
       [411, 360, 429, 430], [670, 370, 685, 445], [465, 418, 547, 440], // shelf, A/C, plant wall
       [449, 492, 558, 537], // Hidden Forest tables
-      [608, 524, 652, 566], [621, 480, 663, 524], // Cave sofas
+      [601, 524, 647, 572], [636, 474, 682, 522], // Nest bean bag loungers
     ];
     const DISCS: Disc[] = [
       [466, 476, 4], [503, 476, 4], [540, 476, 4], [466, 553, 4], [503, 553, 4], [540, 553, 4], // chairs
@@ -1979,8 +2000,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       { x: 336, y: 480, face: 0.5, eye: 0.92, out: [-30, -40] }, // Pond bean bags
       { x: 388, y: 500, face: -1.3, eye: 0.92, out: [40, 0] },
       { x: 380, y: 556, face: -2.57, eye: 0.92, out: [30, 38] },
-      { x: 630, y: 545, face: Math.PI / 2, eye: 0.98, out: [44, 0] }, // Cave sofas
-      { x: 642, y: 502, face: 0, eye: 0.98, out: [0, 44] },
+      { x: 624, y: 548, face: Math.PI / 2, eye: 0.9, out: [44, 0] }, // Nest bean bag loungers
+      { x: 659, y: 498, face: -Math.PI / 2, eye: 0.9, out: [-44, 0] },
     ];
     let sitting: Seat | null = null;
     let sitT = 0;

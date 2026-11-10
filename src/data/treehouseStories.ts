@@ -35,7 +35,7 @@ export const STORIES: Story[] = [
           { go: { seat: 3 }, note: "Someone sits down in the Clubhouse, right next to the entrance." },
           { wait: 4, say: { m: "film", has: "fishbowl" } },
           { wait: 4, say: { m: "film", has: "privacy" } },
-          { wait: 4, say: { m: "hedge", has: "eye contact" }, note: "With the frosted glass and the hedge, passers-by see a blur, not a person." },
+          { wait: 4, note: "With the glass frosted, people walking past see a blur, not a person." },
         ],
       },
       { color: 0x3d7a8a, start: [150, 150], beats: [{ wait: 7 }, { go: [520, 150] }, { go: [620, 150] }] },
@@ -76,7 +76,7 @@ export const STORIES: Story[] = [
         start: DOOR,
         beats: [
           { go: { seat: 15 }, note: "They skip the lounge and head for the back corner of the Nest.", say: { m: "cave", has: "separate corner" } },
-          { wait: 5, say: { m: "sofa", has: "sideways" } },
+          { wait: 5, say: { m: "cave", has: "backspace" } },
           { go: { seat: 12 }, note: "Later they drop onto a bean bag in the Hideout.", say: { m: "beanbag", has: "sitting on the floor" } },
           { wait: 5, say: { m: "garden", has: "Greenery" }, note: "The plants are outside the glass, so there is something green to look at and nothing to look after." },
         ],
@@ -94,7 +94,7 @@ export const STORIES: Story[] = [
         color: 0xc8431f,
         start: DOOR,
         beats: [
-          { go: [503, 440], note: "The Den is taken by two groups." },
+          { go: [503, 458], note: "Every seat in the Den is taken." },
           { wait: 4, say: { m: "places", has: "find another place" } },
           { go: { seat: 12 }, note: "They walk on to the Hideout. One place being full does not mean the room is full.", wait: 3 },
           { wait: 4, say: { m: "places", has: "wouldn’t mean the entire room" } },

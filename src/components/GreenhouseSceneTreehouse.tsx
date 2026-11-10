@@ -141,6 +141,19 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const boardApi = useRef<{ load: () => void; clear: () => void; place: (text: string, color: string) => void; cancel: () => void } | null>(null);
   const [review, setReview] = useState(false);
   const [dots, setDots] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const f = () => setFull(document.fullscreenElement === rootRef.current);
+    document.addEventListener("fullscreenchange", f);
+    return () => document.removeEventListener("fullscreenchange", f);
+  }, []);
+  const toggleFull = () => {
+    try {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void rootRef.current?.requestFullscreen();
+    } catch {}
+  };
   const [storiesOpen, setStoriesOpen] = useState(false);
   const [storyId, setStoryId] = useState<string | null>(null);
   const [cap, setCap] = useState<{ note: string; text: string; who: string; move: string } | null>(null);
@@ -1263,7 +1276,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         scene.add(pm);
       }
     };
-    finWall([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 456], [640, 464]], 2.1, 1.7, 22, 6, false);
+    finWall([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [646, 456], [634, 469], [618, 474]], 2.1, 1.9, 22, 6, false);
     // divider between the Hidden Forest and the Cave: lower, so the glass room stays open
     finWall([[597, 512], [595, 535], [595, 558], [595, 574]], 1.3, 1.9, 22, 10, false);
 
@@ -1851,7 +1864,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 12) { DISCS.push([pt[0], pt[1], 6]); last = pt; }
       }
     };
-    finDiscs([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 456], [640, 464]]);
+    finDiscs([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [646, 456], [634, 469], [618, 474]]);
     finDiscs([[597, 512], [595, 535], [595, 558], [595, 574]]);
     const R = 7;
     const inRect = (x: number, y: number, r: Rect, pad = 0) => x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad;
@@ -2237,7 +2250,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         const qt = r?.quotes.find((x) => x.text.includes(b.say!.has));
         if (r && qt) { text = qt.text; who = qt.who; move = r.title; }
       }
-      if (b.note || text) setCap({ note: b.note ?? "", text, who, move });
+      if (b.note) setCap({ note: b.note, text, who, move });
+      else if (text) setCap((c) => ({ note: c?.note ?? "", text, who, move }));
     };
     const startBeat = (a: Act) => {
       const b = a.beats[a.bi];
@@ -2246,7 +2260,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (storyActs.every((x) => x.phase === "done" || x.phase === "wait" && x.bi >= x.beats.length - 1)) setStoryDone(true);
         return;
       }
-      if (a.lead && (b.note || b.say)) emitBeat(b);
+      if (a.lead && b.note) emitBeat({ note: b.note });
+      if (a.lead && b.say && !b.go) emitBeat({ say: b.say });
       a.wait = b.wait ?? 0;
       if (b.go) {
         if (a.sit && a.seat) { const [fx, fy] = findFree(a.seat.x + a.seat.out[0], a.seat.y + a.seat.out[1]); a.x = fx; a.y = fy; }
@@ -2291,7 +2306,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       for (const a of storyActs) {
         if (a.phase === "walk") {
           const t = a.path[0];
-          if (!t) { a.phase = a.seat ? "seat" : "wait"; }
+          if (!t) { a.phase = a.seat ? "seat" : "wait"; if (!a.seat && a.lead) { const sb = a.beats[a.bi]; if (sb?.say) emitBeat({ say: sb.say }); } }
           else {
             const dx = t[0] - a.x, dy = t[1] - a.y, d = Math.hypot(dx, dy), sp = 72 * dt;
             a.face += angDiff(Math.atan2(dx, dy), a.face) * Math.min(1, dt * 10);
@@ -2301,7 +2316,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           const k = Math.min(1, dt * 5);
           a.x += (a.seat.x - a.x) * k; a.y += (a.seat.y - a.y) * k;
           a.face += angDiff(a.seat.face, a.face) * k;
-          if (Math.hypot(a.seat.x - a.x, a.seat.y - a.y) < 2) { a.sit = true; a.phase = "wait"; }
+          if (Math.hypot(a.seat.x - a.x, a.seat.y - a.y) < 2) { a.sit = true; a.phase = "wait"; const sb = a.beats[a.bi]; if (a.lead && sb?.say) emitBeat({ say: sb.say }); }
         } else if (a.phase === "wait") {
           a.wait -= dt;
           if (a.wait <= 0 && a.bi < a.beats.length) { a.bi++; startBeat(a); }
@@ -2728,7 +2743,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const up = info.alt > 0.5;
 
   return (
-    <div className="absolute inset-0 select-none">
+    <div ref={rootRef} className="absolute inset-0 select-none [&:fullscreen]:bg-background">
       <div ref={mountRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {ZONES.map((z) => (
@@ -2958,6 +2973,12 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
         >
           {walking ? "Exit  ·  Esc" : "Take control of YOU"}
+        </button>
+        <button
+          onClick={toggleFull}
+          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+        >
+          {full ? "Exit full screen" : "Full screen"}
         </button>
         <button
           onClick={() => { setDots((d) => !d); setSel(null); setWhy(false); }}

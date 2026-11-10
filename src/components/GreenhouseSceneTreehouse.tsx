@@ -2507,9 +2507,9 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
                 title={m.title}
                 className="group pointer-events-auto relative flex h-6 w-6 items-center justify-center"
               >
-                {sel === i && <span className="absolute h-6 w-6 animate-ping rounded-full bg-accent/40" />}
+                {sel === i && <span className="absolute h-6 w-6 animate-ping rounded-full bg-[#e11d2e]/50" />}
                 <span
-                  className={`relative block rounded-full border transition-all duration-200 ${sel === i ? "h-3.5 w-3.5 border-white bg-accent opacity-100 shadow" : why ? "h-3 w-3 border-white bg-accent/80 opacity-90 shadow-sm" : "h-2 w-2 border-white/80 bg-foreground/35 opacity-60 group-hover:h-3 group-hover:w-3 group-hover:bg-accent group-hover:opacity-100"}`}
+                  className={`relative block rounded-full border-2 border-white bg-[#e11d2e] shadow transition-all duration-200 ${sel === i ? "h-4 w-4" : why ? "h-3.5 w-3.5" : "h-3 w-3 group-hover:h-4 group-hover:w-4"}`}
                 />
                 <span className="pointer-events-none absolute left-5 top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-foreground/85 px-2.5 py-1 text-[11px] font-medium text-white group-hover:block">{m.title}</span>
               </button>

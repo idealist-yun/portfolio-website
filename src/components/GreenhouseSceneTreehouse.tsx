@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RATIONALE } from "@/data/treehouseRationale";
 
 /*
  * The final design for the Gregory College House Greenhouse, renamed the Treehouse.
@@ -107,7 +108,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const mountRef = useRef<HTMLDivElement>(null);
   const zoneRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const sunApi = useRef<{ set: (d: string, m: number) => void } | null>(null);
-  const viewApi = useRef<{ go: (k: string) => void } | null>(null);
+  const viewApi = useRef<{ go: (k: string) => void; flyTo: (t: number[], p: number[]) => void } | null>(null);
+  const markerRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [sel, setSel] = useState<number | null>(null);
+  const [why, setWhy] = useState(false);
   const [view, setView] = useState("overview");
   const [walking, setWalking] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -119,6 +123,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const [brush, setBrush] = useState({ color: "#222222", size: 7, eraser: false });
   const drawRef = useRef({ on: false, color: "#222222", size: 7, eraser: false });
   useEffect(() => { drawRef.current = { on: drawOn, ...brush }; }, [drawOn, brush]);
+  const pickMarker = (i: number | null) => {
+    setSel(i);
+    if (i === null) return;
+    const m = RATIONALE[i];
+    const [mx, mz] = [(m.at[0] - CX) * S, (m.at[1] - CZ) * S];
+    const ty = Math.min(1.3, Math.max(0.4, m.h * 0.7));
+    viewApi.current?.flyTo([mx, ty, mz], [mx + 2.6, 3.2 + m.h * 0.4, mz + 3.8]);
+  };
   const boardApi = useRef<{ load: () => void; clear: () => void } | null>(null);
   const [review, setReview] = useState(false);
   const [commenting, setCommenting] = useState(false);
@@ -1952,6 +1964,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       mode = "enter";
       touchedByPlay = true;
       setWalking(true);
+      setSel(null);
+      setWhy(false);
       setCommenting(false);
       setDraft(null);
       capture();
@@ -1999,9 +2013,9 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     window.addEventListener("pointerup", aOnUp);
     document.addEventListener("pointerlockchange", onLockChange);
 
-    let lastT = performance.now();
+    let lastT = 0;
     const stepYou = (now: number) => {
-      const dt = Math.min(0.05, (now - lastT) / 1000);
+      const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
       lastT = now;
       if (mode === "play" || mode === "enter") {
         if (keys.has("ArrowLeft")) me.face += 1.9 * dt;
@@ -2141,6 +2155,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         touched = true;
         fly = { t: new THREE.Vector3(...vw.target), p: new THREE.Vector3(...vw.pos) };
       },
+      flyTo: (t, p) => {
+        touched = true;
+        fly = { t: new THREE.Vector3(t[0], t[1], t[2]), p: new THREE.Vector3(p[0], p[1], p[2]) };
+      },
     };
 
     // review mode: click a surface to leave a note
@@ -2278,6 +2296,16 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           youRef.current.style.opacity = "1";
           youRef.current.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * hh}px) translate(-50%, -100%)`;
         } else youRef.current.style.opacity = "0";
+      }
+      for (const m of RATIONALE) {
+        const el = markerRefs.current[m.id];
+        if (!el) continue;
+        const [mx, mz] = toWorld(m.at[0], m.at[1]);
+        v.set(mx, m.h, mz).project(camera);
+        const w = mount.clientWidth, hh = mount.clientHeight;
+        const vis = mode === "orbit" && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+        el.style.display = vis ? "block" : "none";
+        el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * hh}px) translate(-50%, -50%)`;
       }
       for (const n of notesRef.current) {
         const el = pinRefs.current[n.id];
@@ -2460,6 +2488,48 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         </div>
       )}
 
+      {!walking && !drawOn && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {RATIONALE.map((m, i) => (
+            <div key={m.id} ref={(el) => { markerRefs.current[m.id] = el; }} className="absolute left-0 top-0" style={{ willChange: "transform", display: "none" }}>
+              <button
+                onClick={() => { if (!why) setWhy(true); pickMarker(sel === i ? null : i); }}
+                aria-label={`Why: ${m.title}`}
+                title={m.title}
+                className="group pointer-events-auto relative flex h-6 w-6 items-center justify-center"
+              >
+                {sel === i && <span className="absolute h-6 w-6 animate-ping rounded-full bg-accent/40" />}
+                <span
+                  className={`relative block rounded-full border transition-all duration-200 ${sel === i ? "h-3.5 w-3.5 border-white bg-accent opacity-100 shadow" : why ? "h-3 w-3 border-white bg-accent/80 opacity-90 shadow-sm" : "h-2 w-2 border-white/80 bg-foreground/35 opacity-60 group-hover:h-3 group-hover:w-3 group-hover:bg-accent group-hover:opacity-100"}`}
+                />
+                <span className="pointer-events-none absolute left-5 top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-foreground/85 px-2.5 py-1 text-[11px] font-medium text-white group-hover:block">{m.title}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      {sel !== null && !walking && (
+        <div className="absolute bottom-4 left-4 z-10 w-[min(92%,380px)] rounded-lg border border-border bg-surface p-4 shadow-xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">Design move {sel + 1} of {RATIONALE.length}</p>
+          <h3 className="mt-1 font-serif text-lg leading-snug text-foreground">{RATIONALE[sel].title}</h3>
+          <p className="mt-1.5 text-[13px] leading-snug text-foreground/80">{RATIONALE[sel].why}</p>
+          <div className="mt-3 space-y-2.5">
+            {RATIONALE[sel].quotes.map((qt, k) => (
+              <figure key={k} className="border-l-2 border-accent/60 pl-3">
+                <blockquote className="text-[13px] italic leading-snug text-foreground">{qt.text.startsWith("\u201C") ? qt.text : `\u201C${qt.text}\u201D`}</blockquote>
+                <figcaption className="mt-0.5 text-[11px] text-muted">{qt.who}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center justify-between">
+            <div className="flex gap-1.5">
+              <button onClick={() => pickMarker((sel + RATIONALE.length - 1) % RATIONALE.length)} className="rounded-full border border-border px-3 py-1 text-[12px] hover:border-accent hover:text-accent">Previous</button>
+              <button onClick={() => pickMarker((sel + 1) % RATIONALE.length)} className="rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white">Next</button>
+            </div>
+            <button onClick={() => { setSel(null); setWhy(false); }} className="rounded-full border border-border px-3 py-1 text-[12px] hover:border-accent hover:text-accent">Close</button>
+          </div>
+        </div>
+      )}
       <div className="absolute left-4 top-4 flex max-w-[60%] flex-wrap gap-1.5">
         {Object.entries(VIEWS).map(([k, vw]) => (
           <button
@@ -2479,6 +2549,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         >
           {walking ? "Exit  ·  Esc" : "Take control of YOU"}
         </button>
+        {!walking && (
+          <button
+            onClick={() => { if (why || sel !== null) { setWhy(false); setSel(null); } else { setWhy(true); pickMarker(0); } }}
+            className={`rounded-full border font-medium shadow transition-colors ${why || sel !== null ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          >
+            Why it looks like this
+          </button>
+        )}
         {review && !walking && (
           <button
             onClick={() => { setDrawOn((d) => !d); setCommenting(false); setDraft(null); }}

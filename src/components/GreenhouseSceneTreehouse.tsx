@@ -124,8 +124,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const youRef = useRef<HTMLDivElement | null>(null);
   const avatarApi = useRef<{ start: () => void; stop: () => void; sit: () => void; door: () => void; press: (k: string, down: boolean) => void } | null>(null);
   const [drawOn, setDrawOn] = useState(false);
-  const [brush, setBrush] = useState({ color: "#222222", size: 7, eraser: false });
-  const drawRef = useRef({ on: false, color: "#222222", size: 7, eraser: false });
+  const [brush, setBrush] = useState({ color: "#222222", size: 7, eraser: false, sticky: false, note: "#ffe38a" });
+  const drawRef = useRef({ on: false, color: "#222222", size: 7, eraser: false, sticky: false, note: "#ffe38a" });
+  const [stickyAt, setStickyAt] = useState<{ sx: number; sy: number } | null>(null);
+  const [stickyText, setStickyText] = useState("");
   useEffect(() => { drawRef.current = { on: drawOn, ...brush }; }, [drawOn, brush]);
   const pickMarker = (i: number | null) => {
     setSel(i);
@@ -135,7 +137,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const ty = Math.min(1.3, Math.max(0.4, m.h * 0.7));
     viewApi.current?.flyTo([mx, ty, mz], [mx + 2.6, 3.2 + m.h * 0.4, mz + 3.8]);
   };
-  const boardApi = useRef<{ load: () => void; clear: () => void } | null>(null);
+  const boardApi = useRef<{ load: () => void; clear: () => void; place: (text: string, color: string) => void; cancel: () => void } | null>(null);
   const [review, setReview] = useState(false);
   useEffect(() => { reviewRef.current = review; }, [review]);
   const [commenting, setCommenting] = useState(false);
@@ -2384,11 +2386,55 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       b.ctx.beginPath(); b.ctx.moveTo(x0, y0); b.ctx.lineTo(x1, y1); b.ctx.stroke();
       b.tex.needsUpdate = true;
     };
+    let pendingSticky: Hit | null = null;
+    const wrapText = (c: CanvasRenderingContext2D, text: string, maxW: number) => {
+      const words = text.split(/\s+/);
+      const lines: string[] = [];
+      let cur = "";
+      for (const w of words) {
+        const t = cur ? cur + " " + w : w;
+        if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    };
+    const placeSticky = (text: string, color: string) => {
+      const h = pendingSticky;
+      pendingSticky = null;
+      if (!h || !text.trim()) return;
+      const { b } = h;
+      const size = Math.round(b.canvas.width < 400 ? b.canvas.width * 0.62 : 110);
+      b.ctx.save();
+      b.ctx.translate(h.x, h.y);
+      b.ctx.rotate((Math.random() - 0.5) * 0.08);
+      b.ctx.shadowColor = "rgba(0,0,0,0.25)";
+      b.ctx.shadowBlur = 6;
+      b.ctx.shadowOffsetY = 3;
+      b.ctx.fillStyle = color;
+      b.ctx.fillRect(-size / 2, -size / 2, size, size);
+      b.ctx.shadowColor = "transparent";
+      b.ctx.fillStyle = "#3a3a3a";
+      b.ctx.font = `600 ${Math.max(11, Math.round(size * 0.14))}px sans-serif`;
+      b.ctx.textBaseline = "top";
+      const lines = wrapText(b.ctx, text.trim().slice(0, 80), size - 16);
+      const lh = Math.round(size * 0.17);
+      lines.slice(0, 6).forEach((ln, i) => b.ctx.fillText(ln, -size / 2 + 8, -size / 2 + 8 + i * lh));
+      b.ctx.restore();
+      b.tex.needsUpdate = true;
+      saveBoard(b);
+    };
     const dDown = (e: PointerEvent) => {
       if (!drawRef.current.on || mode !== "draw" || e.button !== 0) return;
       const h = hitBoard(e);
       if (!h) return;
       e.stopImmediatePropagation();
+      if (drawRef.current.sticky) {
+        pendingSticky = h;
+        const r = cv.getBoundingClientRect();
+        setStickyText("");
+        setStickyAt({ sx: e.clientX - r.left, sy: e.clientY - r.top });
+        return;
+      }
       controls.enabled = false;
       stroke = h;
       mark(h.b, h.x, h.y, h.x + 0.01, h.y);
@@ -2423,6 +2469,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       } catch {}
     };
     boardApi.current = {
+      place: placeSticky,
+      cancel: () => { pendingSticky = null; },
       load: () => { void loadBoards(); },
       clear: () => {
         for (const b of boards) {
@@ -2778,21 +2826,40 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             : " · the sun is down"}
         </p>
       </div>
+      {drawOn && stickyAt && (
+        <div className="absolute z-20 w-[220px] rounded-lg border border-border bg-surface p-2 shadow-xl" style={{ left: Math.max(8, stickyAt.sx - 110), top: Math.max(8, stickyAt.sy + 10) }}>
+          <textarea
+            autoFocus
+            value={stickyText}
+            onChange={(e) => setStickyText(e.target.value.slice(0, 80))}
+            placeholder="Write on the sticky note"
+            className="h-16 w-full resize-none rounded border border-border bg-background p-2 text-[13px] text-foreground outline-none focus:border-accent"
+          />
+          <div className="mt-1.5 flex justify-end gap-1.5">
+            <button onClick={() => { boardApi.current?.cancel(); setStickyAt(null); }} className="rounded-full border border-border px-3 py-1 text-[12px] hover:border-accent">Cancel</button>
+            <button onClick={() => { boardApi.current?.place(stickyText, brush.note); setStickyAt(null); }} className="rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white">Stick it</button>
+          </div>
+        </div>
+      )}
       {drawOn && (
         <div className="absolute bottom-16 left-4 flex max-w-[330px] flex-col gap-2 rounded-lg border border-border bg-surface/95 p-3 shadow-xl">
-          <p className="text-[12px] leading-snug text-foreground/80">Drag on the whiteboard to draw. Press R or Esc when you are done.</p>
+          <p className="text-[12px] leading-snug text-foreground/80">Drag on the whiteboard to draw, or pick Sticky note and click to stick one. Press R or Esc when you are done.</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {["#222222", "#2a5db0", "#c8402f", "#2c8a55"].map((c) => (
               <button
                 key={c}
-                onClick={() => setBrush((b) => ({ ...b, color: c, eraser: false }))}
+                onClick={() => setBrush((b) => ({ ...b, color: c, eraser: false, sticky: false }))}
                 aria-label={`Pen ${c}`}
                 className={`h-6 w-6 rounded-full border-2 ${!brush.eraser && brush.color === c ? "border-accent" : "border-white"} shadow`}
                 style={{ background: c }}
               />
             ))}
             <button onClick={() => setBrush((b) => ({ ...b, size: b.size === 7 ? 15 : 7 }))} className="rounded-full border border-border px-2.5 py-1 text-[12px] hover:border-accent">{brush.size === 7 ? "Thin" : "Thick"}</button>
-            <button onClick={() => setBrush((b) => ({ ...b, eraser: !b.eraser }))} className={`rounded-full border px-2.5 py-1 text-[12px] ${brush.eraser ? "border-accent bg-accent text-white" : "border-border hover:border-accent"}`}>Eraser</button>
+            <button onClick={() => setBrush((b) => ({ ...b, sticky: !b.sticky, eraser: false }))} className={`rounded-full border px-2.5 py-1 text-[12px] ${brush.sticky ? "border-accent bg-accent text-white" : "border-border hover:border-accent"}`}>Sticky note</button>
+            {brush.sticky && ["#ffe38a", "#ffb7a3", "#b9e0a5", "#a9d3f2"].map((c) => (
+              <button key={c} onClick={() => setBrush((b) => ({ ...b, note: c }))} aria-label={`Note ${c}`} className={`h-6 w-6 rounded-sm border-2 ${brush.note === c ? "border-accent" : "border-white"} shadow`} style={{ background: c }} />
+            ))}
+            <button onClick={() => setBrush((b) => ({ ...b, eraser: !b.eraser, sticky: false }))} className={`rounded-full border px-2.5 py-1 text-[12px] ${brush.eraser ? "border-accent bg-accent text-white" : "border-border hover:border-accent"}`}>Eraser</button>
             <button onClick={() => { if (window.confirm("Clear all three whiteboards for everyone?")) boardApi.current?.clear(); }} className="rounded-full border border-border px-2.5 py-1 text-[12px] hover:border-accent">Clear</button>
           </div>
         </div>

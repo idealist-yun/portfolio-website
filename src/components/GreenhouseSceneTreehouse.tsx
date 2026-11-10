@@ -156,7 +156,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   };
   const [storiesOpen, setStoriesOpen] = useState(false);
   const [storyId, setStoryId] = useState<string | null>(null);
-  const [cap, setCap] = useState<{ note: string; text: string; who: string; move: string } | null>(null);
+  const [cap, setCap] = useState<{ note: string; why: string; text: string; who: string; move: string } | null>(null);
   const [storyDone, setStoryDone] = useState(false);
   const storyApi = useRef<{ play: (id: string) => void; stop: () => void } | null>(null);
   useEffect(() => { reviewRef.current = review; }, [review]);
@@ -2265,8 +2265,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         const qt = r?.quotes.find((x) => x.text.includes(b.say!.has));
         if (r && qt) { text = qt.text; who = qt.who; move = r.title; }
       }
-      if (b.note) setCap({ note: b.note, text, who, move });
-      else if (text) setCap((c) => ({ note: c?.note ?? "", text, who, move }));
+      if (b.note) setCap({ note: b.note, why: b.why ?? "", text, who, move });
+      else if (text) setCap((c) => ({ note: c?.note ?? "", why: c?.why ?? "", text, who, move }));
     };
     const startBeat = (a: Act) => {
       const b = a.beats[a.bi];
@@ -2275,7 +2275,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (storyActs.every((x) => x.phase === "done" || x.phase === "wait" && x.bi >= x.beats.length - 1)) setStoryDone(true);
         return;
       }
-      if (a.lead && b.note) emitBeat({ note: b.note });
+      if (a.lead && b.note) emitBeat({ note: b.note, why: b.why });
       if (a.lead && b.say && !b.go) emitBeat({ say: b.say });
       a.wait = b.wait ?? 0;
       if (b.go) {
@@ -2921,7 +2921,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         </div>
       )}
       {storiesOpen && !walking && (
-        <div className="absolute bottom-4 left-4 z-10 w-[min(92%,400px)] rounded-lg border border-border bg-surface p-4 shadow-xl">
+        <div className="absolute bottom-4 left-4 z-10 max-h-[70%] w-[min(92%,400px)] overflow-y-auto rounded-lg border border-border bg-surface p-4 shadow-xl">
           {storyId === null ? (
             <>
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">People stories</p>
@@ -2939,7 +2939,19 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             <>
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">{STORIES.find((x) => x.id === storyId)?.tag}</p>
               <h3 className="mt-1 font-serif text-lg leading-snug text-foreground">{STORIES.find((x) => x.id === storyId)?.title}</h3>
-              {cap?.note && <p className="mt-1.5 text-[13px] leading-snug text-foreground/80">{cap.note}</p>}
+              <p className="mt-1.5 text-[12px] leading-snug text-foreground/65">{STORIES.find((x) => x.id === storyId)?.situation}</p>
+              {cap?.note && (
+                <div className="mt-2.5 border-t border-border pt-2.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground/50">What they do</p>
+                  <p className="text-[13px] leading-snug text-foreground">{cap.note}</p>
+                </div>
+              )}
+              {cap?.why && (
+                <div className="mt-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">Why</p>
+                  <p className="text-[13px] leading-snug text-foreground/85">{cap.why}</p>
+                </div>
+              )}
               {cap?.text && (
                 <figure className="mt-2.5 border-l-2 border-accent/60 pl-3">
                   <blockquote className="text-[13px] leading-snug text-foreground">“{cap.text.replace(/^[“"]|[”"]$/g, "")}”</blockquote>

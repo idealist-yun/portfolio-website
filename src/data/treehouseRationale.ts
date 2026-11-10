@@ -111,6 +111,7 @@ export const RATIONALE: Rationale[] = [
       { text: "if each area were slightly separated, seeing someone in one zone wouldn’t mean the entire room was occupied.", who: C },
       { text: "I think that if there's a social space, it could kind of be subdivided into different spaces.", who: E },
       { text: "“Okay, let’s find another place. This place is occupied.”", who: K },
+      { text: "Maybe one to three people per cluster.", who: C },
     ],
   },
   {

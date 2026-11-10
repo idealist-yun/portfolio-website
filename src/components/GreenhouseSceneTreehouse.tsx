@@ -28,6 +28,7 @@ const ZONES: Zone[] = [
 const VIEWS: Record<string, { label: string; target: [number, number, number]; pos: [number, number, number] }> = {
   overview: { label: "Overview", target: [1.2, 0.2, 2.4], pos: [1.2, 13.5, 19] },
   campfire: { label: "Campfire", target: [4.0, 0.4, 1.8], pos: [2.2, 6.5, 8.5] },
+  whiteboard: { label: "Whiteboards", target: [1.2, 1.4, 0.9], pos: [4.6, 1.8, 1.0] },
   forest: { label: "Hidden Forest", target: [3.0, 0.3, 5.5], pos: [3.0, 5, 10] },
   pond: { label: "Pond", target: [0.1, 0.2, 5.5], pos: [0.1, 5, 10] },
   cave: { label: "Cave", target: [5.8, 0.3, 5.5], pos: [5.8, 5, 10] },
@@ -114,6 +115,11 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const [doorOpen, setDoorOpen] = useState(true);
   const youRef = useRef<HTMLDivElement | null>(null);
   const avatarApi = useRef<{ start: () => void; stop: () => void; sit: () => void; door: () => void; press: (k: string, down: boolean) => void } | null>(null);
+  const [drawOn, setDrawOn] = useState(false);
+  const [brush, setBrush] = useState({ color: "#222222", size: 7, eraser: false });
+  const drawRef = useRef({ on: false, color: "#222222", size: 7, eraser: false });
+  useEffect(() => { drawRef.current = { on: drawOn, ...brush }; }, [drawOn, brush]);
+  const boardApi = useRef<{ load: () => void; clear: () => void } | null>(null);
   const [review, setReview] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -155,6 +161,12 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   useEffect(() => {
     if (!review) return;
     const id = window.setInterval(() => { if (!document.hidden) void pull(); }, 20000);
+    return () => window.clearInterval(id);
+  }, [review]);
+  useEffect(() => {
+    if (!review) return;
+    boardApi.current?.load();
+    const id = window.setInterval(() => { if (!document.hidden && !drawRef.current.on) boardApi.current?.load(); }, 30000);
     return () => window.clearInterval(id);
   }, [review]);
   const send = async (method: string, body?: unknown, query = "") => {
@@ -1331,59 +1343,61 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     curvedTable([[590, 298], [602, 316], [600, 336]], 30);
     curvedTable([[602, 342], [598, 360], [586, 378]], 30);
 
+    type Board = { id: string; mesh: THREE.Mesh; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture };
+    const boards: Board[] = [];
     let doorMesh: THREE.Mesh | null = null;
     let doorHandle: THREE.Mesh | null = null;
     // ---------- Campfire: whiteboard wall on the kitchen sliding door, shelf where the old sofa stood ----------
     {
-      const wbTex = (() => {
-        const c = document.createElement("canvas");
-        c.width = 1024; c.height = 768;
-        const g = c.getContext("2d")!;
-        g.fillStyle = "#fbfbf8"; g.fillRect(0, 0, c.width, c.height);
-        g.lineCap = "round"; g.lineJoin = "round";
-        const cols = ["#2a5db0", "#c8402f", "#2c8a55", "#222"];
-        // doodles and a few sticky notes, as if people had been using it
-        g.lineWidth = 7;
-        for (let i = 0; i < 9; i++) {
-          g.strokeStyle = cols[i % cols.length];
-          g.beginPath();
-          let x = 60 + ((i * 197) % 800), y = 80 + ((i * 131) % 520);
-          g.moveTo(x, y);
-          for (let k = 0; k < 7; k++) { x += (Math.sin(i * 3.1 + k) * 60) + 30; y += Math.cos(i * 2.3 + k * 1.7) * 50; g.lineTo(x, y); }
-          g.stroke();
-        }
-        const notes = ["#ffe38a", "#ffb7a3", "#b9e0a5", "#a9d3f2"];
-        for (let i = 0; i < 6; i++) {
-          g.fillStyle = notes[i % notes.length];
-          const nx = 70 + i * 150 + (i % 2) * 20, ny = 90 + (i % 3) * 190;
-          g.save(); g.translate(nx, ny); g.rotate(((i * 7) % 9 - 4) * 0.02);
-          g.fillRect(0, 0, 118, 118);
-          g.strokeStyle = "#555"; g.lineWidth = 4;
-          for (let l = 0; l < 3; l++) { g.beginPath(); g.moveTo(14, 34 + l * 26); g.lineTo(60 + ((i + l) % 3) * 18, 34 + l * 26); g.stroke(); }
-          g.restore();
-        }
-        const t = new THREE.CanvasTexture(c);
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        reg(t);
-        return t;
-      })();
-      const face = new THREE.MeshStandardMaterial({ map: wbTex, roughness: 0.35 });
-      reg(face);
       const frame = mat(0xb8bcc2, 0.4);
       const woodDoor = mat(0xd9b27a, 0.6);
-      const board = (y0: number, y1: number, xOff: number, hh: number, yc: number, edge: THREE.Material, both = false) => {
+      const board = (id: string, y0: number, y1: number, xOff: number, hh: number, yc: number, edge: THREE.Material, both = false) => {
         const [bx0, bz0] = toWorld(413.5, y0);
         const [, bz1] = toWorld(413.5, y1);
+        // each board has its own canvas, so people can draw on it; a few marks and one note are there to start with
+        const cw = Math.max(64, Math.round((bz1 - bz0) * 600)), ch = Math.round(hh * 600);
+        const canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        const ctx = canvas.getContext("2d")!;
+        const paintDefault = () => {
+          ctx.fillStyle = "#fbfbf8"; ctx.fillRect(0, 0, cw, ch);
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          const cols = ["#2a5db0", "#c8402f", "#2c8a55"];
+          ctx.lineWidth = 6;
+          for (let i = 0; i < 2; i++) {
+            ctx.strokeStyle = cols[(i + id.length) % 3];
+            ctx.beginPath();
+            let x = cw * (0.2 + 0.3 * i), y = ch * (0.3 + 0.25 * i);
+            ctx.moveTo(x, y);
+            for (let k = 0; k < 5; k++) { x += Math.sin(i * 3 + k) * 28 + 14; y += Math.cos(i * 2 + k * 1.7) * 24; ctx.lineTo(x, y); }
+            ctx.stroke();
+          }
+          if (id !== "n") {
+            ctx.fillStyle = "#ffe38a";
+            ctx.save(); ctx.translate(cw * 0.55, ch * 0.62); ctx.rotate(-0.04);
+            ctx.fillRect(0, 0, 100, 100);
+            ctx.strokeStyle = "#555"; ctx.lineWidth = 4;
+            for (let l = 0; l < 3; l++) { ctx.beginPath(); ctx.moveTo(12, 30 + l * 24); ctx.lineTo(56 + l * 10, 30 + l * 24); ctx.stroke(); }
+            ctx.restore();
+          }
+        };
+        paintDefault();
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        reg(tex);
+        const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+        reg(faceMat);
         const bg = reg(new THREE.BoxGeometry(0.05, hh, bz1 - bz0));
-        const wb = new THREE.Mesh(bg, [face, both ? face : edge, edge, edge, edge, edge]);
+        const wb = new THREE.Mesh(bg, [faceMat, both ? faceMat : edge, edge, edge, edge, edge]);
+        boards.push({ id, mesh: wb, canvas, ctx, tex });
         wb.position.set(bx0 + xOff, yc, (bz0 + bz1) / 2);
         wb.castShadow = true;
         scene.add(wb);
         return { bx0, bz0, bz1, wb };
       };
       // fixed board on the wall between the entrance partition and the doorway
-      const fx = board(203, 230, 0.03, 1.15, 1.5, frame);
+      const fx = board("n", 203, 230, 0.03, 1.15, 1.5, frame);
       const tray = new THREE.Mesh(reg(new THREE.BoxGeometry(0.07, 0.03, (fx.bz1 - fx.bz0) * 0.85)), frame);
       tray.position.set(fx.bx0 + 0.06, 0.9, (fx.bz0 + fx.bz1) / 2);
       scene.add(tray);
@@ -1394,12 +1408,12 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         scene.add(mk);
       }
       // a second fixed whiteboard south of the doorway
-      const fx2 = board(285, 350, 0.03, 1.15, 1.5, frame);
+      const fx2 = board("s", 285, 350, 0.03, 1.15, 1.5, frame);
       const tray2 = new THREE.Mesh(reg(new THREE.BoxGeometry(0.07, 0.03, (fx2.bz1 - fx2.bz0) * 0.85)), frame);
       tray2.position.set(fx2.bx0 + 0.06, 0.9, (fx2.bz0 + fx2.bz1) / 2);
       scene.add(tray2);
       // the kitchen door is a sliding door with a whiteboard on both faces; it opens to the south, in front of the second board
-      const sd = board(283, 327, 0.11, 2.0, 1.05, woodDoor, true);
+      const sd = board("door", 283, 327, 0.11, 2.0, 1.05, woodDoor, true);
       const [, rz0] = toWorld(413.5, 226);
       const [, rz1] = toWorld(413.5, 332);
       const rail = new THREE.Mesh(reg(new THREE.BoxGeometry(0.06, 0.05, rz1 - rz0)), mat(0x2a2826, 0.5));
@@ -2136,7 +2150,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const cv = renderer.domElement;
     const onDown = (e: PointerEvent) => { downAt = [e.clientX, e.clientY]; };
     const onUp = (e: PointerEvent) => {
-      if (!commentingRef.current || !downAt) return;
+      if (!commentingRef.current || !downAt || drawRef.current.on) return;
       const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
       downAt = null;
       if (moved > 5) return;
@@ -2163,6 +2177,86 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     };
     cv.addEventListener("pointerdown", onDown);
     cv.addEventListener("pointerup", onUp);
+
+    // drawing on the whiteboards (review mode): drag on a board; strokes are saved online
+    const dray = new THREE.Raycaster();
+    const dndc = new THREE.Vector2();
+    type Hit = { b: Board; x: number; y: number };
+    const hitBoard = (e: PointerEvent): Hit | null => {
+      const r = cv.getBoundingClientRect();
+      dndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      dray.setFromCamera(dndc, camera);
+      const hs = dray.intersectObjects(boards.map((b) => b.mesh), false);
+      const h = hs[0];
+      if (!h || !h.uv || (h.face?.materialIndex ?? 0) > 1) return null;
+      const b = boards.find((x) => x.mesh === h.object);
+      return b ? { b, x: h.uv.x * b.canvas.width, y: (1 - h.uv.y) * b.canvas.height } : null;
+    };
+    let stroke: Hit | null = null;
+    const saveTimers: Record<string, number> = {};
+    const saveBoard = (b: Board) => {
+      window.clearTimeout(saveTimers[b.id]);
+      saveTimers[b.id] = window.setTimeout(() => {
+        void fetch("/api/treehouse-boards", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.id, image: b.canvas.toDataURL("image/png") }) }).catch(() => {});
+      }, 1200);
+    };
+    const mark = (b: Board, x0: number, y0: number, x1: number, y1: number) => {
+      const { color, size, eraser } = drawRef.current;
+      b.ctx.strokeStyle = eraser ? "#fbfbf8" : color;
+      b.ctx.fillStyle = eraser ? "#fbfbf8" : color;
+      b.ctx.lineWidth = eraser ? size * 4 : size;
+      b.ctx.lineCap = "round";
+      b.ctx.beginPath(); b.ctx.moveTo(x0, y0); b.ctx.lineTo(x1, y1); b.ctx.stroke();
+      b.tex.needsUpdate = true;
+    };
+    const dDown = (e: PointerEvent) => {
+      if (!drawRef.current.on || mode !== "orbit" || e.button !== 0) return;
+      const h = hitBoard(e);
+      if (!h) return;
+      e.stopImmediatePropagation();
+      controls.enabled = false;
+      stroke = h;
+      mark(h.b, h.x, h.y, h.x + 0.01, h.y);
+    };
+    const dMove = (e: PointerEvent) => {
+      if (!drawRef.current.on) return;
+      if (!stroke) { if (!e.buttons && mode === "orbit") cv.style.cursor = hitBoard(e) ? "crosshair" : ""; return; }
+      const h = hitBoard(e);
+      if (h && h.b === stroke.b) { mark(h.b, stroke.x, stroke.y, h.x, h.y); stroke = h; }
+    };
+    const dUp = () => {
+      if (!stroke) return;
+      saveBoard(stroke.b);
+      stroke = null;
+      if (mode === "orbit") controls.enabled = true;
+    };
+    cv.addEventListener("pointerdown", dDown, true);
+    window.addEventListener("pointermove", dMove);
+    window.addEventListener("pointerup", dUp);
+    const loadBoards = async () => {
+      try {
+        const r = await fetch("/api/treehouse-boards", { cache: "no-store" });
+        if (!r.ok) return;
+        const d = (await r.json()) as { boards?: Record<string, string> };
+        for (const b of boards) {
+          const src = d.boards?.[b.id];
+          if (!src || stroke?.b === b) continue;
+          const img = new Image();
+          img.onload = () => { b.ctx.drawImage(img, 0, 0, b.canvas.width, b.canvas.height); b.tex.needsUpdate = true; };
+          img.src = src;
+        }
+      } catch {}
+    };
+    boardApi.current = {
+      load: () => { void loadBoards(); },
+      clear: () => {
+        for (const b of boards) {
+          b.ctx.fillStyle = "#fbfbf8"; b.ctx.fillRect(0, 0, b.canvas.width, b.canvas.height);
+          b.tex.needsUpdate = true;
+          saveBoard(b);
+        }
+      },
+    };
 
     let raf = 0;
     const tick = () => {
@@ -2201,6 +2295,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     return () => {
       sunApi.current = null;
       viewApi.current = null;
+      boardApi.current = null;
+      cv.removeEventListener("pointerdown", dDown, true);
+      window.removeEventListener("pointermove", dMove);
+      window.removeEventListener("pointerup", dUp);
       cv.removeEventListener("pointerdown", onDown);
       cv.removeEventListener("pointerup", onUp);
       window.removeEventListener("keydown", onKeyDown);
@@ -2307,7 +2405,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       {review && (
         <div className="absolute left-4 top-14 flex max-w-[300px] flex-col gap-1.5">
           <button
-            onClick={() => { setCommenting((c) => !c); setDraft(null); }}
+            onClick={() => { setCommenting((c) => !c); setDraft(null); setDrawOn(false); }}
             className={`self-start rounded-full border px-3 py-1 text-[12px] font-semibold shadow transition-colors ${commenting ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent"}`}
           >
             {commenting ? "Commenting: click a surface" : "Add comments"}
@@ -2381,6 +2479,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         >
           {walking ? "Exit  ·  Esc" : "Take control of YOU"}
         </button>
+        {review && !walking && (
+          <button
+            onClick={() => { setDrawOn((d) => !d); setCommenting(false); setDraft(null); }}
+            className={`rounded-full border font-medium shadow transition-colors ${drawOn ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          >
+            Draw on whiteboards: {drawOn ? "on" : "off"}
+          </button>
+        )}
         {!walking && (
           <button
             onClick={() => avatarApi.current?.door()}
@@ -2445,6 +2551,25 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             : " · the sun is down"}
         </p>
       </div>
+      {review && drawOn && !walking && (
+        <div className="absolute bottom-16 left-4 flex max-w-[330px] flex-col gap-2 rounded-lg border border-border bg-surface/95 p-3 shadow-xl">
+          <p className="text-[12px] leading-snug text-foreground/80">Drag on a whiteboard to draw. Use the Whiteboards view to get close.</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {["#222222", "#2a5db0", "#c8402f", "#2c8a55"].map((c) => (
+              <button
+                key={c}
+                onClick={() => setBrush((b) => ({ ...b, color: c, eraser: false }))}
+                aria-label={`Pen ${c}`}
+                className={`h-6 w-6 rounded-full border-2 ${!brush.eraser && brush.color === c ? "border-accent" : "border-white"} shadow`}
+                style={{ background: c }}
+              />
+            ))}
+            <button onClick={() => setBrush((b) => ({ ...b, size: b.size === 7 ? 15 : 7 }))} className="rounded-full border border-border px-2.5 py-1 text-[12px] hover:border-accent">{brush.size === 7 ? "Thin" : "Thick"}</button>
+            <button onClick={() => setBrush((b) => ({ ...b, eraser: !b.eraser }))} className={`rounded-full border px-2.5 py-1 text-[12px] ${brush.eraser ? "border-accent bg-accent text-white" : "border-border hover:border-accent"}`}>Eraser</button>
+            <button onClick={() => { if (window.confirm("Clear all three whiteboards for everyone?")) boardApi.current?.clear(); }} className="rounded-full border border-border px-2.5 py-1 text-[12px] hover:border-accent">Clear</button>
+          </div>
+        </div>
+      )}
       {walking && hint && (
         <button
           onClick={() => avatarApi.current?.sit()}

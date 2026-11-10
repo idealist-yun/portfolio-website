@@ -50,7 +50,7 @@ export class TreehouseAudio {
     // the A/C is only heard close by: full level beside the unit, fading to nothing about 6 m away
     const nearPanner = () => {
       const p = ctx.createPanner();
-      p.panningModel = "HRTF"; p.distanceModel = "linear"; p.refDistance = 0.7; p.rolloffFactor = 1; p.maxDistance = 6;
+      p.panningModel = "HRTF"; p.distanceModel = "linear"; p.refDistance = 0.7; p.rolloffFactor = 1; p.maxDistance = 4.5;
       return p;
     };
     // voices: noise through two moving band-pass filters, with a syllable-like envelope
@@ -69,8 +69,8 @@ export class TreehouseAudio {
       src.start(0, Math.random());
       this.voices.push({ src, bp1, bp2, env, low, zone, pan, used: false });
     }
-    // A/C hum: a low drone with a slow wobble; one unit in the Clubhouse corner and one in the Hideout
-    for (let u = 0; u < 2; u++) {
+    // A/C hum: a low drone with a slow wobble; one unit each in the Clubhouse corner, the kitchen and the Hideout
+    for (let u = 0; u < 3; u++) {
       const hg = ctx.createGain(); hg.gain.value = 0;
       const hp = nearPanner();
       const o1 = ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = 96 + u * 3;
@@ -105,7 +105,7 @@ export class TreehouseAudio {
       try { await this.ctx?.resume(); } catch {}
     } else {
       try { await this.ctx?.suspend(); } catch {}
-      this.clip?.pause();
+      if (this.speech) this.speech.gain.value = 0;
     }
   }
 
@@ -131,7 +131,7 @@ export class TreehouseAudio {
     this.hums.forEach((h, i) => {
       const pos = acs[i];
       if (pos) this.place(h.pan, pos);
-      h.gain.gain.setTargetAtTime(pos ? 0.3 : 0, t, 0.3);
+      h.gain.gain.setTargetAtTime(pos ? 0.12 : 0, t, 0.3);
     });
     this.voices.forEach((v, i) => {
       const s = speakers[i];
@@ -147,20 +147,39 @@ export class TreehouseAudio {
     });
   }
 
-  // the guard's lines are recorded files in one voice, so everyone hears the same person
-  private clip: HTMLAudioElement | null = null;
-  playGuard(n: number) {
-    try {
-      this.clip?.pause();
-      this.clip = new Audio(`/audio/guard-${n + 1}.m4a`);
-      this.clip.volume = 0.9;
-      void this.clip.play();
-    } catch {}
+  // the guard "talks" in Animal Crossing style: a run of short soft blips, one per letter, while the words show as subtitles
+  private speech: GainNode | null = null;
+  mumble(text: string, base = 118) {
+    const ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    if (this.speech) { this.speech.gain.cancelScheduledValues(0); this.speech.gain.value = 0; }
+    const out = ctx.createGain();
+    out.gain.value = 0.5;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500;
+    out.connect(lp).connect(this.master);
+    this.speech = out;
+    let t = ctx.currentTime + 0.05;
+    for (const ch of text) {
+      if (/[.,!?]/.test(ch)) { t += 0.22; continue; }
+      if (ch === " ") { t += 0.06; continue; }
+      const k = ch.toLowerCase().charCodeAt(0) % 13;
+      const f = base * Math.pow(2, k / 12 + (/[aeiou]/i.test(ch) ? 0.25 : 0)) * (1 + (Math.random() - 0.5) * 0.04);
+      const o = ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.linearRampToValueAtTime(f * 1.06, t + 0.07);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(1, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.01, t + 0.085);
+      o.connect(g).connect(out);
+      o.start(t); o.stop(t + 0.1);
+      t += 0.075;
+    }
   }
 
   dispose() {
     window.clearInterval(this.timer);
-    this.clip?.pause();
     void this.ctx?.close();
     this.ctx = null;
   }

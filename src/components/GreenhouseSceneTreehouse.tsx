@@ -2048,7 +2048,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       const gi = guardI++ % GUARD_LINES.length;
       const line = GUARD_LINES[gi];
       setGuardSay(line);
-      if (audioRef.current?.on) audioRef.current.playGuard(gi);
+      if (audioRef.current?.on) audioRef.current.mumble(line);
       window.clearTimeout(guardTimer);
       guardTimer = window.setTimeout(() => setGuardSay(null), 6500);
     };
@@ -2317,7 +2317,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const mkSpk = (x: number, y: number, vol: number, muffled = false): Speaker => { const [wx, wz] = toWorld(x, y); return { id: 0, pos: [wx, 1.3, wz], plan: [x, y], vol, muffled }; };
     // free walk: the chatty Clubhouse murmurs, and people pass in the corridor behind the glass
     const AMBIENT: Speaker[] = [mkSpk(600, 290, 0.5), mkSpk(640, 340, 0.45), mkSpk(560, 330, 0.4), mkSpk(300, 150, 0.4, true), mkSpk(480, 160, 0.35, true)];
-    const AC_POS: [number, number, number][] = [[toWorld(677, 407)[0], 1.0, toWorld(677, 407)[1]], [toWorld(352, 452)[0], 2.1, toWorld(352, 452)[1]]];
+    const AC_POS: [number, number, number][] = [[toWorld(677, 407)[0], 1.0, toWorld(677, 407)[1]], [toWorld(352, 452)[0], 2.1, toWorld(352, 452)[1]], [toWorld(144, 412)[0], 0.6, toWorld(144, 412)[1]]];
     let storyActs: Act[] = [];
     let storyIdx = -1;
     const emitBeat = (b: Beat) => {

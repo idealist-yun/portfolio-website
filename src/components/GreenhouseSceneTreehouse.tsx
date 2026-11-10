@@ -110,9 +110,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const [view, setView] = useState("overview");
   const [walking, setWalking] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [hint, setHint] = useState<"sit" | "stand" | "curtain-close" | "curtain-open" | null>(null);
+  const [hint, setHint] = useState<"sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | null>(null);
+  const [doorOpen, setDoorOpen] = useState(true);
   const youRef = useRef<HTMLDivElement | null>(null);
-  const avatarApi = useRef<{ start: () => void; stop: () => void; sit: () => void; press: (k: string, down: boolean) => void } | null>(null);
+  const avatarApi = useRef<{ start: () => void; stop: () => void; sit: () => void; door: () => void; press: (k: string, down: boolean) => void } | null>(null);
   const [review, setReview] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -1330,6 +1331,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     curvedTable([[590, 298], [602, 316], [600, 336]], 30);
     curvedTable([[602, 342], [598, 360], [586, 378]], 30);
 
+    let doorMesh: THREE.Mesh | null = null;
+    let doorHandle: THREE.Mesh | null = null;
     // ---------- Campfire: whiteboard wall on the kitchen sliding door, shelf where the old sofa stood ----------
     {
       const wbTex = (() => {
@@ -1377,7 +1380,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         wb.position.set(bx0 + xOff, yc, (bz0 + bz1) / 2);
         wb.castShadow = true;
         scene.add(wb);
-        return { bx0, bz0, bz1 };
+        return { bx0, bz0, bz1, wb };
       };
       // fixed board on the wall between the entrance partition and the doorway
       const fx = board(203, 230, 0.03, 1.15, 1.5, frame);
@@ -1405,6 +1408,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       const handle = new THREE.Mesh(reg(new THREE.BoxGeometry(0.03, 0.3, 0.03)), mat(0x3a3a3a, 0.4));
       handle.position.set(sd.bx0 + 0.16, 1.0, sd.bz0 + 0.06);
       scene.add(handle);
+      doorMesh = sd.wb;
+      doorHandle = handle;
     }
     // robot vacuum, parked on its charging dock in the north-west corner of the Campfire
     {
@@ -1746,6 +1751,16 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     };
     // the Pond curtain, when drawn, blocks the way
     for (const c of curtains) BLOCK.push(c.block);
+    // the kitchen's sliding door: open by default, it blocks the doorway when closed
+    const DOOR_ON: Rect = [409, 232, 417, 276];
+    const DOOR_OFF: Rect = [-90, -90, -89, -89];
+    const doorBlock: Rect = [...DOOR_OFF];
+    BLOCK.push(doorBlock);
+    const doorOpenZ = toWorld(413.5, 305)[1];
+    const doorClosedZ = toWorld(413.5, 254)[1];
+    const handleDz = doorMesh && doorHandle ? (doorHandle as THREE.Mesh).position.z - (doorMesh as THREE.Mesh).position.z : 0;
+    let doorTarget = 1;
+    let doorCur = 1;
 
     const you = new THREE.Group();
     const shirt = mat(0xc8431f, 0.7);
@@ -1810,7 +1825,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     ];
     let sitting: Seat | null = null;
     let sitT = 0;
-    let shownHint: "sit" | "stand" | "curtain-close" | "curtain-open" | null = null;
+    let shownHint: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | null = null;
     const angDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
     const nearestSeat = () => {
       let best: Seat | null = null;
@@ -1828,6 +1843,11 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       }
       return [x, y];
     };
+    const toggleDoor = () => {
+      doorTarget = doorTarget > 0.5 ? 0 : 1;
+      setDoorOpen(doorTarget > 0.5);
+      if (doorTarget < 0.5 && Math.abs(me.x - 410) < 16 && me.y > 225 && me.y < 283) me.x = me.x < 410 ? 392 : 428;
+    };
     const setCurtain = (c: Curtain, closed: boolean) => {
       c.target = closed ? 1 : 0;
       if (closed && Math.abs(me.x - c.fixed) < 16 && me.y > c.a0 - 15 && me.y < c.a1 + 15) me.x = me.x < c.fixed ? c.fixed - 18 : c.fixed + 18;
@@ -1839,10 +1859,12 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       for (const c of curtains) { const d = curtainDist(c); if (d < bd) { bd = d; best = c; } }
       return [best, bd];
     };
-    const nearestInteract = (): { kind: "curtain"; c: Curtain } | { kind: "seat"; st: Seat } | null => {
+    const nearestInteract = (): { kind: "curtain"; c: Curtain } | { kind: "seat"; st: Seat } | { kind: "door" } | null => {
       const st = nearestSeat();
       const ds = st ? Math.hypot(me.x - st.x, me.y - st.y) : Infinity;
       const [c, dc] = nearestCurtain();
+      const dd = Math.hypot(me.x - 410, me.y - 254);
+      if (dd < 52 && dd <= ds && dd <= dc) return { kind: "door" };
       if (c && dc < 44 && dc <= ds) return { kind: "curtain", c };
       return st ? { kind: "seat", st } : null;
     };
@@ -1854,7 +1876,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         sitting = null;
       } else {
         const what = nearestInteract();
-        if (what?.kind === "curtain") setCurtain(what.c, what.c.target < 0.5);
+        if (what?.kind === "door") toggleDoor();
+        else if (what?.kind === "curtain") setCurtain(what.c, what.c.target < 0.5);
         else if (what?.kind === "seat") { sitting = what.st; sitT = 0; }
       }
     };
@@ -1934,6 +1957,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       start: startPlay,
       stop: stopPlay,
       sit: toggleSit,
+      door: toggleDoor,
       press: (k, down) => { if (down) keys.add(k); else keys.delete(k); },
     };
     let dragging = false;
@@ -2000,7 +2024,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       eye += ((sitting ? sitting.eye : EYE) - eye) * Math.min(1, dt * 6);
       if (mode === "play") {
         const what = sitting ? null : nearestInteract();
-        const want: "sit" | "stand" | "curtain-close" | "curtain-open" | null = sitting ? "stand" : what?.kind === "curtain" ? (what.c.target > 0.5 ? "curtain-open" : "curtain-close") : what?.kind === "seat" ? "sit" : null;
+        const want: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | null = sitting ? "stand" : what?.kind === "door" ? (doorTarget > 0.5 ? "door-close" : "door-open") : what?.kind === "curtain" ? (what.c.target > 0.5 ? "curtain-open" : "curtain-close") : what?.kind === "seat" ? "sit" : null;
         if (want !== shownHint) { shownHint = want; setHint(want); }
       } else if (shownHint !== null) { shownHint = null; setHint(null); }
       const [wx, wz] = toWorld(me.x, me.y);
@@ -2016,6 +2040,15 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (Math.abs(c.cur - c.target) < 0.002) c.cur = c.target;
         c.update(c.cur);
         c.block.splice(0, 4, ...(c.cur > 0.3 ? c.on : c.off));
+      }
+      if (doorMesh && doorCur !== doorTarget) {
+        doorCur += (doorTarget - doorCur) * (reduced ? 1 : 0.1);
+        if (Math.abs(doorCur - doorTarget) < 0.003) doorCur = doorTarget;
+        const z = doorClosedZ + (doorOpenZ - doorClosedZ) * doorCur;
+        (doorMesh as THREE.Mesh).position.z = z;
+        if (doorHandle) (doorHandle as THREE.Mesh).position.z = z + handleDz;
+        const on = doorCur < 0.6;
+        doorBlock.splice(0, 4, ...(on ? DOOR_ON : DOOR_OFF));
       }
       const wantFov = mode === "orbit" || mode === "exit" ? saved.fov : 72;
       if (Math.abs(camera.fov - wantFov) > 0.05) {
@@ -2348,6 +2381,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         >
           {walking ? "Exit  ·  Esc" : "Take control of YOU"}
         </button>
+        {!walking && (
+          <button
+            onClick={() => avatarApi.current?.door()}
+            className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          >
+            Kitchen door: {doorOpen ? "close it" : "open it"}
+          </button>
+        )}
         {walking && !locked && (
           <p className="max-w-[220px] rounded-md bg-accent px-3 py-2 text-right text-[11px] font-medium leading-relaxed text-white shadow">
             Click the view to capture the mouse, then look around with your trackpad
@@ -2355,7 +2396,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         )}
         {walking && (
           <p className="max-w-[220px] rounded-md bg-surface/90 px-3 py-2 text-right text-[11px] leading-relaxed text-muted shadow">
-            W A S D or arrows to move · mouse / trackpad to look · E to sit on a chair, sofa or bean bag, or to draw the Pond curtain
+            W A S D or arrows to move · mouse / trackpad to look · E to sit on a chair, sofa or bean bag, or to work the Pond curtain and the kitchen door
           </p>
         )}
         <button
@@ -2409,7 +2450,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           onClick={() => avatarApi.current?.sit()}
           className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-accent"
         >
-          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : "Press E to open the curtain"}
+          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : hint === "curtain-open" ? "Press E to open the curtain" : hint === "door-close" ? "Press E to close the door" : "Press E to open the door"}
         </button>
       )}
       {walking && (

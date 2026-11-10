@@ -1654,17 +1654,11 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     rect(671, 372, 684, 443, 0.012, 0x8a8f94, 0.62, 0.6);
     for (let k = 0; k < 7; k++) bx(0.012, 0.2, 0.5, 0xb7bbc0, 671.5, 380 + k * 10, 0.18, 0.4);
 
-    // A/C unit in the Hideout: a wall unit high on the wall it shares with the Clubhouse
-    {
-      const [ax, az] = toWorld(352, 450);
-      const body = new THREE.Mesh(reg(new THREE.BoxGeometry(0.9, 0.28, 0.2)), mat(0xe9e6de, 0.5));
-      body.position.set(ax, 2.1, az + 0.12);
-      body.castShadow = true;
-      scene.add(body);
-      const slot = new THREE.Mesh(reg(new THREE.BoxGeometry(0.8, 0.03, 0.02)), mat(0x8a8f94, 0.6));
-      slot.position.set(ax, 2.0, az + 0.23);
-      scene.add(slot);
-    }
+    // Hideout heating and air, as in the photos (IMG_9215, IMG_9617, IMG_9108): a white floor radiator cabinet with a slotted top along the foot of the grey wall, and a louvred vent grille high on the wall above it
+    rect(312, 450, 402, 462, 0.46, 0xf1f1ee, 0, 0.5);
+    rect(317, 452, 397, 460, 0.012, 0x8a8f94, 0.46, 0.6);
+    for (let i = 0; i < 14; i++) bx(0.02, 0.2, 0.012, 0xb7bbc0, 320 + i * 5.8, 462.4, 0.08, 0.4);
+    bx(0.34, 0.17, 0.03, 0x9aa0a6, 357, 449.8, 1.9, 0.4);
 
     // ---------- plant wall in the opening between the Campfire and the glass room ----------
     {
@@ -1738,7 +1732,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       rm.position.set(qx + 0.1, 0.056, qz);
       scene.add(rm);
       const beanCols = [0xe9d8b4, 0xe3cfa6, 0xeedfc0, 0xdcc79b];
-      ([[336, 480], [388, 500], [380, 556]] as [number, number][]).forEach(([px, py], i) => {
+      ([[336, 488], [388, 500], [380, 556]] as [number, number][]).forEach(([px, py], i) => {
         const [wx, wz] = toWorld(px, py);
         const bg = reg(new THREE.SphereGeometry(0.46, 28, 18));
         const bean = new THREE.Mesh(bg, mat(beanCols[i], 1));
@@ -1893,13 +1887,13 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       [519, -9, 610, -3], [665, -9, 685, -3], // lobby door set
       [183, 200, 370, 225], [372, 194, 410, 231], [183, 272, 357, 315], [183, 387, 410, 419], [105, 405, 183, 419], [380, 293, 402, 315], // kitchen
       [618, 281, 662, 381], [580, 262, 620, 298], [580, 376, 620, 412], [576, 296, 614, 340], [574, 340, 614, 382], // sofa group
-      [411, 360, 429, 430], [670, 370, 685, 445], [465, 418, 547, 440], // shelf, A/C, plant wall
+      [411, 360, 429, 430], [670, 370, 685, 445], [465, 418, 547, 440], [305, 449, 410, 464], // shelf, A/C, plant wall, Hideout radiator
       [449, 492, 558, 537], // Hidden Forest tables
       [601, 524, 647, 572], [637, 458, 685, 508], // Nest bean bag loungers
     ];
     const DISCS: Disc[] = [
       [466, 476, 4], [503, 476, 4], [540, 476, 4], [466, 553, 4], [503, 553, 4], [540, 553, 4], // chairs
-      [336, 480, 20], [388, 500, 20], [380, 556, 20], // bean bags
+      [336, 488, 20], [388, 500, 20], [380, 556, 20], // bean bags
       [628, 180, 14], // guard
     ];
     const finDiscs = (pts: [number, number][]) => {
@@ -2009,7 +2003,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       { x: 466, y: 553, face: Math.PI, eye: 1.08, out: [0, 34] },
       { x: 503, y: 553, face: Math.PI, eye: 1.08, out: [0, 34] },
       { x: 540, y: 553, face: Math.PI, eye: 1.08, out: [0, 34] },
-      { x: 336, y: 480, face: 0.5, eye: 0.92, out: [-30, -40] }, // Pond bean bags
+      { x: 336, y: 488, face: 0.5, eye: 0.92, out: [-30, -40] }, // Pond bean bags
       { x: 388, y: 500, face: -1.3, eye: 0.92, out: [40, 0] },
       { x: 380, y: 556, face: -2.57, eye: 0.92, out: [30, 38] },
       { x: 624, y: 548, face: Math.PI / 2, eye: 0.9, out: [44, 0] }, // Nest bean bag loungers
@@ -2317,7 +2311,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const mkSpk = (x: number, y: number, vol: number, muffled = false): Speaker => { const [wx, wz] = toWorld(x, y); return { id: 0, pos: [wx, 1.3, wz], plan: [x, y], vol, muffled }; };
     // free walk: the chatty Clubhouse murmurs, and people pass in the corridor behind the glass
     const AMBIENT: Speaker[] = [mkSpk(600, 290, 0.5), mkSpk(640, 340, 0.45), mkSpk(560, 330, 0.4), mkSpk(300, 150, 0.4, true), mkSpk(480, 160, 0.35, true)];
-    const AC_POS: [number, number, number][] = [[toWorld(677, 407)[0], 1.0, toWorld(677, 407)[1]], [toWorld(352, 452)[0], 2.1, toWorld(352, 452)[1]], [toWorld(144, 412)[0], 0.6, toWorld(144, 412)[1]]];
+    const AC_POS: [number, number, number][] = [[toWorld(677, 407)[0], 1.0, toWorld(677, 407)[1]], [toWorld(357, 458)[0], 0.8, toWorld(357, 458)[1]], [toWorld(144, 412)[0], 0.6, toWorld(144, 412)[1]]];
     let storyActs: Act[] = [];
     let storyIdx = -1;
     const emitBeat = (b: Beat) => {

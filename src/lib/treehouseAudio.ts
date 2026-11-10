@@ -37,6 +37,12 @@ export class TreehouseAudio {
       p.panningModel = "HRTF"; p.distanceModel = "inverse"; p.refDistance = 1.6; p.rolloffFactor = 1.5; p.maxDistance = 60;
       return p;
     };
+    // the A/C is only heard close by: full level beside the unit, fading to nothing about 6 m away
+    const nearPanner = () => {
+      const p = ctx.createPanner();
+      p.panningModel = "HRTF"; p.distanceModel = "linear"; p.refDistance = 0.7; p.rolloffFactor = 1; p.maxDistance = 6;
+      return p;
+    };
     // voices: noise through two moving band-pass filters, with a syllable-like envelope
     for (let i = 0; i < 8; i++) {
       const src = ctx.createBufferSource();
@@ -55,7 +61,7 @@ export class TreehouseAudio {
     }
     // A/C hum: a low drone with a slow wobble, on the unit in the Clubhouse corner
     const hg = ctx.createGain(); hg.gain.value = 0;
-    const hp = panner();
+    const hp = nearPanner();
     const o1 = ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = 96;
     const o2 = ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = 192.7;
     const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520;
@@ -112,7 +118,7 @@ export class TreehouseAudio {
     const t = ctx.currentTime;
     if (this.hum) {
       this.place(this.hum.pan, acPos);
-      this.hum.gain.gain.setTargetAtTime(ac ? 0.16 : 0, t, 0.3);
+      this.hum.gain.gain.setTargetAtTime(ac ? 0.5 : 0, t, 0.3);
     }
     this.voices.forEach((v, i) => {
       const s = speakers[i];

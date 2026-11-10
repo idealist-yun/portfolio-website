@@ -1263,7 +1263,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         scene.add(pm);
       }
     };
-    finWall([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 458], [638, 468]], 2.1, 1.7, 22, 6, false);
+    finWall([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 456], [640, 464]], 2.1, 1.7, 22, 6, false);
     // divider between the Hidden Forest and the Cave: lower, so the glass room stays open
     finWall([[597, 512], [595, 535], [595, 558], [595, 574]], 1.3, 1.9, 22, 10, false);
 
@@ -1309,7 +1309,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     };
     sofaUnit(640, 331, 3, -Math.PI / 2); // Campfire: back to the fin wall, facing west
     sofaUnit(630, 545, 1, Math.PI / 2); // Cave (1): one-person sofa, back to the divider fin wall, facing the east glass
-    sofaUnit(642, 484, 1, 0); // Cave (2): one-person sofa, back to the fin wall tail, facing the south glass
+    sofaUnit(642, 502, 1, 0); // Cave (2): one-person sofa, back to the fin wall tail, facing the south glass
     // lounge chair: a deep pebble seat and a high curved back
     const loungeChair = (px: number, py: number, faceX: number, faceY: number, col: number) => {
       const [wx, wz] = toWorld(px, py);
@@ -1837,7 +1837,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       [618, 281, 662, 381], [580, 262, 620, 298], [580, 376, 620, 412], [576, 296, 614, 340], [574, 340, 614, 382], // sofa group
       [411, 360, 429, 430], [670, 370, 685, 445], [465, 418, 547, 440], // shelf, A/C, plant wall
       [449, 492, 558, 537], // Hidden Forest tables
-      [608, 524, 652, 566], [621, 462, 663, 506], // Cave sofas
+      [608, 524, 652, 566], [621, 480, 663, 524], // Cave sofas
     ];
     const DISCS: Disc[] = [
       [466, 476, 4], [503, 476, 4], [540, 476, 4], [466, 553, 4], [503, 553, 4], [540, 553, 4], // chairs
@@ -1851,7 +1851,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 12) { DISCS.push([pt[0], pt[1], 6]); last = pt; }
       }
     };
-    finDiscs([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 458], [638, 468]]);
+    finDiscs([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 456], [640, 464]]);
     finDiscs([[597, 512], [595, 535], [595, 558], [595, 574]]);
     const R = 7;
     const inRect = (x: number, y: number, r: Rect, pad = 0) => x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad;
@@ -1949,7 +1949,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       { x: 388, y: 500, face: -1.3, eye: 0.92, out: [40, 0] },
       { x: 380, y: 556, face: -2.57, eye: 0.92, out: [30, 38] },
       { x: 630, y: 545, face: Math.PI / 2, eye: 0.98, out: [44, 0] }, // Cave sofas
-      { x: 642, y: 484, face: 0, eye: 0.98, out: [0, 44] },
+      { x: 642, y: 502, face: 0, eye: 0.98, out: [0, 44] },
     ];
     let sitting: Seat | null = null;
     let sitT = 0;

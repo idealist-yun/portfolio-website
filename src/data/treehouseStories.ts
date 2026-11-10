@@ -8,7 +8,7 @@ export type Beat = {
   why?: string; // why the person does it, or why the design makes it work
   say?: { m: string; has: string }; // an interview quote: marker id + a phrase inside it
 };
-export type StoryActor = { color: number; start: [number, number] | { seat: number }; beats: Beat[] };
+export type StoryActor = { color: number; start: [number, number] | { seat: number }; beats: Beat[]; talk?: number }; // talk: how loudly they chat while walking or seated (0 to 1)
 export type Story = {
   id: string;
   tag: string; // who, by feature
@@ -56,8 +56,8 @@ export const STORIES: Story[] = [
           },
         ],
       },
-      { color: 0x3d7a8a, start: [150, 150], beats: [{ wait: 7 }, { go: [520, 150] }, { go: [620, 150] }] },
-      { color: 0x7a5aa6, start: [180, 140], beats: [{ wait: 9 }, { go: [470, 140] }] },
+      { color: 0x3d7a8a, start: [150, 150], talk: 0.8, beats: [{ wait: 7 }, { go: [520, 150] }, { go: [620, 150] }] },
+      { color: 0x7a5aa6, start: [180, 140], talk: 0.8, beats: [{ wait: 9 }, { go: [470, 140] }] },
     ],
   },
   {
@@ -99,8 +99,8 @@ export const STORIES: Story[] = [
           },
         ],
       },
-      { color: 0x3d7a8a, start: DOOR, beats: [{ wait: 6 }, { go: { seat: 1 } }, { wait: 30 }] },
-      { color: 0x7a5aa6, start: DOOR, beats: [{ wait: 8 }, { go: { seat: 2 } }, { wait: 30 }] },
+      { color: 0x3d7a8a, start: DOOR, talk: 1, beats: [{ wait: 6 }, { go: { seat: 1 } }, { wait: 30 }] },
+      { color: 0x7a5aa6, start: DOOR, talk: 1, beats: [{ wait: 8 }, { go: { seat: 2 } }, { wait: 30 }] },
     ],
   },
   {
@@ -216,8 +216,8 @@ export const STORIES: Story[] = [
           { wait: 3 },
         ],
       },
-      { color: 0x3d7a8a, start: DOOR, beats: [{ wait: 2 }, { go: { seat: 1 } }, { wait: 40 }] },
-      { color: 0x7a5aa6, start: DOOR, beats: [{ wait: 4 }, { go: { seat: 2 } }, { wait: 40 }] },
+      { color: 0x3d7a8a, start: DOOR, talk: 0.7, beats: [{ wait: 2 }, { go: { seat: 1 } }, { wait: 40 }] },
+      { color: 0x7a5aa6, start: DOOR, talk: 0.7, beats: [{ wait: 4 }, { go: { seat: 2 } }, { wait: 40 }] },
     ],
   },
 ];

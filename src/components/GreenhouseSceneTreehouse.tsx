@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RATIONALE } from "@/data/treehouseRationale";
 import { STORIES, type Beat } from "@/data/treehouseStories";
+import { TreehouseAudio, type Speaker } from "@/lib/treehouseAudio";
 
 /*
  * The final design for the Gregory College House Greenhouse, renamed the Treehouse.
@@ -118,7 +119,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const [view, setView] = useState("overview");
   const [walking, setWalking] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [hint, setHint] = useState<"sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "ent-close" | "ent-open" | "vac-on" | "vac-off" | null>(null);
+  const [hint, setHint] = useState<"sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "ent-close" | "ent-open" | "vac-on" | "vac-off" | "guard" | null>(null);
   const [, setDoorOpen] = useState(true);
   const [drawHint, setDrawHint] = useState(false);
   const reviewRef = useRef(false);
@@ -154,6 +155,15 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       else void rootRef.current?.requestFullscreen();
     } catch {}
   };
+  const [sound, setSound] = useState(false);
+  const audioRef = useRef<TreehouseAudio | null>(null);
+  const [guardSay, setGuardSay] = useState<string | null>(null);
+  const toggleSound = () => {
+    audioRef.current ??= new TreehouseAudio();
+    void audioRef.current.setOn(!sound);
+    setSound(!sound);
+  };
+  useEffect(() => () => { audioRef.current?.dispose(); audioRef.current = null; }, []);
   const [storiesOpen, setStoriesOpen] = useState(false);
   const [storyId, setStoryId] = useState<string | null>(null);
   const [cap, setCap] = useState<{ note: string; why: string; text: string; who: string; move: string } | null>(null);
@@ -1974,7 +1984,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     ];
     let sitting: Seat | null = null;
     let sitT = 0;
-    let shownHint: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "ent-close" | "ent-open" | "vac-on" | "vac-off" | null = null;
+    let shownHint: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "ent-close" | "ent-open" | "vac-on" | "vac-off" | "guard" | null = null;
     let shownDraw = false;
     const angDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
     const nearestSeat = () => {
@@ -1998,6 +2008,16 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       setDoorOpen(doorTarget > 0.5);
       if (doorTarget < 0.5 && Math.abs(me.x - 410) < 16 && me.y > 225 && me.y < 283) me.x = me.x < 410 ? 392 : 428;
     };
+    const GUARD_LINES = ["Good afternoon. Please swipe your card at the gate.", "The Treehouse is just through the glass door.", "Need anything? I'm right here at the desk.", "Have a good one."];
+    let guardI = 0;
+    let guardTimer = 0;
+    const talkGuard = () => {
+      const line = GUARD_LINES[guardI++ % GUARD_LINES.length];
+      setGuardSay(line);
+      if (audioRef.current?.on) audioRef.current.speak(line);
+      window.clearTimeout(guardTimer);
+      guardTimer = window.setTimeout(() => setGuardSay(null), 6500);
+    };
     const toggleEnt = () => {
       entTarget = entTarget > 0.5 ? 0 : 1;
       if (entTarget < 0.5 && Math.abs(me.y - 197) < 16 && me.x > 462 && me.x < 568) me.y = me.y < 197 ? 178 : 216;
@@ -2013,7 +2033,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       for (const c of curtains) { const d = curtainDist(c); if (d < bd) { bd = d; best = c; } }
       return [best, bd];
     };
-    const nearestInteract = (): { kind: "curtain"; c: Curtain } | { kind: "seat"; st: Seat } | { kind: "door" } | { kind: "ent" } | { kind: "vacuum" } | null => {
+    const nearestInteract = (): { kind: "curtain"; c: Curtain } | { kind: "seat"; st: Seat } | { kind: "door" } | { kind: "ent" } | { kind: "guard" } | { kind: "vacuum" } | null => {
       const st = nearestSeat();
       const ds = st ? Math.hypot(me.x - st.x, me.y - st.y) : Infinity;
       const [c, dc] = nearestCurtain();
@@ -2021,6 +2041,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       const dv = Math.hypot(me.x - vac.x, me.y - vac.y);
       if (dv < 40 && dv <= ds && dv <= dc && dv <= dd) return { kind: "vacuum" };
       if (dd < 52 && dd <= ds && dd <= dc) return { kind: "door" };
+      const dg = Math.hypot(me.x - 628, me.y - 180);
+      if (dg < 62 && dg <= ds && dg <= dc && dg <= dd) return { kind: "guard" };
       const de = Math.hypot(me.x - 515, me.y - 197);
       if (de < 58 && de <= ds && de <= dc && de <= dd) return { kind: "ent" };
       if (c && dc < 44 && dc <= ds) return { kind: "curtain", c };
@@ -2037,6 +2059,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (what?.kind === "vacuum") toggleVac();
         else if (what?.kind === "door") toggleDoor();
         else if (what?.kind === "ent") toggleEnt();
+        else if (what?.kind === "guard") talkGuard();
         else if (what?.kind === "curtain") setCurtain(what.c, what.c.target < 0.5);
         else if (what?.kind === "seat") { sitting = what.st; sitT = 0; }
       }
@@ -2196,7 +2219,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     type Act = {
       g: THREE.Group; legL: THREE.Group; legR: THREE.Group; shirt: THREE.MeshStandardMaterial;
       x: number; y: number; face: number; path: [number, number][]; seat: Seat | null; sit: boolean; sy: number;
-      beats: Beat[]; bi: number; wait: number; phase: "walk" | "seat" | "wait" | "done"; lead: boolean;
+      beats: Beat[]; bi: number; wait: number; phase: "walk" | "seat" | "wait" | "done"; lead: boolean; talk: number;
     };
     const pool: Act[] = [];
     for (let i = 0; i < 7; i++) {
@@ -2216,7 +2239,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       g.add(lL, lR);
       g.visible = false;
       scene.add(g);
-      pool.push({ g, legL: lL, legR: lR, shirt: sm, x: 0, y: 0, face: 0, path: [], seat: null, sit: false, sy: 0, beats: [], bi: 0, wait: 0, phase: "done", lead: false });
+      pool.push({ g, legL: lL, legR: lR, shirt: sm, x: 0, y: 0, face: 0, path: [], seat: null, sit: false, sy: 0, beats: [], bi: 0, wait: 0, phase: "done", lead: false, talk: 0 });
     }
     const GS = 8, GX0 = 0, GY0 = -60, GW = 88, GH = 82;
     const planPath = (a: [number, number], b: [number, number]): [number, number][] => {
@@ -2256,6 +2279,11 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       }
       return out;
     };
+    const audDir = new THREE.Vector3();
+    const mkSpk = (x: number, y: number, vol: number, muffled = false): Speaker => { const [wx, wz] = toWorld(x, y); return { id: 0, pos: [wx, 1.3, wz], plan: [x, y], vol, muffled }; };
+    // free walk: the chatty Clubhouse murmurs, and people pass in the corridor behind the glass
+    const AMBIENT: Speaker[] = [mkSpk(600, 290, 0.5), mkSpk(640, 340, 0.45), mkSpk(560, 330, 0.4), mkSpk(300, 150, 0.4, true), mkSpk(480, 160, 0.35, true)];
+    const AC_POS: [number, number, number] = [toWorld(677, 407)[0], 1.0, toWorld(677, 407)[1]];
     let storyActs: Act[] = [];
     let storyIdx = -1;
     const emitBeat = (b: Beat) => {
@@ -2306,7 +2334,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       storyActs = st.actors.map((d, i) => {
         const a = pool[i];
         a.shirt.color.setHex(d.color);
-        a.beats = d.beats; a.bi = 0; a.lead = i === 0; a.path = []; a.sit = false; a.seat = null; a.g.visible = true;
+        a.beats = d.beats; a.bi = 0; a.lead = i === 0; a.talk = d.talk ?? 0; a.path = []; a.sit = false; a.seat = null; a.g.visible = true;
         if ("seat" in d.start) { const sx = SEATS[d.start.seat]; a.x = sx.x; a.y = sx.y; a.face = sx.face; a.sit = true; a.seat = sx; }
         else { a.x = d.start[0]; a.y = d.start[1]; a.face = 0; }
         a.sy = a.sit ? 1 : 0;
@@ -2388,7 +2416,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       eye += ((sitting ? sitting.eye : EYE) - eye) * Math.min(1, dt * 6);
       if (mode === "play") {
         const what = sitting ? null : nearestInteract();
-        const want: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "ent-close" | "ent-open" | "vac-on" | "vac-off" | null = sitting ? "stand" : what?.kind === "vacuum" ? (vac.on ? "vac-off" : "vac-on") : what?.kind === "door" ? (doorTarget > 0.5 ? "door-close" : "door-open") : what?.kind === "ent" ? (entTarget > 0.5 ? "ent-close" : "ent-open") : what?.kind === "curtain" ? (what.c.target > 0.5 ? "curtain-open" : "curtain-close") : what?.kind === "seat" ? "sit" : null;
+        const want: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "ent-close" | "ent-open" | "vac-on" | "vac-off" | "guard" | null = sitting ? "stand" : what?.kind === "vacuum" ? (vac.on ? "vac-off" : "vac-on") : what?.kind === "door" ? (doorTarget > 0.5 ? "door-close" : "door-open") : what?.kind === "guard" ? "guard" : what?.kind === "ent" ? (entTarget > 0.5 ? "ent-close" : "ent-open") : what?.kind === "curtain" ? (what.c.target > 0.5 ? "curtain-open" : "curtain-close") : what?.kind === "seat" ? "sit" : null;
         if (want !== shownHint) { shownHint = want; setHint(want); }
       } else if (shownHint !== null) { shownHint = null; setHint(null); }
       const [wx, wz] = toWorld(me.x, me.y);
@@ -2399,6 +2427,21 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       legL.rotation.x = sw;
       legR.rotation.x = -sw;
       stepStory(dt, now);
+      const au = audioRef.current;
+      if (au && au.on) {
+        const inView = mode === "play" || mode === "enter" || mode === "draw";
+        const lp: [number, number, number] = inView ? [camera.position.x, camera.position.y, camera.position.z] : [controls.target.x, 1.4, controls.target.z];
+        camera.getWorldDirection(audDir);
+        const spk: Speaker[] = [];
+        if (storyActs.length) {
+          for (const a of storyActs) {
+            if (!a.talk || !(a.sit || a.phase === "walk")) continue;
+            const [sx, sz] = toWorld(a.x, a.y);
+            spk.push({ id: spk.length, pos: [sx, 1.3, sz], plan: [a.x, a.y], vol: a.talk, muffled: a.y < 195 });
+          }
+        } else spk.push(...AMBIENT);
+        au.update({ pos: lp, fwd: [audDir.x, audDir.y, audDir.z], plan: [lp[0] / S + CX, lp[2] / S + CZ] }, spk, true, AC_POS);
+      }
       for (const c of curtains) {
         if (c.cur === c.target) continue;
         c.cur += (c.target - c.cur) * (reduced ? 1 : 0.07);
@@ -3009,6 +3052,12 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           {walking ? "Exit  ·  Esc" : "Take control of YOU"}
         </button>
         <button
+          onClick={toggleSound}
+          className={`rounded-full border font-medium shadow transition-colors ${sound ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+        >
+          Sound: {sound ? "on" : "off"}
+        </button>
+        <button
           onClick={toggleFull}
           className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
         >
@@ -3125,12 +3174,18 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       {walking && drawHint && !drawOn && (
         <p className="absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg">Press R to draw on the whiteboard</p>
       )}
+      {guardSay && (
+        <p className="absolute left-1/2 top-24 z-20 max-w-[min(90%,420px)] -translate-x-1/2 rounded-lg bg-surface px-4 py-2.5 text-center text-sm text-foreground shadow-lg">
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">Guard (scripted)</span>
+          {guardSay}
+        </p>
+      )}
       {walking && hint && (
         <button
           onClick={() => avatarApi.current?.sit()}
           className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-accent"
         >
-          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : hint === "curtain-open" ? "Press E to open the curtain" : hint === "door-close" ? "Press E to close the door" : hint === "door-open" ? "Press E to open the door" : hint === "ent-close" ? "Press E to close the entrance door" : hint === "ent-open" ? "Press E to open the entrance door" : hint === "vac-on" ? "Press E to start the robot vacuum" : "Press E to stop the robot vacuum"}
+          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : hint === "curtain-open" ? "Press E to open the curtain" : hint === "door-close" ? "Press E to close the door" : hint === "door-open" ? "Press E to open the door" : hint === "guard" ? "Press E to talk to the guard" : hint === "ent-close" ? "Press E to close the entrance door" : hint === "ent-open" ? "Press E to open the entrance door" : hint === "vac-on" ? "Press E to start the robot vacuum" : "Press E to stop the robot vacuum"}
         </button>
       )}
       {walking && (

@@ -63,11 +63,23 @@ export const RATIONALE: Rationale[] = [
   {
     id: "fin",
     title: "A curved acoustic fin wall",
-    why: "Slats of sound-absorbing material soften echo and talk, and give the Campfire a back.",
+    why: "Slats of sound-absorbing material soften echo and talk, and give the Clubhouse a back.",
     at: [676, 300], h: 1.6,
     quotes: [
       { text: "maybe something on the wall to kind of absorb that sound more", who: E },
       { text: "When people talk over each other, I basically can’t hear what anyone is saying.", who: C },
+    ],
+  },
+  {
+    id: "partition",
+    title: "Curved partition walls that zone the room",
+    why: "The fin wall curves around the sofa nook and the walls beside it close off each place, so no one is on show to the whole room.",
+    at: [676, 250], h: 1.3,
+    quotes: [
+      { text: "if each area were slightly separated, seeing someone in one zone wouldn’t mean the entire room was occupied.", who: C },
+      { text: "I would also create some separation within the room. Maybe some people want to do their own thing. Right now it’s very open concept, so anybody can walk in and immediately see whatever you’re doing.", who: C },
+      { text: "If a space is too empty and too open, it can actually make sitting there feel more exposed. You can sit anywhere, but somehow it feels intrusive.", who: C },
+      { text: "I like it because it has a balance between being around people and being somewhere as quiet as a library.", who: K },
     ],
   },
   {
@@ -78,16 +90,6 @@ export const RATIONALE: Rationale[] = [
     quotes: [
       { text: "I remember there being something in the corner making this constant humming sound.", who: C },
       { text: "I really didn’t like that sound.", who: C },
-    ],
-  },
-  {
-    id: "shape",
-    title: "Curved, pebble-shaped tables",
-    why: "Soft, irregular shapes feel homey, and each seat gets a surface within reach.",
-    at: [598, 330], h: 0.8,
-    quotes: [
-      { text: "If I can look at a shape and know exactly how to describe it in two seconds, I think it's too simple.", who: N },
-      { text: "I would honestly maybe give the couch a little table, too.", who: E },
     ],
   },
   {
@@ -103,7 +105,7 @@ export const RATIONALE: Rationale[] = [
   {
     id: "places",
     title: "Four places instead of one open room",
-    why: "Campfire, Pond, Hidden Forest and Cave let someone use one place even when another is taken.",
+    why: "Clubhouse, Hideout, Den and Nest let someone use one place even when another is taken.",
     at: [547, 447], h: 1.2,
     quotes: [
       { text: "if each area were slightly separated, seeing someone in one zone wouldn’t mean the entire room was occupied.", who: C },
@@ -112,7 +114,7 @@ export const RATIONALE: Rationale[] = [
   },
   {
     id: "cave",
-    title: "The Cave and the Hidden Forest are quieter corners",
+    title: "The Nest and the Den are quieter corners",
     why: "Low-traffic places with a covered back give people somewhere to step away to.",
     at: [640, 520], h: 1.1,
     quotes: [
@@ -123,7 +125,7 @@ export const RATIONALE: Rationale[] = [
   {
     id: "beanbag",
     title: "Bean bags close to the floor",
-    why: "A low, soft option for people who do not want a chair, in the Pond.",
+    why: "A low, soft option for people who do not want a chair, in the Hideout.",
     at: [360, 513], h: 0.7,
     quotes: [
       { text: "Don't dislike sitting on the floor.", who: E },
@@ -131,15 +133,8 @@ export const RATIONALE: Rationale[] = [
     ],
   },
   {
-    id: "lounge",
-    title: "Lounge chairs with arms",
-    why: "Chairs you can settle into, around the Campfire rug.",
-    at: [600, 280], h: 1.1,
-    quotes: [{ text: "most of the chairs don't have arms", who: E }],
-  },
-  {
     id: "tables",
-    title: "Work tables in the Hidden Forest",
+    title: "Work tables in the Den",
     why: "Two tables with room around them, so studying has somewhere to happen.",
     at: [503, 512], h: 1.0,
     quotes: [
@@ -168,34 +163,12 @@ export const RATIONALE: Rationale[] = [
     ],
   },
   {
-    id: "kitchen",
-    title: "The kitchen opens to the Campfire by a sliding door",
-    why: "The kitchen is as big as the seating area. Opening it up brings people in.",
-    at: [410, 254], h: 1.5,
-    quotes: [
-      { text: "If you actually incorporated the kitchen into how the Greenhouse functions, it almost doubles the usable social space.", who: J },
-      { text: "making sure that there's like a hood, um, above the range", who: E },
-    ],
-  },
-  {
-    id: "sun",
-    title: "Light you can step out of",
-    why: "Sun comes through the roof and the fin wall breaks it into stripes, so there are bright spots and shaded ones to choose from.",
-    at: [560, 480], h: 2.7,
-    quotes: [
-      { text: "take pictures at 9 AM, 12, 3 PM, and then 6 PM, something like that, to just see how the light falls and works with the space", who: E },
-      { text: "If the sun is hitting your laptop, you can’t see anything.", who: C },
-      { text: "as long as I can adjust myself", who: N },
-    ],
-  },
-  {
     id: "garden",
-    title: "A garden outside the Cave",
-    why: "Greenery and a reason to come by: residents can tend it.",
+    title: "A garden outside the Nest",
+    why: "Greenery you can see from the glass, and a garden residents can tend.",
     at: [700, 620], h: 0.9,
     quotes: [
       { text: "Greenery, definitely.", who: K },
-      { text: "People forget because they have no reason to come here.", who: J },
     ],
   },
 ];

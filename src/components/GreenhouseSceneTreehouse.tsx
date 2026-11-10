@@ -19,20 +19,20 @@ const CZ = 237;
 
 type Zone = { name: string; x: number; y: number; h: number; sub?: string };
 const ZONES: Zone[] = [
-  { name: "Campfire", x: 530, y: 280, h: 2.5 },
-  { name: "Hidden Forest", x: 503, y: 513, h: 1.9 },
-  { name: "Pond", x: 357, y: 513, h: 1.9 },
-  { name: "Cave", x: 640, y: 520, h: 1.9 },
+  { name: "Clubhouse", x: 530, y: 280, h: 2.5 },
+  { name: "Den", x: 503, y: 513, h: 1.9 },
+  { name: "Hideout", x: 357, y: 513, h: 1.9 },
+  { name: "Nest", x: 640, y: 520, h: 1.9 },
   { name: "Kitchen", x: 230, y: 275, h: 1.8 },
 ];
 
 const VIEWS: Record<string, { label: string; target: [number, number, number]; pos: [number, number, number] }> = {
   overview: { label: "Overview", target: [1.2, 0.2, 2.4], pos: [1.2, 13.5, 19] },
-  campfire: { label: "Campfire", target: [4.0, 0.4, 1.8], pos: [2.2, 6.5, 8.5] },
+  campfire: { label: "Clubhouse", target: [4.0, 0.4, 1.8], pos: [2.2, 6.5, 8.5] },
   whiteboard: { label: "Whiteboards", target: [1.2, 1.4, 0.9], pos: [4.6, 1.8, 1.0] },
-  forest: { label: "Hidden Forest", target: [3.0, 0.3, 5.5], pos: [3.0, 5, 10] },
-  pond: { label: "Pond", target: [0.1, 0.2, 5.5], pos: [0.1, 5, 10] },
-  cave: { label: "Cave", target: [5.8, 0.3, 5.5], pos: [5.8, 5, 10] },
+  forest: { label: "Den", target: [3.0, 0.3, 5.5], pos: [3.0, 5, 10] },
+  pond: { label: "Hideout", target: [0.1, 0.2, 5.5], pos: [0.1, 5, 10] },
+  cave: { label: "Nest", target: [5.8, 0.3, 5.5], pos: [5.8, 5, 10] },
 };
 
 type Note = {
@@ -49,10 +49,10 @@ type Note = {
 };
 function zoneAt(px: number, py: number) {
   if (py < 197) return "Aisle / entrance";
-  if (py <= 352) return px >= 325 ? "Campfire" : "Kitchen";
-  if (px < 325) return "Pond";
-  if (px < 520) return "Hidden Forest";
-  return "Cave";
+  if (py <= 352) return px >= 325 ? "Clubhouse" : "Kitchen";
+  if (px < 325) return "Hideout";
+  if (px < 520) return "Den";
+  return "Nest";
 }
 const AUTHOR_KEY = "treehouse-author";
 
@@ -1729,10 +1729,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       scene.add(grp);
     };
     nameSign("Treehouse", 515, 194, 1.95, 2.2, Math.PI, 1.5, 0.4);
-    nameSign("Campfire", 587, 320, 1.85, 2.3, Math.atan2(515 - 587, 200 - 320)); // horizontal like the others, turned to face the entrance door
-    nameSign("Hidden Forest", 503, 460, 2.0, roofH(toWorld(0, 460)[1]) - 0.02, Math.PI, 1.3, 0.32);
-    nameSign("Pond", 409, 505, 2.0, roofH(toWorld(0, 505)[1]) - 0.02, Math.PI);
-    nameSign("Cave", 645, 460, 2.0, roofH(toWorld(0, 460)[1]) - 0.02, Math.PI);
+    nameSign("Clubhouse", 587, 320, 1.85, 2.3, Math.atan2(515 - 587, 200 - 320)); // horizontal like the others, turned to face the entrance door
+    nameSign("Den", 503, 460, 2.0, roofH(toWorld(0, 460)[1]) - 0.02, Math.PI);
+    nameSign("Hideout", 409, 505, 2.0, roofH(toWorld(0, 505)[1]) - 0.02, Math.PI);
+    nameSign("Nest", 645, 460, 2.0, roofH(toWorld(0, 460)[1]) - 0.02, Math.PI);
 
     const pondCurtain = makeCurtain({ id: "pond", label: "Pond curtain", axis: "y", fixed: 409, a0: 450, a1: 575, anchor: "max", H: 2.08 });
     pondCurtain.update(0);

@@ -32,7 +32,7 @@ export default function GreenhousePage() {
         <div className="mx-auto max-w-5xl">
           <Eyebrow>Final design · The Treehouse</Eyebrow>
           <p className="mt-2 max-w-xl text-sm text-foreground/70">
-            The Greenhouse, renamed and reorganized as four places: the Campfire, the Pond, the Hidden Forest and the Cave. Move the sun through the day and the fin wall draws light stripes across the Campfire.
+            The Greenhouse, renamed and reorganized as four places: the Clubhouse, the Hideout, the Den and the Nest. Move the sun through the day and the fin wall draws light stripes across the Campfire.
           </p>
         </div>
       </div>

@@ -1355,7 +1355,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       scene.add(g);
     };
     beanLounger(624, 548, Math.PI / 2, 0x8fa383, 0xe4b95c); // Nest (1): back to the divider fin wall, facing east
-    beanLounger(659, 498, -Math.PI / 2, 0xc8765a, 0xe3d6bd); // Nest (2): back to the east glass, facing west
+    beanLounger(661, 482, 0.82, 0xc8765a, 0xe3d6bd); // Nest (2): back to the fin wall tail, looking out through the south-east glass
     // lounge chair: a deep pebble seat and a high curved back
     const loungeChair = (px: number, py: number, faceX: number, faceY: number, col: number) => {
       const [wx, wz] = toWorld(px, py);
@@ -1654,6 +1654,18 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     rect(671, 372, 684, 443, 0.012, 0x8a8f94, 0.62, 0.6);
     for (let k = 0; k < 7; k++) bx(0.012, 0.2, 0.5, 0xb7bbc0, 671.5, 380 + k * 10, 0.18, 0.4);
 
+    // A/C unit in the Hideout: a wall unit high on the wall it shares with the Clubhouse
+    {
+      const [ax, az] = toWorld(352, 450);
+      const body = new THREE.Mesh(reg(new THREE.BoxGeometry(0.9, 0.28, 0.2)), mat(0xe9e6de, 0.5));
+      body.position.set(ax, 2.1, az + 0.12);
+      body.castShadow = true;
+      scene.add(body);
+      const slot = new THREE.Mesh(reg(new THREE.BoxGeometry(0.8, 0.03, 0.02)), mat(0x8a8f94, 0.6));
+      slot.position.set(ax, 2.0, az + 0.23);
+      scene.add(slot);
+    }
+
     // ---------- plant wall in the opening between the Campfire and the glass room ----------
     {
       const [pw0x, pwz] = toWorld(465, 429);
@@ -1883,7 +1895,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       [618, 281, 662, 381], [580, 262, 620, 298], [580, 376, 620, 412], [576, 296, 614, 340], [574, 340, 614, 382], // sofa group
       [411, 360, 429, 430], [670, 370, 685, 445], [465, 418, 547, 440], // shelf, A/C, plant wall
       [449, 492, 558, 537], // Hidden Forest tables
-      [601, 524, 647, 572], [636, 474, 682, 522], // Nest bean bag loungers
+      [601, 524, 647, 572], [637, 458, 685, 508], // Nest bean bag loungers
     ];
     const DISCS: Disc[] = [
       [466, 476, 4], [503, 476, 4], [540, 476, 4], [466, 553, 4], [503, 553, 4], [540, 553, 4], // chairs
@@ -2001,7 +2013,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       { x: 388, y: 500, face: -1.3, eye: 0.92, out: [40, 0] },
       { x: 380, y: 556, face: -2.57, eye: 0.92, out: [30, 38] },
       { x: 624, y: 548, face: Math.PI / 2, eye: 0.9, out: [44, 0] }, // Nest bean bag loungers
-      { x: 659, y: 498, face: -Math.PI / 2, eye: 0.9, out: [-44, 0] },
+      { x: 661, y: 482, face: 0.82, eye: 0.9, out: [-30, 32] },
     ];
     let sitting: Seat | null = null;
     let sitT = 0;
@@ -2033,9 +2045,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     let guardI = 0;
     let guardTimer = 0;
     const talkGuard = () => {
-      const line = GUARD_LINES[guardI++ % GUARD_LINES.length];
+      const gi = guardI++ % GUARD_LINES.length;
+      const line = GUARD_LINES[gi];
       setGuardSay(line);
-      if (audioRef.current?.on) audioRef.current.speak(line);
+      if (audioRef.current?.on) audioRef.current.playGuard(gi);
       window.clearTimeout(guardTimer);
       guardTimer = window.setTimeout(() => setGuardSay(null), 6500);
     };
@@ -2304,7 +2317,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const mkSpk = (x: number, y: number, vol: number, muffled = false): Speaker => { const [wx, wz] = toWorld(x, y); return { id: 0, pos: [wx, 1.3, wz], plan: [x, y], vol, muffled }; };
     // free walk: the chatty Clubhouse murmurs, and people pass in the corridor behind the glass
     const AMBIENT: Speaker[] = [mkSpk(600, 290, 0.5), mkSpk(640, 340, 0.45), mkSpk(560, 330, 0.4), mkSpk(300, 150, 0.4, true), mkSpk(480, 160, 0.35, true)];
-    const AC_POS: [number, number, number] = [toWorld(677, 407)[0], 1.0, toWorld(677, 407)[1]];
+    const AC_POS: [number, number, number][] = [[toWorld(677, 407)[0], 1.0, toWorld(677, 407)[1]], [toWorld(352, 452)[0], 2.1, toWorld(352, 452)[1]]];
     let storyActs: Act[] = [];
     let storyIdx = -1;
     const emitBeat = (b: Beat) => {
@@ -2461,7 +2474,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             spk.push({ id: spk.length, pos: [sx, 1.3, sz], plan: [a.x, a.y], vol: a.talk, muffled: a.y < 195 });
           }
         } else spk.push(...AMBIENT);
-        au.update({ pos: lp, fwd: [audDir.x, audDir.y, audDir.z], plan: [lp[0] / S + CX, lp[2] / S + CZ] }, spk, true, AC_POS);
+        au.update({ pos: lp, fwd: [audDir.x, audDir.y, audDir.z], plan: [lp[0] / S + CX, lp[2] / S + CZ] }, spk, AC_POS, entTarget > 0.5);
       }
       for (const c of curtains) {
         if (c.cur === c.target) continue;

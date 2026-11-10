@@ -8,12 +8,22 @@ type Voice = {
   low: BiquadFilterNode; zone: GainNode; pan: PannerNode; used: boolean;
 };
 
+// places: 0 corridor and lobby, 1 Clubhouse, 2 the glass room (Hideout, Den, Nest), 3 kitchen
+const zoneOf = (p: [number, number]) => (p[1] < 197 ? 0 : p[0] < 410 && p[1] < 447 ? 3 : p[1] >= 447 ? 2 : 1);
+const between = (a: number, b: number, open: boolean) => {
+  const k = [a, b].sort().join("");
+  if (k === "01") return open ? 0.12 : 0.03; // corridor and Clubhouse: only through the entrance door
+  if (k === "12") return 0.4; // Clubhouse and glass room: past the fin wall and plant wall
+  if (k === "13") return 0.5;
+  return 0.05;
+};
+
 export class TreehouseAudio {
   ctx: AudioContext | null = null;
   on = false;
   private master: GainNode | null = null;
   private voices: Voice[] = [];
-  private hum: { pan: PannerNode; gain: GainNode } | null = null;
+  private hums: { pan: PannerNode; gain: GainNode }[] = [];
   private timer = 0;
 
   private make() {
@@ -24,7 +34,7 @@ export class TreehouseAudio {
     this.ctx = ctx;
     const comp = ctx.createDynamicsCompressor();
     this.master = ctx.createGain();
-    this.master.gain.value = 0.9;
+    this.master.gain.value = 0.45;
     this.master.connect(comp).connect(ctx.destination);
     // noise buffer shared by every voice
     const len = ctx.sampleRate * 2;
@@ -59,19 +69,21 @@ export class TreehouseAudio {
       src.start(0, Math.random());
       this.voices.push({ src, bp1, bp2, env, low, zone, pan, used: false });
     }
-    // A/C hum: a low drone with a slow wobble, on the unit in the Clubhouse corner
-    const hg = ctx.createGain(); hg.gain.value = 0;
-    const hp = nearPanner();
-    const o1 = ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = 96;
-    const o2 = ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = 192.7;
-    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520;
-    const wob = ctx.createOscillator(); wob.frequency.value = 0.35;
-    const wg = ctx.createGain(); wg.gain.value = 14;
-    wob.connect(wg).connect(lp.frequency);
-    const og = ctx.createGain(); og.gain.value = 0.5;
-    o1.connect(og); o2.connect(og); og.connect(lp).connect(hg).connect(hp).connect(this.master);
-    o1.start(); o2.start(); wob.start();
-    this.hum = { pan: hp, gain: hg };
+    // A/C hum: a low drone with a slow wobble; one unit in the Clubhouse corner and one in the Hideout
+    for (let u = 0; u < 2; u++) {
+      const hg = ctx.createGain(); hg.gain.value = 0;
+      const hp = nearPanner();
+      const o1 = ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = 96 + u * 3;
+      const o2 = ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = 192.7 + u * 5;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520;
+      const wob = ctx.createOscillator(); wob.frequency.value = 0.35 + u * 0.07;
+      const wg = ctx.createGain(); wg.gain.value = 14;
+      wob.connect(wg).connect(lp.frequency);
+      const og = ctx.createGain(); og.gain.value = 0.5;
+      o1.connect(og); o2.connect(og); og.connect(lp).connect(hg).connect(hp).connect(this.master);
+      o1.start(); o2.start(); wob.start();
+      this.hums.push({ pan: hp, gain: hg });
+    }
     // syllable rhythm: every voice gets a new random mouth shape ~8 times a second
     this.timer = window.setInterval(() => {
       if (!this.on) return;
@@ -93,7 +105,7 @@ export class TreehouseAudio {
       try { await this.ctx?.resume(); } catch {}
     } else {
       try { await this.ctx?.suspend(); } catch {}
-      try { window.speechSynthesis?.cancel(); } catch {}
+      this.clip?.pause();
     }
   }
 
@@ -103,7 +115,7 @@ export class TreehouseAudio {
   }
 
   // called every frame while the sound is on
-  update(l: Listener, speakers: Speaker[], ac: boolean, acPos: [number, number, number]) {
+  update(l: Listener, speakers: Speaker[], acs: [number, number, number][], entranceOpen: boolean) {
     const ctx = this.ctx;
     if (!ctx || !this.on) return;
     const L = ctx.listener;
@@ -116,39 +128,39 @@ export class TreehouseAudio {
       (L as unknown as { setOrientation: (...a: number[]) => void }).setOrientation(l.fwd[0], l.fwd[1], l.fwd[2], 0, 1, 0);
     }
     const t = ctx.currentTime;
-    if (this.hum) {
-      this.place(this.hum.pan, acPos);
-      this.hum.gain.gain.setTargetAtTime(ac ? 0.5 : 0, t, 0.3);
-    }
+    this.hums.forEach((h, i) => {
+      const pos = acs[i];
+      if (pos) this.place(h.pan, pos);
+      h.gain.gain.setTargetAtTime(pos ? 0.3 : 0, t, 0.3);
+    });
     this.voices.forEach((v, i) => {
       const s = speakers[i];
       v.used = !!s;
       if (!s) { v.zone.gain.setTargetAtTime(0, t, 0.15); return; }
       this.place(v.pan, s.pos);
-      // the calm places (south of the glass line) sit behind the fin wall and the plant wall: voices from the Clubhouse arrive softer
-      const across = (s.plan[1] < 447) !== (l.plan[1] < 455);
-      const f = (across ? 0.38 : 1) * s.vol * 0.55;
+      // walls and doors between the voice and the listener: the corridor is shut off by the frosted glass and the entrance door
+      const a = zoneOf(s.plan), b = zoneOf(l.plan);
+      const att = a === b ? 1 : between(a, b, entranceOpen);
+      const f = att * s.vol * 0.3;
       v.zone.gain.setTargetAtTime(f, t, 0.2);
-      v.low.frequency.setTargetAtTime(s.muffled || across ? 900 : 6000, t, 0.2);
+      v.low.frequency.setTargetAtTime(s.muffled || att < 0.6 ? 800 : 6000, t, 0.2);
     });
   }
 
-  speak(text: string, pitch = 0.75) {
+  // the guard's lines are recorded files in one voice, so everyone hears the same person
+  private clip: HTMLAudioElement | null = null;
+  playGuard(n: number) {
     try {
-      const sy = window.speechSynthesis;
-      if (!sy) return;
-      sy.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = 0.95; u.pitch = pitch; u.volume = 1;
-      const v = sy.getVoices().find((x) => x.lang.startsWith("en") && /male|daniel|alex|fred|david/i.test(x.name)) ?? sy.getVoices().find((x) => x.lang.startsWith("en"));
-      if (v) u.voice = v;
-      sy.speak(u);
+      this.clip?.pause();
+      this.clip = new Audio(`/audio/guard-${n + 1}.m4a`);
+      this.clip.volume = 0.9;
+      void this.clip.play();
     } catch {}
   }
 
   dispose() {
     window.clearInterval(this.timer);
-    try { window.speechSynthesis?.cancel(); } catch {}
+    this.clip?.pause();
     void this.ctx?.close();
     this.ctx = null;
   }

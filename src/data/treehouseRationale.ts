@@ -9,11 +9,11 @@ export type Rationale = {
   quotes: Quote[];
 };
 
-const E = "Ella, neurodivergent student, 10/14";
-const N = "Tanisha, senior, 10/18";
-const J = "James, Gregory RA, 10/23";
-const C = "Carol, second-year, 10/23";
-const K = "Can, Gregory sophomore, 10/25";
+const E = "Neurodivergent student, 10/14";
+const N = "Student with bipolar II, 10/18";
+const J = "Gregory RA, 10/23";
+const C = "Second-year student, 10/23";
+const K = "Gregory sophomore, 10/25";
 
 export const RATIONALE: Rationale[] = [
   {
@@ -110,6 +110,7 @@ export const RATIONALE: Rationale[] = [
     quotes: [
       { text: "if each area were slightly separated, seeing someone in one zone wouldn’t mean the entire room was occupied.", who: C },
       { text: "I think that if there's a social space, it could kind of be subdivided into different spaces.", who: E },
+      { text: "“Okay, let’s find another place. This place is occupied.”", who: K },
     ],
   },
   {

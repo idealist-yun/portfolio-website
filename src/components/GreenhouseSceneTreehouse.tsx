@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RATIONALE } from "@/data/treehouseRationale";
+import { STORIES, type Beat } from "@/data/treehouseStories";
 
 /*
  * The final design for the Gregory College House Greenhouse, renamed the Treehouse.
@@ -140,6 +141,11 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const boardApi = useRef<{ load: () => void; clear: () => void; place: (text: string, color: string) => void; cancel: () => void } | null>(null);
   const [review, setReview] = useState(false);
   const [dots, setDots] = useState(true);
+  const [storiesOpen, setStoriesOpen] = useState(false);
+  const [storyId, setStoryId] = useState<string | null>(null);
+  const [cap, setCap] = useState<{ note: string; text: string; who: string; move: string } | null>(null);
+  const [storyDone, setStoryDone] = useState(false);
+  const storyApi = useRef<{ play: (id: string) => void; stop: () => void } | null>(null);
   useEffect(() => { reviewRef.current = review; }, [review]);
   const [commenting, setCommenting] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -2157,6 +2163,161 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     window.addEventListener("pointerup", aOnUp);
     document.addEventListener("pointerlockchange", onLockChange);
 
+
+    // ---------- People stories: anonymous actors walk the plan along the real walkable area ----------
+    type Act = {
+      g: THREE.Group; legL: THREE.Group; legR: THREE.Group; shirt: THREE.MeshStandardMaterial;
+      x: number; y: number; face: number; path: [number, number][]; seat: Seat | null; sit: boolean; sy: number;
+      beats: Beat[]; bi: number; wait: number; phase: "walk" | "seat" | "wait" | "done"; lead: boolean;
+    };
+    const pool: Act[] = [];
+    for (let i = 0; i < 7; i++) {
+      const g = new THREE.Group();
+      const sm = new THREE.MeshStandardMaterial({ color: 0xc8431f, roughness: 0.7 });
+      disposables.push(sm);
+      addTo(g, new THREE.CapsuleGeometry(0.17, 0.46, 4, 10), sm, 0, 1.12, 0);
+      addTo(g, new THREE.SphereGeometry(0.13, 14, 12), skin, 0, 1.58, 0);
+      const hr = addTo(g, new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM, 0, 1.6, -0.01);
+      hr.rotation.x = -0.25;
+      const lL = new THREE.Group();
+      const lR = new THREE.Group();
+      lL.position.set(-0.08, 0.8, 0);
+      lR.position.set(0.08, 0.8, 0);
+      addTo(lL, new THREE.CapsuleGeometry(0.075, 0.55, 4, 8), trousers, 0, -0.38, 0);
+      addTo(lR, new THREE.CapsuleGeometry(0.075, 0.55, 4, 8), trousers, 0, -0.38, 0);
+      g.add(lL, lR);
+      g.visible = false;
+      scene.add(g);
+      pool.push({ g, legL: lL, legR: lR, shirt: sm, x: 0, y: 0, face: 0, path: [], seat: null, sit: false, sy: 0, beats: [], bi: 0, wait: 0, phase: "done", lead: false });
+    }
+    const GS = 8, GX0 = 0, GY0 = -60, GW = 88, GH = 82;
+    const planPath = (a: [number, number], b: [number, number]): [number, number][] => {
+      const ok = (i: number, j: number) => i >= 0 && j >= 0 && i < GW && j < GH && canStand(GX0 + i * GS, GY0 + j * GS);
+      const si = Math.round((a[0] - GX0) / GS), sj = Math.round((a[1] - GY0) / GS);
+      const ei = Math.round((b[0] - GX0) / GS), ej = Math.round((b[1] - GY0) / GS);
+      const prev = new Int32Array(GW * GH).fill(-2);
+      const q: number[] = [sj * GW + si];
+      prev[q[0]] = -1;
+      for (let h = 0; h < q.length && prev[ej * GW + ei] === -2; h++) {
+        const c = q[h], ci = c % GW, cj = (c - ci) / GW;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          if (!di && !dj) continue;
+          const ni = ci + di, nj = cj + dj, n = nj * GW + ni;
+          if (ni < 0 || nj < 0 || ni >= GW || nj >= GH || prev[n] !== -2) continue;
+          if (!(ok(ni, nj) || (ni === ei && nj === ej))) continue;
+          if (di && dj && !(ok(ci + di, cj) && ok(ci, cj + dj))) continue;
+          prev[n] = c; q.push(n);
+        }
+      }
+      if (prev[ej * GW + ei] === -2) return [b];
+      const nodes: [number, number][] = [];
+      for (let c = ej * GW + ei; c !== -1; c = prev[c]) nodes.unshift([GX0 + (c % GW) * GS, GY0 + Math.floor(c / GW) * GS]);
+      nodes.push(b);
+      const clear = (p: [number, number], r: [number, number]) => {
+        const n = Math.ceil(Math.hypot(r[0] - p[0], r[1] - p[1]) / 4);
+        for (let k = 1; k < n; k++) if (!canStand(p[0] + ((r[0] - p[0]) * k) / n, p[1] + ((r[1] - p[1]) * k) / n)) return false;
+        return true;
+      };
+      const out: [number, number][] = [];
+      let from = nodes[0];
+      let i = 1;
+      while (i < nodes.length) {
+        let j = nodes.length - 1;
+        while (j > i && !clear(from, nodes[j])) j--;
+        out.push(nodes[j]); from = nodes[j]; i = j + 1;
+      }
+      return out;
+    };
+    let storyActs: Act[] = [];
+    let storyIdx = -1;
+    const emitBeat = (b: Beat) => {
+      let text = "", who = "", move = "";
+      if (b.say) {
+        const r = RATIONALE.find((x) => x.id === b.say!.m);
+        const qt = r?.quotes.find((x) => x.text.includes(b.say!.has));
+        if (r && qt) { text = qt.text; who = qt.who; move = r.title; }
+      }
+      if (b.note || text) setCap({ note: b.note ?? "", text, who, move });
+    };
+    const startBeat = (a: Act) => {
+      const b = a.beats[a.bi];
+      if (!b) {
+        a.phase = "done";
+        if (storyActs.every((x) => x.phase === "done" || x.phase === "wait" && x.bi >= x.beats.length - 1)) setStoryDone(true);
+        return;
+      }
+      if (a.lead && (b.note || b.say)) emitBeat(b);
+      a.wait = b.wait ?? 0;
+      if (b.go) {
+        if (a.sit && a.seat) { const [fx, fy] = findFree(a.seat.x + a.seat.out[0], a.seat.y + a.seat.out[1]); a.x = fx; a.y = fy; }
+        a.sit = false;
+        const g = b.go;
+        if ("seat" in g) {
+          const st = SEATS[g.seat];
+          a.seat = st;
+          a.path = planPath([a.x, a.y], findFree(st.x + st.out[0], st.y + st.out[1]));
+        } else { a.seat = null; a.path = planPath([a.x, a.y], g); }
+        a.phase = "walk";
+      } else a.phase = "wait";
+    };
+    const stopStory = () => {
+      for (const a of pool) a.g.visible = false;
+      storyActs = [];
+      storyIdx = -1;
+      setStoryId(null); setCap(null); setStoryDone(false);
+    };
+    const playStory = (id: string) => {
+      const st = STORIES.find((x) => x.id === id);
+      if (!st || mode !== "orbit") return;
+      for (const a of pool) a.g.visible = false;
+      setStoryDone(false); setCap(null); setStoryId(id);
+      storyIdx = STORIES.indexOf(st);
+      storyActs = st.actors.map((d, i) => {
+        const a = pool[i];
+        a.shirt.color.setHex(d.color);
+        a.beats = d.beats; a.bi = 0; a.lead = i === 0; a.path = []; a.sit = false; a.seat = null; a.g.visible = true;
+        if ("seat" in d.start) { const sx = SEATS[d.start.seat]; a.x = sx.x; a.y = sx.y; a.face = sx.face; a.sit = true; a.seat = sx; }
+        else { a.x = d.start[0]; a.y = d.start[1]; a.face = 0; }
+        a.sy = a.sit ? 1 : 0;
+        return a;
+      });
+      for (const a of storyActs) startBeat(a);
+      const [mx, mz] = toWorld(st.focus[0], st.focus[1]);
+      const z = st.zoom;
+      viewApi.current?.flyTo([mx, 0.5, mz], [mx + 3.4 * z, 6.6 * z, mz + 5.6 * z]);
+    };
+    storyApi.current = { play: playStory, stop: stopStory };
+    const stepStory = (dt: number, now: number) => {
+      for (const a of storyActs) {
+        if (a.phase === "walk") {
+          const t = a.path[0];
+          if (!t) { a.phase = a.seat ? "seat" : "wait"; }
+          else {
+            const dx = t[0] - a.x, dy = t[1] - a.y, d = Math.hypot(dx, dy), sp = 72 * dt;
+            a.face += angDiff(Math.atan2(dx, dy), a.face) * Math.min(1, dt * 10);
+            if (d <= sp) { a.x = t[0]; a.y = t[1]; a.path.shift(); } else { a.x += (dx / d) * sp; a.y += (dy / d) * sp; }
+          }
+        } else if (a.phase === "seat" && a.seat) {
+          const k = Math.min(1, dt * 5);
+          a.x += (a.seat.x - a.x) * k; a.y += (a.seat.y - a.y) * k;
+          a.face += angDiff(a.seat.face, a.face) * k;
+          if (Math.hypot(a.seat.x - a.x, a.seat.y - a.y) < 2) { a.sit = true; a.phase = "wait"; }
+        } else if (a.phase === "wait") {
+          a.wait -= dt;
+          if (a.wait <= 0 && a.bi < a.beats.length) { a.bi++; startBeat(a); }
+        }
+        a.sy += ((a.sit ? 1 : 0) - a.sy) * Math.min(1, dt * 8);
+        const [wx, wz] = toWorld(a.x, a.y);
+        a.g.position.set(wx, -0.36 * a.sy, wz);
+        a.g.rotation.y = a.face;
+        const moving = a.phase === "walk";
+        const sw = moving ? Math.sin(now / 120) * 0.7 : 0;
+        a.legL.rotation.x = sw * (1 - a.sy) - 1.35 * a.sy;
+        a.legR.rotation.x = -sw * (1 - a.sy) - 1.35 * a.sy;
+      }
+    };
+    void storyIdx;
+
     let lastT = 0;
     const stepYou = (now: number) => {
       const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
@@ -2206,6 +2367,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       const sw = me.moving ? Math.sin(now / 120) * 0.7 : 0;
       legL.rotation.x = sw;
       legR.rotation.x = -sw;
+      stepStory(dt, now);
       for (const c of curtains) {
         if (c.cur === c.target) continue;
         c.cur += (c.target - c.cur) * (reduced ? 1 : 0.07);
@@ -2548,6 +2710,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       window.removeEventListener("pointerup", aOnUp);
       document.removeEventListener("pointerlockchange", onLockChange);
       avatarApi.current = null;
+      storyApi.current = null;
       if (document.pointerLockElement === acv) document.exitPointerLock();
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -2720,6 +2883,41 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           ))}
         </div>
       )}
+      {storiesOpen && !walking && (
+        <div className="absolute bottom-4 left-4 z-10 w-[min(92%,400px)] rounded-lg border border-border bg-surface p-4 shadow-xl">
+          {storyId === null ? (
+            <>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">People stories</p>
+              <p className="mt-1 text-[13px] leading-snug text-foreground/80">Pick a person. They walk through the Treehouse and the card shows what they heard in the interviews.</p>
+              <div className="mt-3 flex flex-col gap-1.5">
+                {STORIES.map((st, i) => (
+                  <button key={st.id} onClick={() => storyApi.current?.play(st.id)} className="rounded-lg border border-border px-3 py-2 text-left hover:border-accent">
+                    <span className="block text-[11px] text-foreground/60">{i + 1}. {st.tag}</span>
+                    <span className="block font-serif text-[15px] text-foreground">{st.title}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">{STORIES.find((x) => x.id === storyId)?.tag}</p>
+              <h3 className="mt-1 font-serif text-lg leading-snug text-foreground">{STORIES.find((x) => x.id === storyId)?.title}</h3>
+              {cap?.note && <p className="mt-1.5 text-[13px] leading-snug text-foreground/80">{cap.note}</p>}
+              {cap?.text && (
+                <figure className="mt-2.5 border-l-2 border-accent/60 pl-3">
+                  <blockquote className="text-[13px] leading-snug text-foreground">“{cap.text.replace(/^[“"]|[”"]$/g, "")}”</blockquote>
+                  <figcaption className="mt-1 text-[11px] text-foreground/60">{cap.who}</figcaption>
+                </figure>
+              )}
+              {cap?.move && <p className="mt-2 text-[11px] font-semibold text-accent">Design move: {cap.move}</p>}
+              <div className="mt-3 flex gap-1.5">
+                <button onClick={() => storyApi.current?.play(storyId)} className="rounded-full border border-border px-3 py-1 text-[12px] hover:border-accent">Replay</button>
+                <button onClick={() => storyApi.current?.stop()} className="rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white">{storyDone ? "All stories" : "Stop"}</button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {sel !== null && (
         <div className="absolute bottom-4 left-4 z-10 w-[min(92%,380px)] rounded-lg border border-border bg-surface p-4 shadow-xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">Design move {sel + 1} of {RATIONALE.length}</p>
@@ -2767,6 +2965,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         >
           {dots ? "Hide red dots" : "Show red dots"}
         </button>
+        {!walking && (
+          <button
+            onClick={() => { if (storyId) storyApi.current?.stop(); setStoriesOpen((o) => !o); setSel(null); setWhy(false); }}
+            className={`rounded-full border font-medium shadow transition-colors ${storiesOpen || storyId ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          >
+            People stories
+          </button>
+        )}
         {!walking && dots && (
           <button
             onClick={() => { if (why || sel !== null) { setWhy(false); setSel(null); } else { setWhy(true); pickMarker(0); } }}

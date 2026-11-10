@@ -112,6 +112,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const markerRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [sel, setSel] = useState<number | null>(null);
   const [why, setWhy] = useState(false);
+  const selRef = useRef<number | null>(null);
+  useEffect(() => { selRef.current = sel; }, [sel]);
   const [view, setView] = useState("overview");
   const [walking, setWalking] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -1926,6 +1928,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (sitting && (k === "w" || k === "ArrowUp" || k === "s" || k === "ArrowDown") && !e.repeat) toggleSit();
       }
       if (k === "e" || e.code === "Space") { e.preventDefault(); if (!e.repeat) toggleSit(); }
+      if (k === "f" && !e.repeat && mode === "play") {
+        // read why the nearest part looks the way it does; F again closes the card
+        if (selRef.current !== null) { setSel(null); } else {
+          let bi = -1, bd = 130;
+          RATIONALE.forEach((m, i) => { const d = Math.hypot(me.x - m.at[0], me.y - m.at[1]); if (d < bd) { bd = d; bi = i; } });
+          if (bi >= 0) setSel(bi);
+        }
+      }
       if (e.key === "Escape") avatarApi.current?.stop();
     };
     const onKeyUp = (e: KeyboardEvent) => { keys.delete(keyName(e)); };
@@ -1965,7 +1975,6 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       touchedByPlay = true;
       setWalking(true);
       setSel(null);
-      setWhy(false);
       setCommenting(false);
       setDraft(null);
       capture();
@@ -2303,7 +2312,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         const [mx, mz] = toWorld(m.at[0], m.at[1]);
         v.set(mx, m.h, mz).project(camera);
         const w = mount.clientWidth, hh = mount.clientHeight;
-        const vis = mode === "orbit" && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+        const vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
         el.style.display = vis ? "block" : "none";
         el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * hh}px) translate(-50%, -50%)`;
       }
@@ -2488,7 +2497,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         </div>
       )}
 
-      {!walking && !drawOn && (
+      {!drawOn && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {RATIONALE.map((m, i) => (
             <div key={m.id} ref={(el) => { markerRefs.current[m.id] = el; }} className="absolute left-0 top-0" style={{ willChange: "transform", display: "none" }}>
@@ -2508,7 +2517,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           ))}
         </div>
       )}
-      {sel !== null && !walking && (
+      {sel !== null && (
         <div className="absolute bottom-4 left-4 z-10 w-[min(92%,380px)] rounded-lg border border-border bg-surface p-4 shadow-xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">Design move {sel + 1} of {RATIONALE.length}</p>
           <h3 className="mt-1 font-serif text-lg leading-snug text-foreground">{RATIONALE[sel].title}</h3>
@@ -2580,7 +2589,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         )}
         {walking && (
           <p className="max-w-[220px] rounded-md bg-surface/90 px-3 py-2 text-right text-[11px] leading-relaxed text-muted shadow">
-            W A S D or arrows to move · mouse / trackpad to look · E to sit on a chair, sofa or bean bag, or to work the Pond curtain and the kitchen door
+            W A S D or arrows to move · mouse / trackpad to look · E to sit on a chair, sofa or bean bag, or to work the Pond curtain and the kitchen door · F to read why the nearest part looks this way
           </p>
         )}
         <button

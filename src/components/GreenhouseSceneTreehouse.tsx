@@ -117,8 +117,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const [view, setView] = useState("overview");
   const [walking, setWalking] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [hint, setHint] = useState<"sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | null>(null);
+  const [hint, setHint] = useState<"sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "vac-on" | "vac-off" | null>(null);
   const [doorOpen, setDoorOpen] = useState(true);
+  const [drawHint, setDrawHint] = useState(false);
+  const reviewRef = useRef(false);
   const youRef = useRef<HTMLDivElement | null>(null);
   const avatarApi = useRef<{ start: () => void; stop: () => void; sit: () => void; door: () => void; press: (k: string, down: boolean) => void } | null>(null);
   const [drawOn, setDrawOn] = useState(false);
@@ -135,6 +137,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   };
   const boardApi = useRef<{ load: () => void; clear: () => void } | null>(null);
   const [review, setReview] = useState(false);
+  useEffect(() => { reviewRef.current = review; }, [review]);
   const [commenting, setCommenting] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [draft, setDraft] = useState<{ wx: number; wy: number; wz: number; sx: number; sy: number; cam: Note["cam"] } | null>(null);
@@ -1247,7 +1250,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         scene.add(pm);
       }
     };
-    finWall([[510, 205], [620, 210], [670, 222], [676, 290], [676, 360], [666, 410], [646, 450], [624, 466], [606, 464]], 2.1, 1.1, 22, 6, false);
+    finWall([[510, 205], [620, 210], [670, 222], [676, 290], [676, 360], [666, 410], [650, 436], [634, 452]], 2.1, 1.1, 22, 6, false);
     // divider between the Hidden Forest and the Cave: lower, so the glass room stays open
     finWall([[597, 512], [595, 535], [595, 558], [595, 574]], 1.3, 1.9, 22, 10, false);
 
@@ -1293,7 +1296,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     };
     sofaUnit(640, 331, 3, -Math.PI / 2); // Campfire: back to the fin wall, facing west
     sofaUnit(630, 545, 1, Math.PI / 2); // Cave (1): one-person sofa, back to the divider fin wall, facing the east glass
-    sofaUnit(650, 486, 1, 0); // Cave (2): one-person sofa, back to the fin wall tail, facing the south glass
+    sofaUnit(642, 484, 1, 0); // Cave (2): one-person sofa, back to the fin wall tail, facing the south glass
     // lounge chair: a deep pebble seat and a high curved back
     const loungeChair = (px: number, py: number, faceX: number, faceY: number, col: number) => {
       const [wx, wz] = toWorld(px, py);
@@ -1359,6 +1362,9 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
 
     type Board = { id: string; mesh: THREE.Mesh; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture };
     const boards: Board[] = [];
+    let vacGroup: THREE.Group | null = null;
+    let vacLidar: THREE.Mesh | null = null;
+    let vacLed: THREE.Mesh | null = null;
     let doorMesh: THREE.Mesh | null = null;
     let doorHandle: THREE.Mesh | null = null;
     // ---------- Campfire: whiteboard wall on the kitchen sliding door, shelf where the old sofa stood ----------
@@ -1439,23 +1445,31 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       doorMesh = sd.wb;
       doorHandle = handle;
     }
-    // robot vacuum, parked on its charging dock in the north-west corner of the Campfire
+    // robot vacuum, parked on its charging dock in the north-west corner of the Campfire (press E near it to start it)
     {
       const [vx, vz] = toWorld(430, 213);
+      const vg = new THREE.Group();
+      vg.position.set(vx, 0, vz);
       const body = new THREE.Mesh(reg(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 28)), mat(0x2b2e33, 0.5));
-      body.position.set(vx, 0.045 + 0.04, vz);
+      body.position.set(0, 0.045 + 0.04, 0);
       body.castShadow = true;
-      scene.add(body);
+      vg.add(body);
       const top = new THREE.Mesh(reg(new THREE.CylinderGeometry(0.15, 0.15, 0.006, 28)), mat(0x4a4f57, 0.35));
-      top.position.set(vx, 0.04 + 0.093, vz);
-      scene.add(top);
+      top.position.set(0, 0.04 + 0.093, 0);
+      vg.add(top);
       const lidar = new THREE.Mesh(reg(new THREE.CylinderGeometry(0.045, 0.045, 0.035, 14)), mat(0x1b1d21, 0.4));
-      lidar.position.set(vx, 0.04 + 0.11, vz);
-      scene.add(lidar);
-      const led = new THREE.Mesh(reg(new THREE.CircleGeometry(0.012, 10)), new THREE.MeshBasicMaterial({ color: 0x5fe08a }));
+      lidar.position.set(0, 0.04 + 0.11, 0);
+      vg.add(lidar);
+      const ledMat = new THREE.MeshBasicMaterial({ color: 0xe0a05f });
+      disposables.push(ledMat);
+      const led = new THREE.Mesh(reg(new THREE.CircleGeometry(0.014, 10)), ledMat);
       led.rotation.x = -Math.PI / 2;
-      led.position.set(vx + 0.09, 0.04 + 0.097, vz);
-      scene.add(led);
+      led.position.set(0.09, 0.04 + 0.097, 0);
+      vg.add(led);
+      scene.add(vg);
+      vacGroup = vg;
+      vacLidar = lidar;
+      vacLed = led;
       const [dxw, dzw] = toWorld(418, 213);
       const dock = new THREE.Mesh(reg(new THREE.BoxGeometry(0.1, 0.1, 0.2)), mat(0xe9e6de, 0.5));
       dock.position.set(dxw, 0.04 + 0.05, dzw);
@@ -1469,45 +1483,106 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       const W = 1.4, D = 0.34, H = 1.75;
       for (const sx of [-W / 2, W / 2]) for (const sz of [-D / 2, D / 2]) put(g, reg(new THREE.BoxGeometry(0.03, H, 0.03)), 0x2b2b2d, 0.5, sx, H / 2, sz);
       const tiers = [0.05, 0.5, 0.95, 1.4, H - 0.02];
+      const colr = [0xd8483f, 0x2f7f86, 0xe4b95c, 0x24386b, 0x6aa04f, 0xf2735a];
+      const bx3 = (w: number, h: number, d: number, c: number, x: number, y: number, z: number, ry = 0) => {
+        const m = put(g, reg(new THREE.BoxGeometry(w, h, d)), c, 0.6, x, y, z);
+        m.rotation.y = ry;
+        return m;
+      };
+      const tex = (draw: (c: CanvasRenderingContext2D, n: number) => void, n = 64) => {
+        const cv2 = document.createElement("canvas");
+        cv2.width = n; cv2.height = n;
+        draw(cv2.getContext("2d")!, n);
+        const t = new THREE.CanvasTexture(cv2);
+        t.colorSpace = THREE.SRGBColorSpace;
+        reg(t);
+        return t;
+      };
+      // chess: a board with the pieces set up
+      const chess = (x: number, y: number) => {
+        const top = new THREE.MeshStandardMaterial({ map: tex((c, n) => { for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) { c.fillStyle = (r + q) % 2 ? "#5b3a24" : "#e6cf9d"; c.fillRect((q * n) / 8, (r * n) / 8, n / 8, n / 8); } }, 128), roughness: 0.6 });
+        reg(top);
+        const side = mat(0x4a2f1c, 0.7);
+        const bd = new THREE.Mesh(reg(new THREE.BoxGeometry(0.3, 0.02, 0.3)), [side, side, top, side, side, side]);
+        bd.position.set(x, y + 0.025, 0);
+        bd.castShadow = true;
+        g.add(bd);
+        const cell = 0.3 / 8;
+        for (let q = 0; q < 8; q++) for (const [row, white] of [[1, false], [6, true]] as [number, boolean][]) {
+          const pawn = put(g, reg(new THREE.CylinderGeometry(0.009, 0.011, 0.03, 10)), white ? 0xf3ecd8 : 0x23201c, 0.5, x - 0.15 + cell * (q + 0.5), y + 0.052, -0.15 + cell * (row + 0.5));
+          pawn.castShadow = true;
+        }
+        const back = [0.044, 0.036, 0.04, 0.052, 0.062, 0.04, 0.036, 0.044];
+        for (let q = 0; q < 8; q++) for (const [row, white] of [[0, false], [7, true]] as [number, boolean][]) {
+          const pc = put(g, reg(new THREE.CylinderGeometry(0.008, 0.012, back[q], 10)), white ? 0xf3ecd8 : 0x23201c, 0.5, x - 0.15 + cell * (q + 0.5), y + 0.035 + back[q] / 2, -0.15 + cell * (row + 0.5));
+          pc.castShadow = true;
+        }
+      };
+      // a Rubik's cube with a scrambled face on every side
+      const rubik = (x: number, y: number, z: number, ry: number) => {
+        const cols = ["#f4f4f1", "#d8283a", "#ee7a1c", "#1f54b8", "#2a9a48", "#f2d21c"];
+        const faces = [0, 1, 2, 3, 4, 5].map((f) => { const m = new THREE.MeshStandardMaterial({ map: tex((c, n) => { c.fillStyle = "#111"; c.fillRect(0, 0, n, n); for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) { c.fillStyle = cols[(f * 2 + r * 3 + q * 5 + (r * q)) % 6]; c.fillRect(q * (n / 3) + 2, r * (n / 3) + 2, n / 3 - 4, n / 3 - 4); } }), roughness: 0.4 }); reg(m); return m; });
+        const cube = new THREE.Mesh(reg(new THREE.BoxGeometry(0.06, 0.06, 0.06)), faces);
+        cube.position.set(x, y + 0.045, z);
+        cube.rotation.y = ry;
+        cube.castShadow = true;
+        g.add(cube);
+      };
+      // LEGO: a small house on a baseplate and a few loose bricks
+      const lego = (x: number, y: number) => {
+        bx3(0.2, 0.008, 0.15, 0x3c8d4a, x, y + 0.019, 0);
+        const brick = (bx: number, by: number, bz: number, c: number, w = 0.04, d = 0.02) => {
+          bx3(w, 0.018, d, c, bx, by, bz);
+          for (let sx = 0; sx < Math.round(w / 0.02); sx++) for (let sz = 0; sz < Math.round(d / 0.02); sz++) put(g, reg(new THREE.CylinderGeometry(0.006, 0.006, 0.005, 8)), c, 0.5, bx - w / 2 + 0.01 + sx * 0.02, by + 0.0115, bz - d / 2 + 0.01 + sz * 0.02);
+        };
+        const base = y + 0.032;
+        for (let row = 0; row < 3; row++) for (let q = 0; q < 4; q++) { if (row === 1 && (q === 1 || q === 2)) continue; brick(x - 0.075 + q * 0.04 + (row % 2) * 0.01, base + row * 0.018, -0.03, [0xd8483f, 0xe4b95c, 0xd8483f][row]); }
+        for (let q = 0; q < 4; q++) brick(x - 0.075 + q * 0.04, base + 0.054, -0.03, 0x24386b);
+        brick(x + 0.04, base, 0.04, 0xf4f4f1, 0.04, 0.04);
+        brick(x - 0.06, base, 0.045, 0xe4b95c, 0.04, 0.02);
+        brick(x + 0.1, base, 0.03, 0x2f7f86, 0.02, 0.04);
+      };
+      // Jenga: a tower of sticks with the top layers half pulled
+      const jenga = (x: number, y: number) => {
+        for (let l = 0; l < 11; l++) {
+          const turn = l % 2 === 1;
+          const n = l >= 9 ? 2 : 3;
+          for (let k = 0; k < n; k++) {
+            const off = (k - 1) * 0.026;
+            bx3(turn ? 0.078 : 0.026, 0.015, turn ? 0.026 : 0.078, 0xd9b27a, x + (turn ? 0 : off), y + 0.0235 + l * 0.0155, turn ? off : 0, 0);
+          }
+        }
+        bx3(0.026, 0.015, 0.078, 0xd9b27a, x + 0.12, y + 0.0235, 0.02, 0.5);
+      };
       tiers.forEach((ty, ti) => {
         put(g, reg(new THREE.BoxGeometry(W, 0.03, D)), 0xc99a5b, 0.7, 0, ty, 0);
         if (ti >= tiers.length - 1) return;
-        let x = -W / 2 + 0.08;
-        let j = 0;
-        const boxCols = [0xd8483f, 0x2f7f86, 0xe4b95c, 0x24386b, 0x6aa04f, 0xf2735a];
-        while (x < W / 2 - 0.3) {
-          const kind = (ti + j) % 3;
-          if (kind === 0) {
-            // a stack of board-game boxes
-            const bw = 0.3, n = 3 + ((ti + j) % 2);
-            let yy = ty + 0.015;
-            for (let k = 0; k < n; k++) {
-              const bh = 0.05 + ((k + ti) % 3) * 0.015;
-              put(g, reg(new THREE.BoxGeometry(bw, bh, 0.22)), boxCols[(k + ti + j) % 6], 0.6, x + bw / 2, yy + bh / 2, 0);
-              put(g, reg(new THREE.BoxGeometry(bw * 0.7, bh * 0.4, 0.004)), 0xf4f1e8, 0.6, x + bw / 2, yy + bh / 2, 0.112);
-              yy += bh;
-            }
-            x += bw + 0.05;
-          } else if (kind === 1) {
-            // sketchbooks standing side by side
-            for (let k = 0; k < 4; k++) {
-              put(g, reg(new THREE.BoxGeometry(0.022, 0.3, 0.22)), boxCols[(k * 2 + ti) % 6], 0.7, x + 0.011, ty + 0.165, 0);
-              put(g, reg(new THREE.BoxGeometry(0.024, 0.3, 0.012)), 0xf4f1e8, 0.6, x + 0.011, ty + 0.165, 0.105);
-              x += 0.03;
-            }
-            x += 0.1;
-          } else {
-            // a jar of pencils and markers, a deck of cards and a few dice
-            put(g, reg(new THREE.CylinderGeometry(0.055, 0.05, 0.12, 14)), 0xe9e0cc, 0.8, x + 0.06, ty + 0.075, 0);
-            for (let k = 0; k < 7; k++) {
-              const st = put(g, reg(new THREE.CylinderGeometry(0.006, 0.006, 0.2, 5)), boxCols[k % 6], 0.6, x + 0.06 + Math.cos(k) * 0.025, ty + 0.17, Math.sin(k) * 0.025);
-              st.rotation.set(Math.sin(k) * 0.18, 0, Math.cos(k) * 0.18);
-            }
-            put(g, reg(new THREE.BoxGeometry(0.07, 0.025, 0.1)), 0x24386b, 0.6, x + 0.2, ty + 0.03, 0.04);
-            for (let k = 0; k < 3; k++) put(g, reg(new THREE.BoxGeometry(0.03, 0.03, 0.03)), 0xf4f1e8, 0.5, x + 0.3 + k * 0.045, ty + 0.03, -0.04 + (k % 2) * 0.06);
-            x += 0.45;
-          }
-          j++;
+        const y0 = ty + 0.015;
+        if (ti === 0) {
+          // board-game boxes and a jigsaw
+          for (let k = 0; k < 3; k++) { bx3(0.3, 0.05, 0.22, colr[k], -0.5, y0 + 0.025 + k * 0.05, 0, k * 0.08); bx3(0.18, 0.006, 0.12, 0xf4f1e8, -0.5, y0 + 0.052 + k * 0.05, 0, k * 0.08); }
+          for (let k = 0; k < 2; k++) bx3(0.34, 0.06, 0.24, colr[3 + k], -0.1, y0 + 0.03 + k * 0.06, 0, -k * 0.05);
+          bx3(0.26, 0.045, 0.19, 0xf2735a, 0.33, y0 + 0.0225, 0);
+          bx3(0.26, 0.045, 0.19, 0x2f7f86, 0.33, y0 + 0.0675, 0, 0.12);
+          bx3(0.18, 0.28, 0.04, 0xe4b95c, 0.58, y0 + 0.14, 0.05, 0.25);
+        } else if (ti === 1) {
+          chess(-0.38, y0);
+          jenga(0.15, y0);
+          for (let k = 0; k < 3; k++) bx3(0.016, 0.016, 0.016, 0xf4f1e8, 0.46 + k * 0.03, y0 + 0.008, -0.05 + (k % 2) * 0.07, k);
+        } else if (ti === 2) {
+          lego(-0.35, y0);
+          rubik(0.0, y0, -0.04, 0.3);
+          rubik(0.085, y0, 0.05, -0.4);
+          bx3(0.16, 0.07, 0.12, 0xd8483f, 0.38, y0 + 0.035, 0);
+          for (let k = 0; k < 6; k++) bx3(0.03, 0.018, 0.02, colr[k % 6], 0.34 + (k % 3) * 0.035, y0 + 0.078, -0.02 + Math.floor(k / 3) * 0.03, k * 0.4);
+        } else {
+          // sketchbooks, a jar of pencils and card decks
+          for (let k = 0; k < 4; k++) { bx3(0.022, 0.3, 0.22, colr[(k * 2) % 6], -0.58 + k * 0.03, y0 + 0.15, 0); bx3(0.024, 0.3, 0.012, 0xf4f1e8, -0.58 + k * 0.03, y0 + 0.15, 0.105); }
+          put(g, reg(new THREE.CylinderGeometry(0.055, 0.05, 0.12, 14)), 0xe9e0cc, 0.8, -0.2, y0 + 0.06, 0);
+          for (let k = 0; k < 7; k++) { const st = put(g, reg(new THREE.CylinderGeometry(0.006, 0.006, 0.2, 5)), colr[k % 6], 0.6, -0.2 + Math.cos(k) * 0.025, y0 + 0.15, Math.sin(k) * 0.025); st.rotation.set(Math.sin(k) * 0.18, 0, Math.cos(k) * 0.18); }
+          bx3(0.06, 0.025, 0.09, 0x24386b, 0.1, y0 + 0.0125, 0.03, 0.2);
+          bx3(0.06, 0.025, 0.09, 0xd8483f, 0.18, y0 + 0.0125, -0.03, -0.1);
+          bx3(0.2, 0.03, 0.14, 0x6aa04f, 0.45, y0 + 0.015, 0, 0.1);
         }
       });
       g.position.set(shx, 0.04, shz);
@@ -1522,8 +1597,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
 
     // ---------- plant wall in the opening between the Campfire and the glass room ----------
     {
-      const [pw0x, pwz] = toWorld(465, 447);
-      const [pw1x] = toWorld(547, 447);
+      const [pw0x, pwz] = toWorld(465, 429);
+      const [pw1x] = toWorld(547, 429);
       const w = pw1x - pw0x;
       const cxm = (pw0x + pw1x) / 2;
       put(scene, reg(new THREE.BoxGeometry(w, 0.42, 0.44)), 0x8a6a48, 0.8, cxm, 0.21 + 0.04, pwz);
@@ -1563,10 +1638,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           cy(0.03, 0.05, 0x2b2b2b, lx, ly, 0, 0.6, 8);
         }
       };
-      whiteTable(449, 490, 503, 535);
-      whiteTable(504, 490, 558, 535);
-      for (const [px, py] of [[466, 470], [503, 470], [540, 470]] as [number, number][]) chair(px, py, 0);
-      for (const [px, py] of [[466, 555], [503, 555], [540, 555]] as [number, number][]) chair(px, py, Math.PI);
+      whiteTable(449, 492, 503, 537);
+      whiteTable(504, 492, 558, 537);
+      for (const [px, py] of [[466, 476], [503, 476], [540, 476]] as [number, number][]) chair(px, py, 0);
+      for (const [px, py] of [[466, 553], [503, 553], [540, 553]] as [number, number][]) chair(px, py, Math.PI);
     }
 
     // ---------- Pond: a soft blue rug and four bean bags near the floor ----------
@@ -1592,7 +1667,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       rm.position.set(qx + 0.1, 0.056, qz);
       scene.add(rm);
       const beanCols = [0xe9d8b4, 0xe3cfa6, 0xeedfc0, 0xdcc79b];
-      ([[338, 478], [386, 505], [383, 553]] as [number, number][]).forEach(([px, py], i) => {
+      ([[336, 480], [388, 500], [380, 556]] as [number, number][]).forEach(([px, py], i) => {
         const [wx, wz] = toWorld(px, py);
         const bg = reg(new THREE.SphereGeometry(0.46, 28, 18));
         const bean = new THREE.Mesh(bg, mat(beanCols[i], 1));
@@ -1737,8 +1812,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     type Disc = [number, number, number];
     const curtains = [pondCurtain];
     const WALK: Rect[] = [
-      [523, -50, 683, 99], [22, 99, 683, 195], [125, 193, 162, 201], [108, 199, 408, 417], [408, 232, 416, 276],
-      [414, 199, 683, 449], [470, 193, 560, 201], [307, 451, 683, 534], [349, 534, 683, 575],
+      [523, -50, 683, 103], [22, 97, 683, 195], [125, 191, 162, 203], [108, 197, 410, 417], [406, 232, 418, 276],
+      [412, 197, 683, 455], [470, 191, 560, 203], [307, 445, 683, 536], [349, 532, 683, 575],
     ];
     const BLOCK: Rect[] = [
       [100, 98, 130, 118], [143, 98, 173, 118], [186, 98, 214, 118], // bins
@@ -1747,25 +1822,25 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       [519, -9, 610, -3], [665, -9, 685, -3], // lobby door set
       [183, 200, 370, 225], [372, 194, 410, 231], [183, 272, 357, 315], [183, 387, 410, 419], [105, 405, 183, 419], [380, 293, 402, 315], // kitchen
       [618, 281, 662, 381], [580, 262, 620, 298], [580, 376, 620, 412], [576, 296, 614, 340], [574, 340, 614, 382], // sofa group
-      [411, 360, 429, 430], [670, 370, 685, 445], [465, 436, 547, 458], // shelf, A/C, plant wall
-      [449, 490, 558, 535], // Hidden Forest tables
-      [608, 524, 652, 566], [629, 464, 671, 508], // Cave sofas
+      [411, 360, 429, 430], [670, 370, 685, 445], [465, 418, 547, 440], // shelf, A/C, plant wall
+      [449, 492, 558, 537], // Hidden Forest tables
+      [608, 524, 652, 566], [621, 462, 663, 506], // Cave sofas
     ];
     const DISCS: Disc[] = [
-      [466, 470, 9], [503, 470, 9], [540, 470, 9], [466, 555, 9], [503, 555, 9], [540, 555, 9], // chairs
-      [338, 478, 23], [386, 505, 23], [383, 553, 23], // bean bags
-      [628, 180, 14], [430, 213, 9], // guard, robot vacuum
+      [466, 476, 4], [503, 476, 4], [540, 476, 4], [466, 553, 4], [503, 553, 4], [540, 553, 4], // chairs
+      [336, 480, 20], [388, 500, 20], [380, 556, 20], // bean bags
+      [628, 180, 14], // guard
     ];
     const finDiscs = (pts: [number, number][]) => {
       const P = catmull(pts, 8);
       let last: [number, number] | null = null;
       for (const pt of P) {
-        if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 12) { DISCS.push([pt[0], pt[1], 9]); last = pt; }
+        if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 12) { DISCS.push([pt[0], pt[1], 6]); last = pt; }
       }
     };
-    finDiscs([[510, 205], [620, 210], [670, 222], [676, 290], [676, 360], [666, 410], [646, 450], [624, 466], [606, 464]]);
+    finDiscs([[510, 205], [620, 210], [670, 222], [676, 290], [676, 360], [666, 410], [650, 436], [634, 452]]);
     finDiscs([[597, 512], [595, 535], [595, 558], [595, 574]]);
-    const R = 10;
+    const R = 7;
     const inRect = (x: number, y: number, r: Rect, pad = 0) => x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad;
     const SAMPLES: [number, number][] = [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [R * 0.7, -R * 0.7], [-R * 0.7, -R * 0.7]];
     const canStand = (x: number, y: number) => {
@@ -1789,6 +1864,18 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const handleDz = doorMesh && doorHandle ? (doorHandle as THREE.Mesh).position.z - (doorMesh as THREE.Mesh).position.z : 0;
     let doorTarget = 1;
     let doorCur = 1;
+    // the robot vacuum: it wanders over the Campfire floor while it is on
+    const vac = { x: 430, y: 213, h: 0.6, on: false, turnIn: 3 };
+    const toggleVac = () => {
+      vac.on = !vac.on;
+      if (vacLed) ((vacLed as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(vac.on ? 0x5fe08a : 0xe0a05f);
+    };
+    const vacCan = (x: number, y: number) => {
+      if (!inRect(x, y, [414, 199, 683, 449], -9)) return false;
+      for (const b of BLOCK) if (inRect(x, y, b, 9)) return false;
+      for (const [cx, cy, cr] of DISCS) if (Math.hypot(x - cx, y - cy) < cr + 9) return false;
+      return Math.hypot(x - me.x, y - me.y) > 20;
+    };
 
     const you = new THREE.Group();
     const shirt = mat(0xc8431f, 0.7);
@@ -1823,7 +1910,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     }
     scene.add(you);
 
-    let mode: "orbit" | "enter" | "play" | "exit" = "orbit";
+    let mode: "orbit" | "enter" | "play" | "exit" | "draw" = "orbit";
     const saved = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), target: new THREE.Vector3(), fov: 36 };
     const keys = new Set<string>();
     const EYE = 1.35;
@@ -1839,25 +1926,26 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       { x: 640, y: 357, face: -Math.PI / 2, eye: 1.12, out: [-40, 0] },
       { x: 600, y: 280, face: 0.35, eye: 1.0, out: [-36, 0] }, // lounge chairs
       { x: 600, y: 394, face: 2.75, eye: 1.0, out: [-36, 0] },
-      { x: 466, y: 470, face: 0, eye: 1.08, out: [0, -34] }, // Hidden Forest chairs
-      { x: 503, y: 470, face: 0, eye: 1.08, out: [0, -34] },
-      { x: 540, y: 470, face: 0, eye: 1.08, out: [0, -34] },
-      { x: 466, y: 555, face: Math.PI, eye: 1.08, out: [0, 34] },
-      { x: 503, y: 555, face: Math.PI, eye: 1.08, out: [0, 34] },
-      { x: 540, y: 555, face: Math.PI, eye: 1.08, out: [0, 34] },
-      { x: 338, y: 478, face: 0.5, eye: 0.92, out: [-30, -40] }, // Pond bean bags
-      { x: 386, y: 505, face: -1.3, eye: 0.92, out: [40, 0] },
-      { x: 383, y: 553, face: -2.57, eye: 0.92, out: [30, 38] },
+      { x: 466, y: 476, face: 0, eye: 1.08, out: [0, -34] }, // Hidden Forest chairs
+      { x: 503, y: 476, face: 0, eye: 1.08, out: [0, -34] },
+      { x: 540, y: 476, face: 0, eye: 1.08, out: [0, -34] },
+      { x: 466, y: 553, face: Math.PI, eye: 1.08, out: [0, 34] },
+      { x: 503, y: 553, face: Math.PI, eye: 1.08, out: [0, 34] },
+      { x: 540, y: 553, face: Math.PI, eye: 1.08, out: [0, 34] },
+      { x: 336, y: 480, face: 0.5, eye: 0.92, out: [-30, -40] }, // Pond bean bags
+      { x: 388, y: 500, face: -1.3, eye: 0.92, out: [40, 0] },
+      { x: 380, y: 556, face: -2.57, eye: 0.92, out: [30, 38] },
       { x: 630, y: 545, face: Math.PI / 2, eye: 0.98, out: [44, 0] }, // Cave sofas
-      { x: 650, y: 486, face: 0, eye: 0.98, out: [0, 44] },
+      { x: 642, y: 484, face: 0, eye: 0.98, out: [0, 44] },
     ];
     let sitting: Seat | null = null;
     let sitT = 0;
-    let shownHint: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | null = null;
+    let shownHint: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "vac-on" | "vac-off" | null = null;
+    let shownDraw = false;
     const angDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
     const nearestSeat = () => {
       let best: Seat | null = null;
-      let bd = 48;
+      let bd = 60;
       for (const st of SEATS) { const d = Math.hypot(me.x - st.x, me.y - st.y); if (d < bd) { bd = d; best = st; } }
       return best;
     };
@@ -1887,11 +1975,13 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       for (const c of curtains) { const d = curtainDist(c); if (d < bd) { bd = d; best = c; } }
       return [best, bd];
     };
-    const nearestInteract = (): { kind: "curtain"; c: Curtain } | { kind: "seat"; st: Seat } | { kind: "door" } | null => {
+    const nearestInteract = (): { kind: "curtain"; c: Curtain } | { kind: "seat"; st: Seat } | { kind: "door" } | { kind: "vacuum" } | null => {
       const st = nearestSeat();
       const ds = st ? Math.hypot(me.x - st.x, me.y - st.y) : Infinity;
       const [c, dc] = nearestCurtain();
       const dd = Math.hypot(me.x - 410, me.y - 254);
+      const dv = Math.hypot(me.x - vac.x, me.y - vac.y);
+      if (dv < 40 && dv <= ds && dv <= dc && dv <= dd) return { kind: "vacuum" };
       if (dd < 52 && dd <= ds && dd <= dc) return { kind: "door" };
       if (c && dc < 44 && dc <= ds) return { kind: "curtain", c };
       return st ? { kind: "seat", st } : null;
@@ -1904,10 +1994,39 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         sitting = null;
       } else {
         const what = nearestInteract();
-        if (what?.kind === "door") toggleDoor();
+        if (what?.kind === "vacuum") toggleVac();
+        else if (what?.kind === "door") toggleDoor();
         else if (what?.kind === "curtain") setCurtain(what.c, what.c.target < 0.5);
         else if (what?.kind === "seat") { sitting = what.st; sitT = 0; }
       }
+    };
+    // whiteboards: walk up and press R to draw
+    const boardPlan = (b: Board): [number, number] => [b.mesh.position.x / S + CX, b.mesh.position.z / S + CZ];
+    const nearestBoard = (): Board | null => {
+      let best: Board | null = null;
+      let bd = 80;
+      for (const b of boards) { const [bx, by] = boardPlan(b); const d = Math.hypot(me.x - bx, me.y - by); if (d < bd) { bd = d; best = b; } }
+      return best;
+    };
+    const drawQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0));
+    const drawPos = new THREE.Vector3();
+    const enterDraw = () => {
+      if (mode !== "play" || sitting) return;
+      const b = nearestBoard();
+      if (!b) return;
+      drawPos.set(b.mesh.position.x + 1.05, 1.35, b.mesh.position.z);
+      mode = "draw";
+      keys.clear();
+      setDrawOn(true);
+      if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+      renderer.domElement.style.cursor = "crosshair";
+    };
+    const exitDraw = () => {
+      if (mode !== "draw") return;
+      mode = "play";
+      setDrawOn(false);
+      renderer.domElement.style.cursor = "";
+      capture();
     };
     const acv = renderer.domElement;
     const isLocked = () => document.pointerLockElement === acv;
@@ -1920,8 +2039,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
+      if (mode === "draw") {
+        const kd = keyName(e);
+        if (kd === "r" || e.key === "Escape") { e.preventDefault(); if (!e.repeat) exitDraw(); }
+        return;
+      }
       if (mode !== "play" && mode !== "enter") return;
       const k = keyName(e);
+      if (k === "r" && !e.repeat) { e.preventDefault(); enterDraw(); return; }
       if (KEYS.has(k)) {
         keys.add(k);
         e.preventDefault();
@@ -1981,6 +2106,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       mount.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     };
     const stopPlay = () => {
+      if (mode === "draw") exitDraw();
       if (mode !== "play" && mode !== "enter") return;
       if (sitting) { const [fx, fy] = findFree(sitting.x + sitting.out[0], sitting.y + sitting.out[1]); me.x = fx; me.y = fy; sitting = null; }
       keys.clear();
@@ -2061,7 +2187,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       eye += ((sitting ? sitting.eye : EYE) - eye) * Math.min(1, dt * 6);
       if (mode === "play") {
         const what = sitting ? null : nearestInteract();
-        const want: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | null = sitting ? "stand" : what?.kind === "door" ? (doorTarget > 0.5 ? "door-close" : "door-open") : what?.kind === "curtain" ? (what.c.target > 0.5 ? "curtain-open" : "curtain-close") : what?.kind === "seat" ? "sit" : null;
+        const want: "sit" | "stand" | "curtain-close" | "curtain-open" | "door-close" | "door-open" | "vac-on" | "vac-off" | null = sitting ? "stand" : what?.kind === "vacuum" ? (vac.on ? "vac-off" : "vac-on") : what?.kind === "door" ? (doorTarget > 0.5 ? "door-close" : "door-open") : what?.kind === "curtain" ? (what.c.target > 0.5 ? "curtain-open" : "curtain-close") : what?.kind === "seat" ? "sit" : null;
         if (want !== shownHint) { shownHint = want; setHint(want); }
       } else if (shownHint !== null) { shownHint = null; setHint(null); }
       const [wx, wz] = toWorld(me.x, me.y);
@@ -2078,6 +2204,23 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         c.update(c.cur);
         c.block.splice(0, 4, ...(c.cur > 0.3 ? c.on : c.off));
       }
+      if (vacGroup) {
+        if (vac.on) {
+          vac.turnIn -= dt;
+          if (vac.turnIn <= 0) { vac.h += (Math.random() - 0.5) * 1.2; vac.turnIn = 2.5 + Math.random() * 3; }
+          const sp = 26 * dt;
+          const nx = vac.x + Math.cos(vac.h) * sp, ny = vac.y + Math.sin(vac.h) * sp;
+          if (vacCan(nx, ny)) { vac.x = nx; vac.y = ny; } else { vac.h += 1.1 + Math.random() * 1.6; vac.turnIn = 1.5; }
+          if (vacLidar) (vacLidar as THREE.Mesh).rotation.y += dt * 8;
+        }
+        const [vwx, vwz] = toWorld(vac.x, vac.y);
+        (vacGroup as THREE.Group).position.set(vwx, 0, vwz);
+        (vacGroup as THREE.Group).rotation.y = -vac.h;
+      }
+      if (mode === "play" && !sitting) {
+        const nb = nearestBoard();
+        if ((nb !== null) !== shownDraw) { shownDraw = nb !== null; setDrawHint(shownDraw); }
+      } else if (shownDraw && mode !== "draw") { shownDraw = false; setDrawHint(false); }
       if (doorMesh && doorCur !== doorTarget) {
         doorCur += (doorTarget - doorCur) * (reduced ? 1 : 0.1);
         if (Math.abs(doorCur - doorTarget) < 0.003) doorCur = doorTarget;
@@ -2103,6 +2246,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         const bob = me.moving && !sitting ? Math.sin(now / 120) * 0.025 : 0;
         camera.position.set(eyePos.x, eyePos.y + bob, eyePos.z);
         camera.quaternion.copy(eyeQuat);
+      } else if (mode === "draw") {
+        const k = Math.min(1, dt * 5);
+        camera.position.lerp(drawPos, k);
+        camera.quaternion.slerp(drawQuat, k);
       } else if (mode === "exit") {
         const k = Math.min(1, dt * 3.5);
         camera.position.lerp(saved.pos, k);
@@ -2222,6 +2369,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     let stroke: Hit | null = null;
     const saveTimers: Record<string, number> = {};
     const saveBoard = (b: Board) => {
+      if (!reviewRef.current) return;
       window.clearTimeout(saveTimers[b.id]);
       saveTimers[b.id] = window.setTimeout(() => {
         void fetch("/api/treehouse-boards", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.id, image: b.canvas.toDataURL("image/png") }) }).catch(() => {});
@@ -2237,7 +2385,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       b.tex.needsUpdate = true;
     };
     const dDown = (e: PointerEvent) => {
-      if (!drawRef.current.on || mode !== "orbit" || e.button !== 0) return;
+      if (!drawRef.current.on || mode !== "draw" || e.button !== 0) return;
       const h = hitBoard(e);
       if (!h) return;
       e.stopImmediatePropagation();
@@ -2247,7 +2395,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     };
     const dMove = (e: PointerEvent) => {
       if (!drawRef.current.on) return;
-      if (!stroke) { if (!e.buttons && mode === "orbit") cv.style.cursor = hitBoard(e) ? "crosshair" : ""; return; }
+      if (!stroke) return;
       const h = hitBoard(e);
       if (h && h.b === stroke.b) { mark(h.b, stroke.x, stroke.y, h.x, h.y); stroke = h; }
     };
@@ -2566,14 +2714,6 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             Why it looks like this
           </button>
         )}
-        {review && !walking && (
-          <button
-            onClick={() => { setDrawOn((d) => !d); setCommenting(false); setDraft(null); }}
-            className={`rounded-full border font-medium shadow transition-colors ${drawOn ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
-          >
-            Draw on whiteboards: {drawOn ? "on" : "off"}
-          </button>
-        )}
         {!walking && (
           <button
             onClick={() => avatarApi.current?.door()}
@@ -2589,7 +2729,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         )}
         {walking && (
           <p className="max-w-[220px] rounded-md bg-surface/90 px-3 py-2 text-right text-[11px] leading-relaxed text-muted shadow">
-            W A S D or arrows to move · mouse / trackpad to look · E to sit on a chair, sofa or bean bag, or to work the Pond curtain and the kitchen door · F to read why the nearest part looks this way
+            W A S D or arrows to move · mouse / trackpad to look · E to sit, work the curtain and door, or start the robot vacuum · R at a whiteboard to draw · F to read why the nearest part looks this way
           </p>
         )}
         <button
@@ -2638,9 +2778,9 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             : " · the sun is down"}
         </p>
       </div>
-      {review && drawOn && !walking && (
+      {drawOn && (
         <div className="absolute bottom-16 left-4 flex max-w-[330px] flex-col gap-2 rounded-lg border border-border bg-surface/95 p-3 shadow-xl">
-          <p className="text-[12px] leading-snug text-foreground/80">Drag on a whiteboard to draw. Use the Whiteboards view to get close.</p>
+          <p className="text-[12px] leading-snug text-foreground/80">Drag on the whiteboard to draw. Press R or Esc when you are done.</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {["#222222", "#2a5db0", "#c8402f", "#2c8a55"].map((c) => (
               <button
@@ -2657,12 +2797,15 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
           </div>
         </div>
       )}
+      {walking && drawHint && !drawOn && (
+        <p className="absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg">Press R to draw on the whiteboard</p>
+      )}
       {walking && hint && (
         <button
           onClick={() => avatarApi.current?.sit()}
           className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-accent"
         >
-          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : hint === "curtain-open" ? "Press E to open the curtain" : hint === "door-close" ? "Press E to close the door" : "Press E to open the door"}
+          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : hint === "curtain-open" ? "Press E to open the curtain" : hint === "door-close" ? "Press E to close the door" : hint === "door-open" ? "Press E to open the door" : hint === "vac-on" ? "Press E to start the robot vacuum" : "Press E to stop the robot vacuum"}
         </button>
       )}
       {walking && (

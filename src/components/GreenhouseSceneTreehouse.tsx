@@ -139,6 +139,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   };
   const boardApi = useRef<{ load: () => void; clear: () => void; place: (text: string, color: string) => void; cancel: () => void } | null>(null);
   const [review, setReview] = useState(false);
+  const [dots, setDots] = useState(true);
   useEffect(() => { reviewRef.current = review; }, [review]);
   const [commenting, setCommenting] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -182,6 +183,10 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const id = window.setInterval(() => { if (!document.hidden) void pull(); }, 20000);
     return () => window.clearInterval(id);
   }, [review]);
+  useEffect(() => {
+    const t = window.setTimeout(() => boardApi.current?.load(), 600);
+    return () => window.clearTimeout(t);
+  }, []);
   useEffect(() => {
     if (!review) return;
     boardApi.current?.load();
@@ -1252,7 +1257,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         scene.add(pm);
       }
     };
-    finWall([[510, 205], [620, 210], [670, 222], [676, 290], [676, 360], [666, 410], [650, 436], [634, 452]], 2.1, 1.1, 22, 6, false);
+    finWall([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 458], [638, 468]], 2.1, 1.7, 22, 6, false);
     // divider between the Hidden Forest and the Cave: lower, so the glass room stays open
     finWall([[597, 512], [595, 535], [595, 558], [595, 574]], 1.3, 1.9, 22, 10, false);
 
@@ -1840,7 +1845,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 12) { DISCS.push([pt[0], pt[1], 6]); last = pt; }
       }
     };
-    finDiscs([[510, 205], [620, 210], [670, 222], [676, 290], [676, 360], [666, 410], [650, 436], [634, 452]]);
+    finDiscs([[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [642, 458], [638, 468]]);
     finDiscs([[597, 512], [595, 535], [595, 558], [595, 574]]);
     const R = 7;
     const inRect = (x: number, y: number, r: Rect, pad = 0) => x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad;
@@ -2040,7 +2045,9 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         /* not available: dragging still works */
       }
     };
+    const typing = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; return !!t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable); };
     const onKeyDown = (e: KeyboardEvent) => {
+      if (typing(e)) return;
       if (mode === "draw") {
         const kd = keyName(e);
         if (kd === "r" || e.key === "Escape") { e.preventDefault(); if (!e.repeat) exitDraw(); }
@@ -2065,7 +2072,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       }
       if (e.key === "Escape") avatarApi.current?.stop();
     };
-    const onKeyUp = (e: KeyboardEvent) => { keys.delete(keyName(e)); };
+    const onKeyUp = (e: KeyboardEvent) => { if (typing(e)) return; keys.delete(keyName(e)); };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
 
@@ -2693,7 +2700,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         </div>
       )}
 
-      {!drawOn && (
+      {!drawOn && dots && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {RATIONALE.map((m, i) => (
             <div key={m.id} ref={(el) => { markerRefs.current[m.id] = el; }} className="absolute left-0 top-0" style={{ willChange: "transform", display: "none" }}>
@@ -2754,7 +2761,13 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         >
           {walking ? "Exit  ·  Esc" : "Take control of YOU"}
         </button>
-        {!walking && (
+        <button
+          onClick={() => { setDots((d) => !d); setSel(null); setWhy(false); }}
+          className={`rounded-full border font-medium shadow transition-colors ${dots ? "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent" : "border-accent bg-accent text-white"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+        >
+          {dots ? "Hide red dots" : "Show red dots"}
+        </button>
+        {!walking && dots && (
           <button
             onClick={() => { if (why || sel !== null) { setWhy(false); setSel(null); } else { setWhy(true); pickMarker(0); } }}
             className={`rounded-full border font-medium shadow transition-colors ${why || sel !== null ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}

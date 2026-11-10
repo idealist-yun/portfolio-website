@@ -362,8 +362,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     wall(103, 419, 410, 423); // kitchen south wall
     wall(305, 445, 410, 449, 2.3); // grey back wall of the Pond
     // kitchen / Campfire wall (x 410), with the sliding door between y 330 and 375
-    wall(410, 197, 414, 232);
-    wall(410, 276, 414, 447);
+    wall(410, 197, 414, 232, 2.3);
+    wall(410, 276, 414, 447, 2.3);
     rect(408, 229, 416, 232, 2.0, 0xc79a66, 0, 0.7); // door jambs
     rect(408, 276, 416, 279, 2.0, 0xc79a66, 0, 0.7);
 
@@ -1369,11 +1369,11 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       reg(face);
       const frame = mat(0xb8bcc2, 0.4);
       const woodDoor = mat(0xd9b27a, 0.6);
-      const board = (y0: number, y1: number, xOff: number, hh: number, yc: number, edge: THREE.Material) => {
+      const board = (y0: number, y1: number, xOff: number, hh: number, yc: number, edge: THREE.Material, both = false) => {
         const [bx0, bz0] = toWorld(413.5, y0);
         const [, bz1] = toWorld(413.5, y1);
         const bg = reg(new THREE.BoxGeometry(0.05, hh, bz1 - bz0));
-        const wb = new THREE.Mesh(bg, [face, edge, edge, edge, edge, edge]);
+        const wb = new THREE.Mesh(bg, [face, both ? face : edge, edge, edge, edge, edge]);
         wb.position.set(bx0 + xOff, yc, (bz0 + bz1) / 2);
         wb.castShadow = true;
         scene.add(wb);
@@ -1390,16 +1390,44 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
         mk.position.set(fx.bx0 + 0.08, 0.93, (fx.bz0 + fx.bz1) / 2 - 0.1 + i * 0.1);
         scene.add(mk);
       }
-      // the kitchen door is now a sliding door with a whiteboard face, drawn here pushed open along the wall
-      const sd = board(203, 247, 0.11, 2.0, 1.05, woodDoor);
-      const [, rz0] = toWorld(413.5, 198);
-      const [, rz1] = toWorld(413.5, 282);
+      // a second fixed whiteboard south of the doorway
+      const fx2 = board(285, 350, 0.03, 1.15, 1.5, frame);
+      const tray2 = new THREE.Mesh(reg(new THREE.BoxGeometry(0.07, 0.03, (fx2.bz1 - fx2.bz0) * 0.85)), frame);
+      tray2.position.set(fx2.bx0 + 0.06, 0.9, (fx2.bz0 + fx2.bz1) / 2);
+      scene.add(tray2);
+      // the kitchen door is a sliding door with a whiteboard on both faces; it opens to the south, in front of the second board
+      const sd = board(283, 327, 0.11, 2.0, 1.05, woodDoor, true);
+      const [, rz0] = toWorld(413.5, 226);
+      const [, rz1] = toWorld(413.5, 332);
       const rail = new THREE.Mesh(reg(new THREE.BoxGeometry(0.06, 0.05, rz1 - rz0)), mat(0x2a2826, 0.5));
       rail.position.set(sd.bx0 + 0.11, 2.1, (rz0 + rz1) / 2);
       scene.add(rail);
       const handle = new THREE.Mesh(reg(new THREE.BoxGeometry(0.03, 0.3, 0.03)), mat(0x3a3a3a, 0.4));
-      handle.position.set(sd.bx0 + 0.16, 1.0, sd.bz1 - 0.06);
+      handle.position.set(sd.bx0 + 0.16, 1.0, sd.bz0 + 0.06);
       scene.add(handle);
+    }
+    // robot vacuum, parked on its charging dock in the north-west corner of the Campfire
+    {
+      const [vx, vz] = toWorld(430, 213);
+      const body = new THREE.Mesh(reg(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 28)), mat(0x2b2e33, 0.5));
+      body.position.set(vx, 0.045 + 0.04, vz);
+      body.castShadow = true;
+      scene.add(body);
+      const top = new THREE.Mesh(reg(new THREE.CylinderGeometry(0.15, 0.15, 0.006, 28)), mat(0x4a4f57, 0.35));
+      top.position.set(vx, 0.04 + 0.093, vz);
+      scene.add(top);
+      const lidar = new THREE.Mesh(reg(new THREE.CylinderGeometry(0.045, 0.045, 0.035, 14)), mat(0x1b1d21, 0.4));
+      lidar.position.set(vx, 0.04 + 0.11, vz);
+      scene.add(lidar);
+      const led = new THREE.Mesh(reg(new THREE.CircleGeometry(0.012, 10)), new THREE.MeshBasicMaterial({ color: 0x5fe08a }));
+      led.rotation.x = -Math.PI / 2;
+      led.position.set(vx + 0.09, 0.04 + 0.097, vz);
+      scene.add(led);
+      const [dxw, dzw] = toWorld(418, 213);
+      const dock = new THREE.Mesh(reg(new THREE.BoxGeometry(0.1, 0.1, 0.2)), mat(0xe9e6de, 0.5));
+      dock.position.set(dxw, 0.04 + 0.05, dzw);
+      dock.castShadow = true;
+      scene.add(dock);
     }
     // shelf: black metal frame, wooden boards, baskets and books
     {
@@ -1693,7 +1721,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const DISCS: Disc[] = [
       [466, 470, 9], [503, 470, 9], [540, 470, 9], [466, 555, 9], [503, 555, 9], [540, 555, 9], // chairs
       [338, 478, 23], [386, 505, 23], [383, 553, 23], // bean bags
-      [628, 180, 14],
+      [628, 180, 14], [430, 213, 9], // guard, robot vacuum
     ];
     const finDiscs = (pts: [number, number][]) => {
       const P = catmull(pts, 8);

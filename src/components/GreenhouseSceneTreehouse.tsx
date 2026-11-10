@@ -37,6 +37,7 @@ type Note = {
   id: number;
   text: string;
   done?: boolean;
+  author?: string;
   wx: number; wy: number; wz: number;
   zone: string;
   plan: [number, number];
@@ -51,7 +52,7 @@ function zoneAt(px: number, py: number) {
   if (px < 520) return "Hidden Forest";
   return "Cave";
 }
-const NOTES_KEY = "treehouse-notes-v1";
+const AUTHOR_KEY = "treehouse-author";
 
 const DATES = [
   { id: "2026-12-21", label: "Dec 21" },
@@ -107,6 +108,11 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const sunApi = useRef<{ set: (d: string, m: number) => void } | null>(null);
   const viewApi = useRef<{ go: (k: string) => void } | null>(null);
   const [view, setView] = useState("overview");
+  const [walking, setWalking] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [hint, setHint] = useState<"sit" | "stand" | "curtain-close" | "curtain-open" | null>(null);
+  const youRef = useRef<HTMLDivElement | null>(null);
+  const avatarApi = useRef<{ start: () => void; stop: () => void; sit: () => void; press: (k: string, down: boolean) => void } | null>(null);
   const [review, setReview] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -123,24 +129,55 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
   const minRef = useRef(870);
   useEffect(() => { commentingRef.current = commenting; }, [commenting]);
   useEffect(() => { notesRef.current = notes; }, [notes]);
+  const api = "/api/treehouse-notes";
+  const pull = async () => {
+    try {
+      const r = await fetch(api, { cache: "no-store" });
+      if (!r.ok) return;
+      const d = (await r.json()) as { notes?: Note[] };
+      if (Array.isArray(d.notes)) setNotes(d.notes);
+    } catch {}
+  };
   useEffect(() => {
-    // the review tools only show with ?review in the address
+    // the review tools show on localhost, or when ?review is in the address (shared notes, saved online)
     const t = window.setTimeout(() => {
       try {
         const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
         if (local || new URLSearchParams(window.location.search).has("review")) {
           setReview(true);
-          const raw = window.localStorage.getItem(NOTES_KEY);
-          if (raw) setNotes(JSON.parse(raw));
+          void pull();
         }
       } catch {}
     }, 0);
     return () => window.clearTimeout(t);
   }, []);
-  const saveNotes = (n: Note[]) => {
-    setNotes(n);
-    try { window.localStorage.setItem(NOTES_KEY, JSON.stringify(n)); } catch {}
+  useEffect(() => {
+    if (!review) return;
+    const id = window.setInterval(() => { if (!document.hidden) void pull(); }, 20000);
+    return () => window.clearInterval(id);
+  }, [review]);
+  const send = async (method: string, body?: unknown, query = "") => {
+    try {
+      const r = await fetch(api + query, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+      if (r.ok) { const d = (await r.json()) as { notes?: Note[] }; if (Array.isArray(d.notes)) setNotes(d.notes); }
+    } catch {}
   };
+  const authorName = () => {
+    try {
+      let a = window.localStorage.getItem(AUTHOR_KEY) || "";
+      if (!a) {
+        a = (window.prompt("Your name (shown next to your comments)") || "").trim().slice(0, 40);
+        if (a) window.localStorage.setItem(AUTHOR_KEY, a);
+      }
+      return a;
+    } catch { return ""; }
+  };
+  const addNote = (n: Note) => { setNotes((cur) => [...cur, n]); void send("POST", { note: n }); };
+  const editNote = (id: number, patch: { text?: string; done?: boolean }) => {
+    setNotes((cur) => cur.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+    void send("PATCH", { id, ...patch });
+  };
+  const removeNote = (id: number) => { setNotes((cur) => cur.filter((x) => x.id !== id)); void send("DELETE", undefined, `?id=${id}`); };
   const [dateIdx, setDateIdx] = useState(0);
   const [minutes, setMinutes] = useState(14 * 60 + 30);
   const [playing, setPlaying] = useState(false);
@@ -1634,6 +1671,354 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     sunApi.current = { set: (d, m) => { setSun(d, m); } };
 
 
+
+    // ---------- YOU: a playable avatar that starts in the entrance lobby ----------
+    type Disc = [number, number, number];
+    const curtains = [pondCurtain];
+    const WALK: Rect[] = [
+      [523, -50, 683, 99], [22, 99, 683, 195], [125, 193, 162, 201], [108, 199, 408, 417], [408, 232, 416, 276],
+      [414, 199, 683, 449], [470, 193, 560, 201], [307, 451, 683, 534], [349, 534, 683, 575],
+    ];
+    const BLOCK: Rect[] = [
+      [100, 98, 130, 118], [143, 98, 173, 118], [186, 98, 214, 118], // bins
+      [596, 148, 666, 168], [660, 150, 685, 194], // guard desk and shelving
+      [564, 77, 600, 87], [636, 73, 670, 91], // swing gate and turnstile
+      [519, -9, 610, -3], [665, -9, 685, -3], // lobby door set
+      [183, 200, 370, 225], [372, 194, 410, 231], [183, 272, 357, 315], [183, 387, 410, 419], [105, 405, 183, 419], [380, 293, 402, 315], // kitchen
+      [618, 281, 662, 381], [580, 262, 620, 298], [580, 376, 620, 412], [576, 296, 614, 340], [574, 340, 614, 382], // sofa group
+      [411, 360, 429, 430], [670, 370, 685, 445], [465, 436, 547, 458], // shelf, A/C, plant wall
+      [449, 490, 558, 535], // Hidden Forest tables
+      [608, 524, 652, 566], [629, 464, 671, 508], // Cave sofas
+    ];
+    const DISCS: Disc[] = [
+      [466, 470, 9], [503, 470, 9], [540, 470, 9], [466, 555, 9], [503, 555, 9], [540, 555, 9], // chairs
+      [338, 478, 23], [386, 505, 23], [383, 553, 23], // bean bags
+      [628, 180, 14],
+    ];
+    const finDiscs = (pts: [number, number][]) => {
+      const P = catmull(pts, 8);
+      let last: [number, number] | null = null;
+      for (const pt of P) {
+        if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 12) { DISCS.push([pt[0], pt[1], 9]); last = pt; }
+      }
+    };
+    finDiscs([[510, 205], [620, 210], [670, 222], [676, 290], [676, 360], [666, 410], [646, 450], [624, 466], [606, 464]]);
+    finDiscs([[597, 512], [595, 535], [595, 558], [595, 574]]);
+    const R = 10;
+    const inRect = (x: number, y: number, r: Rect, pad = 0) => x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad;
+    const SAMPLES: [number, number][] = [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [R * 0.7, -R * 0.7], [-R * 0.7, -R * 0.7]];
+    const canStand = (x: number, y: number) => {
+      for (const [dx, dy] of SAMPLES) {
+        const px = x + dx, py = y + dy;
+        if (!WALK.some((r) => inRect(px, py, r))) return false;
+      }
+      for (const b of BLOCK) if (inRect(x, y, b, R * 0.9)) return false;
+      for (const [cx, cy, cr] of DISCS) if (Math.hypot(x - cx, y - cy) < cr + R * 0.9) return false;
+      return true;
+    };
+    // the Pond curtain, when drawn, blocks the way
+    for (const c of curtains) BLOCK.push(c.block);
+
+    const you = new THREE.Group();
+    const shirt = mat(0xc8431f, 0.7);
+    const trousers = mat(0x24386b, 0.8);
+    const skin = mat(0xe6bfa0, 0.7);
+    const hairM = mat(0x1d1b18, 0.8);
+    const pack = mat(0x2a2f3a, 0.8);
+    const addTo = (g: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+      disposables.push(geo);
+      const o = new THREE.Mesh(geo, m);
+      o.position.set(x, y, z);
+      o.castShadow = true;
+      g.add(o);
+      return o;
+    };
+    addTo(you, new THREE.CapsuleGeometry(0.17, 0.46, 4, 10), shirt, 0, 1.12, 0);
+    addTo(you, new THREE.SphereGeometry(0.13, 14, 12), skin, 0, 1.58, 0);
+    const hair = addTo(you, new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM, 0, 1.6, -0.01);
+    hair.rotation.x = -0.25;
+    addTo(you, new THREE.BoxGeometry(0.3, 0.38, 0.14), pack, 0, 1.15, -0.2);
+    const legL = new THREE.Group();
+    const legR = new THREE.Group();
+    legL.position.set(-0.08, 0.8, 0);
+    legR.position.set(0.08, 0.8, 0);
+    addTo(legL, new THREE.CapsuleGeometry(0.075, 0.55, 4, 8), trousers, 0, -0.38, 0);
+    addTo(legR, new THREE.CapsuleGeometry(0.075, 0.55, 4, 8), trousers, 0, -0.38, 0);
+    you.add(legL, legR);
+    const me = { x: 565, y: 14, face: 0.36, moving: false };
+    {
+      const [yx0, yz0] = toWorld(me.x, me.y);
+      you.position.set(yx0, 0, yz0);
+    }
+    scene.add(you);
+
+    let mode: "orbit" | "enter" | "play" | "exit" = "orbit";
+    const saved = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), target: new THREE.Vector3(), fov: 36 };
+    const keys = new Set<string>();
+    const EYE = 1.35;
+    let eye = EYE;
+    let pitch = 0;
+    const KEYS = new Set(["w", "a", "s", "d", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+    const keyName = (e: KeyboardEvent) => (e.code.startsWith("Key") ? e.code.slice(3).toLowerCase() : e.key);
+
+    type Seat = { x: number; y: number; face: number; eye: number; out: [number, number] };
+    const SEATS: Seat[] = [
+      { x: 640, y: 305, face: -Math.PI / 2, eye: 1.12, out: [-40, 0] }, // Campfire sofa, three places, facing the rug
+      { x: 640, y: 331, face: -Math.PI / 2, eye: 1.12, out: [-40, 0] },
+      { x: 640, y: 357, face: -Math.PI / 2, eye: 1.12, out: [-40, 0] },
+      { x: 600, y: 280, face: 0.35, eye: 1.0, out: [-36, 0] }, // lounge chairs
+      { x: 600, y: 394, face: 2.75, eye: 1.0, out: [-36, 0] },
+      { x: 466, y: 470, face: 0, eye: 1.08, out: [0, -34] }, // Hidden Forest chairs
+      { x: 503, y: 470, face: 0, eye: 1.08, out: [0, -34] },
+      { x: 540, y: 470, face: 0, eye: 1.08, out: [0, -34] },
+      { x: 466, y: 555, face: Math.PI, eye: 1.08, out: [0, 34] },
+      { x: 503, y: 555, face: Math.PI, eye: 1.08, out: [0, 34] },
+      { x: 540, y: 555, face: Math.PI, eye: 1.08, out: [0, 34] },
+      { x: 338, y: 478, face: 0.5, eye: 0.92, out: [-30, -40] }, // Pond bean bags
+      { x: 386, y: 505, face: -1.3, eye: 0.92, out: [40, 0] },
+      { x: 383, y: 553, face: -2.57, eye: 0.92, out: [30, 38] },
+      { x: 630, y: 545, face: Math.PI / 2, eye: 0.98, out: [44, 0] }, // Cave sofas
+      { x: 650, y: 486, face: 0, eye: 0.98, out: [0, 44] },
+    ];
+    let sitting: Seat | null = null;
+    let sitT = 0;
+    let shownHint: "sit" | "stand" | "curtain-close" | "curtain-open" | null = null;
+    const angDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+    const nearestSeat = () => {
+      let best: Seat | null = null;
+      let bd = 48;
+      for (const st of SEATS) { const d = Math.hypot(me.x - st.x, me.y - st.y); if (d < bd) { bd = d; best = st; } }
+      return best;
+    };
+    const findFree = (x: number, y: number): [number, number] => {
+      for (let r = 0; r <= 90; r += 8) {
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2;
+          const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+          if (canStand(px, py)) return [px, py];
+        }
+      }
+      return [x, y];
+    };
+    const setCurtain = (c: Curtain, closed: boolean) => {
+      c.target = closed ? 1 : 0;
+      if (closed && Math.abs(me.x - c.fixed) < 16 && me.y > c.a0 - 15 && me.y < c.a1 + 15) me.x = me.x < c.fixed ? c.fixed - 18 : c.fixed + 18;
+    };
+    const curtainDist = (c: Curtain) => (me.y >= c.a0 - 15 && me.y <= c.a1 + 15 ? Math.abs(me.x - c.fixed) : Infinity);
+    const nearestCurtain = (): [Curtain | null, number] => {
+      let best: Curtain | null = null;
+      let bd = Infinity;
+      for (const c of curtains) { const d = curtainDist(c); if (d < bd) { bd = d; best = c; } }
+      return [best, bd];
+    };
+    const nearestInteract = (): { kind: "curtain"; c: Curtain } | { kind: "seat"; st: Seat } | null => {
+      const st = nearestSeat();
+      const ds = st ? Math.hypot(me.x - st.x, me.y - st.y) : Infinity;
+      const [c, dc] = nearestCurtain();
+      if (c && dc < 44 && dc <= ds) return { kind: "curtain", c };
+      return st ? { kind: "seat", st } : null;
+    };
+    const toggleSit = () => {
+      if (mode !== "play") return;
+      if (sitting) {
+        const [fx, fy] = findFree(sitting.x + sitting.out[0], sitting.y + sitting.out[1]);
+        me.x = fx; me.y = fy;
+        sitting = null;
+      } else {
+        const what = nearestInteract();
+        if (what?.kind === "curtain") setCurtain(what.c, what.c.target < 0.5);
+        else if (what?.kind === "seat") { sitting = what.st; sitT = 0; }
+      }
+    };
+    const acv = renderer.domElement;
+    const isLocked = () => document.pointerLockElement === acv;
+    const capture = () => {
+      try {
+        const r = acv.requestPointerLock() as unknown as Promise<void> | undefined;
+        r?.catch?.(() => {});
+      } catch {
+        /* not available: dragging still works */
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (mode !== "play" && mode !== "enter") return;
+      const k = keyName(e);
+      if (KEYS.has(k)) {
+        keys.add(k);
+        e.preventDefault();
+        if (sitting && (k === "w" || k === "ArrowUp" || k === "s" || k === "ArrowDown") && !e.repeat) toggleSit();
+      }
+      if (k === "e" || e.code === "Space") { e.preventDefault(); if (!e.repeat) toggleSit(); }
+      if (e.key === "Escape") avatarApi.current?.stop();
+    };
+    const onKeyUp = (e: KeyboardEvent) => { keys.delete(keyName(e)); };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+
+    const eyeQuat = new THREE.Quaternion();
+    const eul = new THREE.Euler(0, 0, 0, "YXZ");
+    const eyePos = new THREE.Vector3();
+    const setEyePose = () => {
+      const [wx, wz] = toWorld(me.x, me.y);
+      eyePos.set(wx, eye, wz);
+      eul.set(pitch, me.face + Math.PI, 0, "YXZ");
+      eyeQuat.setFromEuler(eul);
+    };
+    const raiseWalls = (up: boolean) => {
+      for (const h of wallHung) h.m.position.y = up ? h.high : h.low;
+      for (const { m, h } of wallMeshes) {
+        const k = up ? 2.3 / h : 1;
+        m.scale.y = k;
+        m.position.y = 0.04 + (h * k) / 2;
+      }
+    };
+    let touchedByPlay = false;
+    const startPlay = () => {
+      if (mode !== "orbit") return;
+      saved.pos.copy(camera.position);
+      saved.quat.copy(camera.quaternion);
+      saved.target.copy(controls.target);
+      saved.fov = camera.fov;
+      controls.autoRotate = false;
+      controls.enabled = false;
+      pitch = 0;
+      you.visible = false;
+      raiseWalls(true);
+      mode = "enter";
+      touchedByPlay = true;
+      setWalking(true);
+      setCommenting(false);
+      setDraft(null);
+      capture();
+      mount.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    };
+    const stopPlay = () => {
+      if (mode !== "play" && mode !== "enter") return;
+      if (sitting) { const [fx, fy] = findFree(sitting.x + sitting.out[0], sitting.y + sitting.out[1]); me.x = fx; me.y = fy; sitting = null; }
+      keys.clear();
+      you.visible = true;
+      raiseWalls(false);
+      mode = "exit";
+      setWalking(false);
+      if (isLocked()) document.exitPointerLock();
+    };
+    avatarApi.current = {
+      start: startPlay,
+      stop: stopPlay,
+      sit: toggleSit,
+      press: (k, down) => { if (down) keys.add(k); else keys.delete(k); },
+    };
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    const look = (mx: number, my: number, k: number) => {
+      me.face -= mx * k;
+      pitch = Math.max(-1.2, Math.min(1.1, pitch - my * k * 0.85));
+    };
+    const aOnDown = (e: PointerEvent) => {
+      if (mode !== "play") return;
+      if (!isLocked()) capture();
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+    };
+    const aOnMove = (e: PointerEvent) => {
+      if (mode !== "play") return;
+      if (isLocked()) { look(e.movementX, e.movementY, 0.0024); return; }
+      if (!dragging) return;
+      look(e.clientX - lastX, e.clientY - lastY, 0.005);
+      lastX = e.clientX; lastY = e.clientY;
+    };
+    const aOnUp = () => { dragging = false; };
+    const onLockChange = () => setLocked(isLocked());
+    acv.addEventListener("pointerdown", aOnDown);
+    window.addEventListener("pointermove", aOnMove);
+    window.addEventListener("pointerup", aOnUp);
+    document.addEventListener("pointerlockchange", onLockChange);
+
+    let lastT = performance.now();
+    const stepYou = (now: number) => {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      if (mode === "play" || mode === "enter") {
+        if (keys.has("ArrowLeft")) me.face += 1.9 * dt;
+        if (keys.has("ArrowRight")) me.face -= 1.9 * dt;
+        const fwd = sitting ? 0 : (keys.has("w") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("s") || keys.has("ArrowDown") ? 1 : 0);
+        const str = sitting ? 0 : (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
+        let dx = Math.sin(me.face) * fwd - Math.cos(me.face) * str;
+        let dy = Math.cos(me.face) * fwd + Math.sin(me.face) * str;
+        const len = Math.hypot(dx, dy);
+        me.moving = len > 0;
+        if (len > 0) {
+          dx /= len; dy /= len;
+          const sp = 105 * dt;
+          const nx = me.x + dx * sp, ny = me.y + dy * sp;
+          if (canStand(nx, ny)) { me.x = nx; me.y = ny; }
+          else if (canStand(nx, me.y)) me.x = nx;
+          else if (canStand(me.x, ny)) me.y = ny;
+        }
+      } else {
+        me.moving = false;
+      }
+      if (sitting) {
+        const k = Math.min(1, dt * 6);
+        me.x += (sitting.x - me.x) * k;
+        me.y += (sitting.y - me.y) * k;
+        sitT += dt;
+        if (sitT < 0.5) me.face += angDiff(sitting.face, me.face) * Math.min(1, dt * 8);
+        const rel = angDiff(me.face, sitting.face);
+        const lim = 1.9;
+        if (rel > lim) me.face = sitting.face + lim;
+        else if (rel < -lim) me.face = sitting.face - lim;
+        me.moving = false;
+      }
+      eye += ((sitting ? sitting.eye : EYE) - eye) * Math.min(1, dt * 6);
+      if (mode === "play") {
+        const what = sitting ? null : nearestInteract();
+        const want: "sit" | "stand" | "curtain-close" | "curtain-open" | null = sitting ? "stand" : what?.kind === "curtain" ? (what.c.target > 0.5 ? "curtain-open" : "curtain-close") : what?.kind === "seat" ? "sit" : null;
+        if (want !== shownHint) { shownHint = want; setHint(want); }
+      } else if (shownHint !== null) { shownHint = null; setHint(null); }
+      const [wx, wz] = toWorld(me.x, me.y);
+      you.position.x = wx;
+      you.position.z = wz;
+      you.rotation.y = me.face;
+      const sw = me.moving ? Math.sin(now / 120) * 0.7 : 0;
+      legL.rotation.x = sw;
+      legR.rotation.x = -sw;
+      for (const c of curtains) {
+        if (c.cur === c.target) continue;
+        c.cur += (c.target - c.cur) * (reduced ? 1 : 0.07);
+        if (Math.abs(c.cur - c.target) < 0.002) c.cur = c.target;
+        c.update(c.cur);
+        c.block.splice(0, 4, ...(c.cur > 0.3 ? c.on : c.off));
+      }
+      const wantFov = mode === "orbit" || mode === "exit" ? saved.fov : 72;
+      if (Math.abs(camera.fov - wantFov) > 0.05) {
+        camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 5);
+        camera.updateProjectionMatrix();
+      }
+      if (mode === "enter") {
+        setEyePose();
+        const k = Math.min(1, dt * 4.5);
+        camera.position.lerp(eyePos, k);
+        camera.quaternion.slerp(eyeQuat, k);
+        if (camera.position.distanceTo(eyePos) < 0.15) mode = "play";
+      } else if (mode === "play") {
+        setEyePose();
+        const bob = me.moving && !sitting ? Math.sin(now / 120) * 0.025 : 0;
+        camera.position.set(eyePos.x, eyePos.y + bob, eyePos.z);
+        camera.quaternion.copy(eyeQuat);
+      } else if (mode === "exit") {
+        const k = Math.min(1, dt * 3.5);
+        camera.position.lerp(saved.pos, k);
+        camera.quaternion.slerp(saved.quat, k);
+        if (camera.position.distanceTo(saved.pos) < 0.08) {
+          camera.position.copy(saved.pos);
+          camera.quaternion.copy(saved.quat);
+          controls.target.copy(saved.target);
+          controls.enabled = true;
+          mode = "orbit";
+        }
+      }
+    };
+
     // ---------- size & loop ----------
     const dir0 = camera.position.clone().sub(controls.target).normalize();
     const dist0 = camera.position.distanceTo(controls.target);
@@ -1643,7 +2028,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       const h = mount.clientHeight;
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      if (!touched) {
+      if (!touched && mode === "orbit") {
         const narrow = camera.aspect < 1.9;
         const k = narrow ? Math.min(2.4, 1.9 / camera.aspect) : 1;
         controls.target.set(1.2, 0.2, 2.4);
@@ -1656,6 +2041,7 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
     controls.addEventListener("start", () => { touched = true; });
+    void touchedByPlay;
 
     const v = new THREE.Vector3();
     const place = (el: HTMLElement | null, x: number, y: number, h: number) => {
@@ -1719,15 +2105,25 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
 
     let raf = 0;
     const tick = () => {
-      if (fly) {
+      if (fly && mode === "orbit") {
         controls.target.lerp(fly.t, 0.08);
         camera.position.lerp(fly.p, 0.08);
         if (camera.position.distanceTo(fly.p) < 0.03) fly = null;
       }
-      controls.update();
+      stepYou(performance.now());
+      if (mode === "orbit") controls.update();
       if (guardHead && !reduced) (guardHead as THREE.Group).rotation.y = Math.sin(performance.now() / 2600) * 0.45;
       renderer.render(scene, camera);
       for (const z of ZONES) place(zoneRefs.current[z.name], z.x, z.y, z.h);
+      if (youRef.current) {
+        if (mode === "orbit") {
+          const [tx, tz] = toWorld(me.x, me.y);
+          v.set(tx, 2.05, tz).project(camera);
+          const w = mount.clientWidth, hh = mount.clientHeight;
+          youRef.current.style.opacity = "1";
+          youRef.current.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * hh}px) translate(-50%, -100%)`;
+        } else youRef.current.style.opacity = "0";
+      }
       for (const n of notesRef.current) {
         const el = pinRefs.current[n.id];
         if (!el) continue;
@@ -1746,6 +2142,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       viewApi.current = null;
       cv.removeEventListener("pointerdown", onDown);
       cv.removeEventListener("pointerup", onUp);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      acv.removeEventListener("pointerdown", aOnDown);
+      window.removeEventListener("pointermove", aOnMove);
+      window.removeEventListener("pointerup", aOnUp);
+      document.removeEventListener("pointerlockchange", onLockChange);
+      avatarApi.current = null;
+      if (document.pointerLockElement === acv) document.exitPointerLock();
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
@@ -1775,6 +2179,13 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             {z.name}
           </div>
         ))}
+        <div
+          ref={youRef}
+          className="absolute left-0 top-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white shadow"
+          style={{ willChange: "transform", opacity: 0 }}
+        >
+          YOU
+        </div>
       </div>
 
       {review && (
@@ -1817,12 +2228,12 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
                 if (!draftText.trim()) return;
                 const px = draft.wx / S + CX, py = draft.wz / S + CZ;
                 const t = DATES[dateRef.current];
-                saveNotes([...notes, {
-                  id: Date.now(), text: draftText.trim(),
+                addNote({
+                  id: Date.now(), text: draftText.trim(), author: authorName(),
                   wx: draft.wx, wy: draft.wy, wz: draft.wz,
                   zone: zoneAt(px, py), plan: [Math.round(px), Math.round(py)],
                   date: t.label, time: clock(minRef.current), cam: draft.cam,
-                }]);
+                });
                 setDraft(null);
               }}
               className="rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white"
@@ -1845,8 +2256,8 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
               {notes.map((n, i) => (
                 <div key={n.id} className={`flex items-start gap-1.5 py-0.5 ${n.done ? "opacity-50" : ""}`}>
                   <span className="font-bold text-accent">{i + 1}</span>
-                  <button onClick={() => openNote(n)} className={`flex-1 text-left hover:text-accent ${n.done ? "line-through" : ""}`}><span className="text-foreground/60">{n.zone}:</span> {n.text}</button>
-                  <button onClick={() => saveNotes(notes.filter((x) => x.id !== n.id))} className="text-foreground/50 hover:text-accent" aria-label="Delete comment">×</button>
+                  <button onClick={() => openNote(n)} className={`flex-1 text-left hover:text-accent ${n.done ? "line-through" : ""}`}><span className="text-foreground/60">{n.zone}{n.author ? ` (${n.author})` : ""}:</span> {n.text}</button>
+                  <button onClick={() => { if (window.confirm("Delete this comment?")) removeNote(n.id); }} className="text-foreground/50 hover:text-accent" aria-label="Delete comment">×</button>
                 </div>
               ))}
               {editId !== null && notes.some((n) => n.id === editId) && (
@@ -1858,13 +2269,13 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
                   />
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     <button
-                      onClick={() => { saveNotes(notes.map((n) => (n.id === editId ? { ...n, text: editText.trim() || n.text } : n))); setEditId(null); }}
+                      onClick={() => { if (editId !== null) editNote(editId, { text: editText.trim() || undefined }); setEditId(null); }}
                       className="rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white"
                     >
                       Save
                     </button>
                     <button
-                      onClick={() => { saveNotes(notes.map((n) => (n.id === editId ? { ...n, done: !n.done } : n))); setEditId(null); }}
+                      onClick={() => { if (editId !== null) editNote(editId, { done: !notes.find((n) => n.id === editId)?.done }); setEditId(null); }}
                       className="rounded-full border border-border px-3 py-1 text-[12px] hover:border-accent"
                     >
                       {notes.find((n) => n.id === editId)?.done ? "Reopen" : "Mark done"}
@@ -1876,14 +2287,14 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
               <div className="mt-1 flex gap-1.5">
                 <button
                   onClick={async () => {
-                    const out = notes.map((n, i) => ({ n: i + 1, zone: n.zone, plan: n.plan, height_m: Math.round(n.wy * 100) / 100, text: n.text, done: !!n.done, sun: `${n.date} ${n.time}`, camera: n.cam }));
+                    const out = notes.map((n, i) => ({ n: i + 1, zone: n.zone, plan: n.plan, height_m: Math.round(n.wy * 100) / 100, author: n.author || "", text: n.text, done: !!n.done, sun: `${n.date} ${n.time}`, camera: n.cam }));
                     try { await navigator.clipboard.writeText(JSON.stringify(out, null, 1)); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch {}
                   }}
                   className="rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white"
                 >
                   {copied ? "Copied" : "Copy all"}
                 </button>
-                <button onClick={() => saveNotes([])} className="rounded-full border border-border px-3 py-1 text-[12px] hover:border-accent">Clear</button>
+                <button onClick={() => void pull()} className="rounded-full border border-border px-3 py-1 text-[12px] hover:border-accent">Refresh</button>
               </div>
             </div>
           )}
@@ -1903,6 +2314,22 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
       </div>
 
       <div className="absolute right-4 top-4 flex flex-col items-end gap-2">
+        <button
+          onClick={() => (walking ? avatarApi.current?.stop() : avatarApi.current?.start())}
+          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+        >
+          {walking ? "Exit  ·  Esc" : "Take control of YOU"}
+        </button>
+        {walking && !locked && (
+          <p className="max-w-[220px] rounded-md bg-accent px-3 py-2 text-right text-[11px] font-medium leading-relaxed text-white shadow">
+            Click the view to capture the mouse, then look around with your trackpad
+          </p>
+        )}
+        {walking && (
+          <p className="max-w-[220px] rounded-md bg-surface/90 px-3 py-2 text-right text-[11px] leading-relaxed text-muted shadow">
+            W A S D or arrows to move · mouse / trackpad to look · E to sit on a chair, sofa or bean bag, or to draw the Pond curtain
+          </p>
+        )}
         <button
           onClick={() => setNames((n) => !n)}
           className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
@@ -1949,6 +2376,34 @@ export default function GreenhouseSceneTreehouse({ embed = false }: { embed?: bo
             : " · the sun is down"}
         </p>
       </div>
+      {walking && hint && (
+        <button
+          onClick={() => avatarApi.current?.sit()}
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-accent"
+        >
+          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : "Press E to open the curtain"}
+        </button>
+      )}
+      {walking && (
+        <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1 sm:hidden" aria-hidden>
+          {[["", ""], ["ArrowUp", "\u2191"], ["", ""], ["ArrowLeft", "\u21b6"], ["ArrowDown", "\u2193"], ["ArrowRight", "\u21b7"]].map(([k, label], i) =>
+            k ? (
+              <button
+                key={i}
+                onPointerDown={(e) => { e.preventDefault(); avatarApi.current?.press(k, true); }}
+                onPointerUp={() => avatarApi.current?.press(k, false)}
+                onPointerLeave={() => avatarApi.current?.press(k, false)}
+                onPointerCancel={() => avatarApi.current?.press(k, false)}
+                className="h-11 w-11 touch-none rounded-lg border border-border bg-surface/90 text-lg text-foreground shadow"
+              >
+                {label}
+              </button>
+            ) : (
+              <span key={i} />
+            ),
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -13,15 +13,15 @@ export const roles: Role[] = [
   {
     key: "designer",
     chip: "Service / Experience Designer",
-    featured: ["vip-concierge-robot", "saihst-hospital-metaverse", "samsung-lifelog-minifridge"],
+    featured: ["vip-concierge-robot", "research:greenhouse-participatory-design", "saihst-hospital-metaverse"],
     rest: [
+      "samsung-lifelog-minifridge",
       "starfield-existing-branch",
       "starfield-new-branch-1",
       "starfield-new-branch-2",
       "undergraduate-works",
       "samsung-bixby-cooking-assistant",
       "military-3d-battlefield-mapping",
-      "research:greenhouse-participatory-design",
     ],
   },
   {
@@ -29,6 +29,7 @@ export const roles: Role[] = [
     chip: "PM",
     featured: ["vip-concierge-robot", "disability-as-market", "military-3d-battlefield-mapping"],
     rest: [
+      "research:greenhouse-participatory-design",
       "manufacturing-worker-training-ai",
       "samsung-ax-dashboard",
       "samsung-bixby-cooking-assistant",
@@ -41,14 +42,14 @@ export const roles: Role[] = [
   {
     key: "uxr",
     chip: "UX Researcher",
-    featured: ["disability-as-market", "vip-concierge-robot", "samsung-lifelog-minifridge"],
+    featured: ["disability-as-market", "research:greenhouse-participatory-design", "vip-concierge-robot"],
     rest: [
+      "samsung-lifelog-minifridge",
       "starfield-existing-branch",
       "starfield-new-branch-1",
       "starfield-new-branch-2",
       "military-hr-big-data",
       "research:idd-agent-simulation",
-      "research:greenhouse-participatory-design",
     ],
   },
   {

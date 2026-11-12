@@ -164,12 +164,12 @@ export const homeRoles = [
     "cards": [
       "vip-concierge-robot",
       "saihst-hospital-metaverse",
-      "samsung-lifelog-minifridge",
+      "greenhouse",
       "starfield-existing-branch",
       "undergraduate-works",
       "samsung-bixby-cooking-assistant"
     ],
-    "total": 9
+    "total": 10
   },
   {
     "key": "pm",
@@ -180,9 +180,9 @@ export const homeRoles = [
       "military-3d-battlefield-mapping",
       "manufacturing-worker-training-ai",
       "samsung-ax-dashboard",
-      "samsung-bixby-cooking-assistant"
+      "greenhouse"
     ],
-    "total": 10
+    "total": 11
   },
   {
     "key": "uxr",
@@ -190,12 +190,12 @@ export const homeRoles = [
     "cards": [
       "disability-as-market",
       "vip-concierge-robot",
-      "samsung-lifelog-minifridge",
+      "greenhouse",
       "starfield-existing-branch",
       "military-hr-big-data",
       "research:idd-agent-simulation"
     ],
-    "total": 8
+    "total": 9
   },
   {
     "key": "strategist",

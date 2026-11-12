@@ -34,7 +34,7 @@ for (const r of research) {
   if (!shortLabel[key]) continue;
   byKey.set(key, {
     key,
-    href: `/research/${r.slug}`,
+    href: r.href ?? `/research/${r.slug}`,
     title: shortLabel[key],
     org: r.venue ?? "Research",
     image: r.images?.[0],

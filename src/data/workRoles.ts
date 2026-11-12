@@ -21,6 +21,7 @@ export const roles: Role[] = [
       "undergraduate-works",
       "samsung-bixby-cooking-assistant",
       "military-3d-battlefield-mapping",
+      "research:greenhouse-participatory-design",
     ],
   },
   {
@@ -47,6 +48,7 @@ export const roles: Role[] = [
       "starfield-new-branch-2",
       "military-hr-big-data",
       "research:idd-agent-simulation",
+      "research:greenhouse-participatory-design",
     ],
   },
   {
@@ -85,4 +87,5 @@ export const shortLabel: Record<string, string> = {
   "military-hr-big-data": "Military HR system",
   "research:idd-agent-simulation": "IDD agent simulation",
   "samsung-brand-fandom": "Samsung brand fandom",
+  "research:greenhouse-participatory-design": "The Greenhouse",
 };

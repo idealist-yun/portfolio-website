@@ -950,13 +950,14 @@ export const projects: Project[] = [
     "brief": "Commissioned by the President of Sungkyunkwan University to design a service and robotic interaction system for guest reception within the presidential office.",
     "role": "Service Design, Human–Robot Interaction Design",
     "outcome": [
-      "Three serving robots were successfully deployed and are currently in operation, delivering high guest satisfaction."
+      "Three serving robots, built on user tests of how they lead, bow and look, are deployed and running in the President's Office.",
+      "The secretarial staff report positive visitor responses, and the university has since held a demonstration for presidents of neighboring universities and alumni association VIPs."
     ],
     "sections": [
       {
         "heading": "GOAL",
         "body": [
-          "To create a serving-robot system for the President’s Office at Sungkyunkwan University—designed to deliver a wow-point experience for visiting VIPs while partially replacing the traditional hospitality roles performed by the secretary staff."
+          "The President of Sungkyunkwan University asked for a “wow point” that would show the university’s technology to VIP guests visiting the President’s Office. To deliver it, I adopted serving robots that take over part of the protocol work traditionally done by the secretary staff, while letting the technology blend into the setting rather than feel foreign."
         ]
       },
       {
@@ -982,6 +983,10 @@ export const projects: Project[] = [
             ]
           },
           {
+            "sub": "Key finding: where the visit peaks"
+          },
+          "Mapping the office experience as a scenario-based service blueprint, we found that guests first look at the artworks, technology and student work on display, and that this session takes the longest part of a visit apart from the meeting itself. In interviews with three VIPs, this session and the commemorative photo after meeting the President drew more satisfaction than expected. So the docent tour and photo-taking became the center of the experience, and the protocol work was split across three robots.",
+          {
             "sub": "3. Concept development inspired by SKKU heritage"
           },
           "We drew inspiration from the historical artwork “The Prince’s Entrance Ceremony”, which depicts the six ceremonial stages the crown prince underwent when entering the state academy, Sungkyunkwan, during the Joseon Dynasty.",
@@ -1003,7 +1008,7 @@ export const projects: Project[] = [
           },
           "”This cultural reinterpretation transformed the guest experience into a symbolic ceremonial journey.",
           "From this narrative structure, we derived three key personas in court servants—the Scholar, the Court Servant, and the Court Lady. These personas guided the interaction flow and ultimately informed the deployment of three serving robots.",
-          "To accomplish this, we purchased three serving robots and initiated the development project.",
+          "To accomplish this, we purchased three serving robots and initiated the development project. I directed the robotics lab’s software development, setting requirements from my experience analysis and design, and worked with an external manufacturer of hydraulic and industrial robots on the hardware.",
           {
             "img": "/images/full/vip-concierge-robot-02.jpg"
           },
@@ -1024,13 +1029,26 @@ export const projects: Project[] = [
             "embed": "vip-robot-sim"
           },
           "Building on this service system, we collaborated with the Mechanical Engineering laboratory to program the serving robots. We scanned the President’s Office to map the full circulation paths and assigned functional behaviors to each route, enabling features such as photo-taking, guided explanations, and beverage service.",
-          "In particular, we utilized the robot’s display to implement guided-tour videos, facial expressions, and AI-driven interaction capabilities."
+          "In particular, we utilized the robot’s display to implement guided-tour videos, facial expressions, and AI-driven interaction capabilities.",
+          {
+            "sub": "4. Prototyping and testing what visitors feel"
+          },
+          "We built prototypes and tested them through observation and informal trials, asking what makes a robot feel like a docent, an attendant or a servant, and what feels too much or just right.",
+          {
+            "list": [
+              "Leading in front or following behind changed whether visitors saw a robot as a docent or as an attendant, so we decided how the robots follow and set their speed for the mostly middle-aged and older VIPs.",
+              "A bow made visitors feel more honored than speech alone.",
+              "Eyes alone worked better than a full face for the display.",
+              "We also tested how much dressing and painting (clothes, partial or full panel colors) and which voices and tones made each robot feel true to its role without overdoing it."
+            ]
+          },
+          "These tests showed that people accept a robot more readily when its role and behavior fit a context they already understand."
         ]
       },
       {
         "heading": "RESULT",
         "body": [
-          "Finally, we designed custom housings tailored to each robot’s concept.\nThe robots are now fully operational and have become a strong wow-point within the President’s Office.",
+          "Finally, we designed custom housings tailored to each robot’s concept.\nBuilt on these findings, all three robots are now deployed and running in the President’s Office. The secretarial staff report positive visitor responses, and the university has since held a demonstration for presidents of neighboring universities and alumni association VIPs.",
           {
             "img": "/images/full/vip-concierge-robot-07.jpg"
           }

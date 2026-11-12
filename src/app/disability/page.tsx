@@ -5,13 +5,13 @@ import { whyQuote } from "@/data/concept";
 import { PageHeader } from "@/components/ui";
 import Body from "@/components/Body";
 import KanoModel from "@/components/KanoModel";
-import { projects } from "@/data/projects";
+import { manifestoAssumption, manifestoBeginning, manifestoExample } from "@/data/disabilityManifesto";
 
-const origin = projects.find((p) => p.slug === "disability-as-market")!;
-const beginning = origin.sections.find((s) => s.heading === "Beginning")!;
-const assumption = origin.sections.find((s) => s.heading === "Assumption")!;
-const example = origin.sections.find((s) => s.heading.startsWith("Example"))!;
+const beginning = manifestoBeginning;
+const assumption = manifestoAssumption;
+const example = manifestoExample;
 const motive = beginning.body.slice(0, 1);
+const essayTitle = "Disability service design: What I truly wish to carve out!";
 
 
 export const metadata: Metadata = { title: "Disability — Ian Lee" };
@@ -68,18 +68,18 @@ export default function DisabilityPage() {
         <section className="max-w-none">
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">Beginning</h2>
           <div className="mt-4 h-px w-10 bg-accent" />
-          <Body items={motive} alt={origin.title} />
+          <Body items={motive} alt={essayTitle} />
         </section>
         <section className="max-w-none">
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{assumption.heading}</h2>
           <div className="mt-4 h-px w-10 bg-accent" />
-          <Body items={assumption.body.filter((b) => typeof b === "string")} alt={origin.title} />
+          <Body items={assumption.body.filter((b) => typeof b === "string")} alt={essayTitle} />
           <KanoModel />
         </section>
         <section className="max-w-none">
           <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">{example.heading}</h2>
           <div className="mt-4 h-px w-10 bg-accent" />
-          <Body items={example.body} alt={origin.title} />
+          <Body items={example.body} alt={essayTitle} />
         </section>
       </div>
 

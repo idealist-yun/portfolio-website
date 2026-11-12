@@ -407,8 +407,8 @@ export const projects: Project[] = [
   },
   {
     "slug": "disability-as-market",
-    "title": "Disability service design: What I truly wish to carve out!",
-    "org": "Personal research essay + National Rehabilitation Center fieldwork",
+    "title": "Disability service design: Daily-living research with the National Rehabilitation Center and a co-creation designathon",
+    "org": "National Rehabilitation Center (NRC), with AIEX at Sungkyunkwan University",
     "period": "2023 – 2024",
     "location": "Seoul, Korea",
     "phase": "Basic",
@@ -418,64 +418,72 @@ export const projects: Project[] = [
     "images": [
       "/images/cards/disability-as-market.jpg"
     ],
-    "brief": "Participated in a research initiative led by the National Rehabilitation Center, focusing on disability progression in an aging society. I later extended this work by connecting it to a graduate-level hackathon project at Sungkyunkwan University.",
-    "role": "Research Assistant",
+    "brief": "Daily-living and aging research with 9 people with developmental disabilities, stroke and spinal cord injury at the National Rehabilitation Center, followed by a co-creation designathon I organized with 40 students and judges with disabilities.",
+    "role": "Research Assistant (fieldwork, commercialization strategy); organizer of the co-creation designathon",
     "outcome": [
-      "Developed daily-life Customer Journey Maps (CJMs) for three disability groups—developmental disabilities, stroke, and spinal cord injuries—and designed solution concepts based on these insights.",
-      "This project later evolved into my graduate thesis."
+      "Journey maps for three disability groups, coded by ICF level to mark where to intervene.",
+      "Designathon with 40 students produced 9 ideas, and the top ideas became NRC’s implementation projects the following year.",
+      "The fieldwork led to my graduate thesis, a quantitative method for the same problem."
     ],
     "sections": [
-      {
-        "heading": "Beginning",
-        "body": [
-          "Due to my younger sibling’s developmental disability, I defined it as my mission to address issues such as improving the lives of people with disabilities and alleviating the guilt felt by their families. Through studying service design and business, I came to believe that these issues should be approached within the realm of the market. Over time, various experiences broadened my perspective to include designing for the vulnerable as a whole.",
-          "While contemplating how to integrate service design with disability-related fields in my career, I had the opportunity in 2023 to participate in a publication project. This project brought together graduate students from diverse fields, including law, statistics, biotechnology, and service design, to discuss social trends within their respective disciplines.",
-          "In my contribution, I explored the concept of approaching disability not merely from a welfare perspective, but as a market expansion strategy. Through this process, I refined my perspective and, in particular, predicted that the newly released AirPods 4 would incorporate hearing aid functionality.",
           {
-            "img": "/images/full/disability-as-market-01.jpg"
+                "heading": "Context",
+                "body": [
+                      "I joined an internal study at the National Rehabilitation Center (NRC), Korea’s national rehabilitation hospital and research institute, to understand the daily lives of people with disabilities and what they need. It looked at two kinds of problems faced by people with developmental disabilities, stroke and spinal cord injury: those in daily life, and those that emerge with aging.",
+                      "My reason for being there is in the essay behind this work (see the Disability page): disability needs should become products people want to buy, not only assistive technology. That meant understanding users first-hand."
+                ]
           },
           {
-            "link": {
-              "label": "Download PDF",
-              "href": "/files/disability-service-design.pdf"
-            }
-          }
-        ]
-      },
-      {
-        "heading": "Assumption",
-        "body": [
-          "Based on this idea, I developed a hypothesis grounded in the Kano model. When interpreting traditional approaches to disability through the lens of the Kano model, I found that Must-be Quality, which refers to the minimum requirements that cause dissatisfaction if unmet, can be associated with Universal Design. Similarly, One-dimensional Quality, where satisfaction increases proportionally with performance improvement, aligns with Assistive Technology.",
-          "Ultimately, I realized the need for something that had been previously overlooked—an element that provides satisfaction beyond mere performance and serves as an attractive factor. I concluded that this corresponds to the domain of service design, which offers a strategic approach within the market.",
-          {
-            "img": "/images/full/disability-as-market-02.jpg"
-          }
-        ]
-      },
-      {
-        "heading": "Example: Bradley Timepiece",
-        "body": [
-          "The Bradley Timepiece is a tactile luxury watch designed to meet the needs of individuals with visual impairments, allowing them to “feel” the time through movable ball bearings. Inspired by the drawbacks of conventional talking watches, which often draw unwanted attention in public spaces, the Bradley introduces an innovative “touchable watch” concept.\nThis project began with a successful Kickstarter campaign in 2013, raising $600,000 in its initial funding. Since then, the company has continued to thrive, with 98% of its sales coming from non-disabled customers. This serves as an excellent example of transforming the needs of individuals with disabilities into the wants of the general market.",
-          {
-            "img": "/images/full/disability-as-market-03.jpg"
-          }
-        ]
-      },
-      {
-        "heading": "My Trial",
-        "body": [
-          "Based on this hypothesis, I participated in an internal project at the Korean National Rehabilitation Center to better understand the daily lives and needs of individuals with disabilities.",
-          "The project involved observing and interviewing individuals with developmental disabilities, stroke, and spinal cord injuries. By applying the service design process, we identified their needs and worked on selecting and developing technologies to address their challenges.",
-          "In this project, I was responsible for strategizing the commercialization of the proposed technologies and products, as well as exploring their potential expansion to non-disabled users.",
-          {
-            "img": "/images/full/disability-as-market-04.jpg"
+                "heading": "Field research",
+                "body": [
+                      "The fieldwork involved 9 people with these disabilities. We ran semi-structured interviews with a question guide, adapting on the spot, made home visits to see the context of daily life, and shadowed people at care facilities to see how their days actually unfold.",
+                      {
+                            "img": "/images/full/disability-as-market-04.jpg"
+                      },
+                      "We coded routines, frequently used objects, and interaction partners into journey maps, and coded the problem at each point by ICF (International Classification of Functioning) level to mark where to intervene.",
+                      {
+                            "sub": "What the journey maps showed"
+                      },
+                      {
+                            "list": [
+                                  "Working adults with developmental disabilities gave the clearest picture. They struggled with money management, clashed with coworkers over limits in job performance, and, with no one to talk to, felt lonely and were vulnerable to scams. A single broken routine could derail a whole day.",
+                                  "People with spinal cord injury relied heavily on caregivers and needed rehabilitation at home. Aging worsened their pressure ulcers and reduced their function, and large wheelchairs were hard to maneuver indoors.",
+                                  "People who had had a stroke often could not produce the facial expressions they intended, which made conveying emotion difficult."
+                            ]
+                      },
+                      "My own part was strategy: planning how the proposed technologies could be commercialized and how they could extend to users without disabilities."
+                ]
           },
-          "Building on the success of the project, I planned and hosted a hackathon in collaboration with Sungkyunkwan University and the Korea National Rehabilitation Center. Through these ongoing activities, I continue to seek solutions in the fields of service design for individuals with disabilities and the broader design for the vulnerable.",
           {
-            "img": "/images/full/disability-as-market-05.jpg"
+                "heading": "Co-creation designathon",
+                "body": [
+                      "NRC’s scope ended at analyzing the journey maps. I believed a research team’s perspective alone would limit the solutions, so I used AIEX, the design-talent training program I was organizing at my university, to co-organize a designathon with NRC. Students built solutions from the journey maps, and people with the corresponding disabilities judged them.",
+                      {
+                            "img": "/images/full/disability-as-market-05.jpg"
+                      },
+                      {
+                            "list": [
+                                  "I recruited the participants, formed teams based on their majors and skill sets, and designed the format and judging criteria with NRC.",
+                                  "During the event, I coached each team through item selection and business models using design thinking methods.",
+                                  "40 students defined personas from the journey maps and prototyped 9 ideas, including finance and routine management apps, a design that promotes rehabilitation based on in-home activity, a low-seat wheelchair for moving around the home like a cart or bath chair, and an LED mask that displays the emotion the wearer intends.",
+                                  "Because feasibility is best judged by the people concerned, I recruited judges with the corresponding disabilities. The top ideas became NRC’s implementation projects the following year."
+                            ]
+                      }
+                ]
+          },
+          {
+                "heading": "What came next",
+                "body": [
+                      "The fieldwork showed how hard disability research is: daily life is hard to track, participants are hard to recruit, and whether a service works is hard to test. That raised a question: could user personas defined from data and simulated on real scenarios partially substitute for real-user validation?",
+                      "NRC’s work was qualitative and done in person. My master’s thesis built a quantitative method that automates that process with algorithms.",
+                      {
+                            "link": {
+                                  "label": "Read the graduate thesis",
+                                  "href": "/research/disability-persona-augmentation"
+                            }
+                      }
+                ]
           }
-        ]
-      }
     ]
   },
   {

@@ -81,7 +81,7 @@ export default async function ProjectDetail({
       </div>
 
       <div className="mt-16 space-y-16">
-        {project.sections.filter((s) => !(project.slug === "disability-as-market" && (["Beginning", "Assumption"].includes(s.heading) || s.heading.startsWith("Example")))).map((s, i) => (
+        {project.sections.map((s, i) => (
           <Reveal key={i} delay={Math.min(i, 4) * 60}>
             <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">
               {s.heading}

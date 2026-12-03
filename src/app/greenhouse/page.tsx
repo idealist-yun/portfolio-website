@@ -53,6 +53,28 @@ export default function GreenhousePage() {
             </p>
           </div>
 
+          <div id="ai" className="scroll-mt-24">
+            <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">How I used AI</h2>
+            <div className="mt-4 h-px w-10 bg-accent" />
+            <p className="mt-5 text-[18px] leading-[1.7] text-foreground/80">
+              A floor plan cannot show a resident what a room feels like. I used LLM coding tools to build the 3D models on this page, so that a design idea could be walked through, seen and heard in a browser before anything in the room was moved.
+            </p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              {[
+                { name: "Light", text: "The sun moves by date and time of day, using sun angles for Philadelphia, and shows where light and shadow fall in the room." },
+                { name: "Sound", text: "Sound can be switched on, so that conversation and room noise become part of judging the layout." },
+                { name: "People", text: "Anonymous characters walk the plan in situations built from what interviewees said, quoting them directly. They are illustrations, not recorded events." },
+              ].map((c) => (
+                <div key={c.name} className="rounded-lg border border-border p-5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent">{c.name}</p>
+                  <p className="mt-2 text-[16px] leading-[1.65] text-foreground/80">{c.text}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 text-[18px] leading-[1.7] text-foreground/80">
+              AI wrote and revised code. The questions, the research with residents and the design decisions stayed with people. The models are not to scale, and the simulations are a way to discuss the design, not proof of how people will behave in it.
+            </p>
+          </div>
         </div>
       </section>
 

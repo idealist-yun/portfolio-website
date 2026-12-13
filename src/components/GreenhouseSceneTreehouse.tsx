@@ -659,7 +659,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         const [wx0, bz] = toWorld(x0, 197);
         const [wx1] = toWorld(x1, 197);
         const pane = glassWall(wx1 - wx0, partH);
-        if (OPT && !HI) slats(pane, partH);
+        if (OPT) slats(pane, partH);
         else (pane as THREE.Mesh).material = frostMat; // translucent film on the existing glass
         pane.position.set((wx0 + wx1) / 2, partH / 2, bz);
         scene.add(pane);
@@ -684,7 +684,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         grp.position.set(hingeX, 0, dz);
         const pane = glassWall(leafW - 0.04, leafH - 0.06);
         pane.position.set(-dir * leafW / 2, leafH / 2, 0);
-        if (OPT && !HI) slats(pane, leafH - 0.06);
+        if (OPT) slats(pane, leafH - 0.06);
         grp.add(pane);
         const bars: [number, number, number, number, number][] = [
           [leafW, 0.05, 0.05, -dir * leafW / 2, leafH],
@@ -1633,7 +1633,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     // floor lamps (all three versions): warm shade on a thin black stand
     const floorLamp = (px: number, py: number) => {
       const [lx, lz] = toWorld(px, py);
-      if (OPT && !HI) {
+      if (OPT) {
         // the lamp on the team sheet: 164 cm, 20 cm round base, 14 x 14 x 32 cm linen shade, foot switch on the cord
         put(scene, reg(new THREE.CylinderGeometry(0.1, 0.1, 0.035, 28)), 0x1d1b18, 0.5, lx, 0.058, lz);
         put(scene, reg(new THREE.CylinderGeometry(0.011, 0.011, 1.3, 10)), 0x1d1b18, 0.4, lx, 0.04 + 0.65, lz);
@@ -1739,7 +1739,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       g.traverse((o) => { o.castShadow = true; });
       scene.add(g);
     };
-    if (V === "high") {
+    if (V === "high" && !OPT) {
       beanLounger(OPT ? 636 : 624, OPT ? 551 : 548, Math.PI / 2, 0x8fa383, 0xe4b95c); // Nest (1): back to the divider fin wall, facing east
       beanLounger(OPT ? 664 : 661, OPT ? 494 : 482, 0.82, 0xc8765a, 0xe3d6bd); // Nest (2): back to the fin wall tail, looking out through the south-east glass
     } else {
@@ -2165,33 +2165,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       put(scene, reg(new THREE.BoxGeometry(0.06, 0.035, 0.06)), 0x9aa0a6, 0.4, wx, 0.135, wz);
       put(scene, reg(new THREE.BoxGeometry(0.05, 0.015, 0.07)), 0xd8483f, 0.5, wx, 0.1, wz + 0.055);
     };
-    if (HI) {
-      // expensive fake plants: a curved dark-wood planter with dense, layered foliage
-      const C = catmull([[490, 436], [508, 429], [525, 427], [542, 429], [560, 436]], 16);
-      const greens = [0x2f6b3a, 0x3f7d3a, 0x4f8f45, 0x6aa04f, 0x7fae5a, 0x9abf6a];
-      for (let i = 0; i + 4 < C.length; i += 4) {
-        const [ax, az] = toWorld(C[i][0], C[i][1]);
-        const [bx2, bz2] = toWorld(C[i + 4][0], C[i + 4][1]);
-        const g = new THREE.Group();
-        g.position.set((ax + bx2) / 2, 0.15, (az + bz2) / 2);
-        g.rotation.y = Math.atan2(-(bz2 - az), bx2 - ax);
-        put(g, reg(new THREE.BoxGeometry(Math.hypot(bx2 - ax, bz2 - az) + 0.04, 0.9, 0.36)), 0x4a2f1c, 0.6, 0, 0.45, 0);
-        scene.add(g);
-      }
-      for (let i = 0; i < 260; i++) {
-        const pt = C[(rnd2() * (C.length - 1)) | 0];
-        const [wx, wz] = toWorld(pt[0], pt[1]);
-        const leaf = put(scene, reg(new THREE.SphereGeometry(0.07 + rnd2() * 0.06, 7, 5)), greens[(rnd2() * greens.length) | 0], 0.9, wx + (rnd2() - 0.5) * 0.2, 1.12 + rnd2() * rnd2() * 0.65, wz + (rnd2() - 0.5) * 0.26);
-        leaf.scale.set(1.3, 0.55, 0.9);
-        leaf.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
-      }
-      for (let i = 0; i < 14; i++) {
-        const pt = C[2 + ((rnd2() * (C.length - 5)) | 0)];
-        const [wx, wz] = toWorld(pt[0], pt[1]);
-        put(scene, reg(new THREE.SphereGeometry(0.03, 8, 6)), i % 2 ? 0xf2d3c0 : 0xf4f1e8, 0.8, wx + (rnd2() - 0.5) * 0.2, 1.55 + rnd2() * 0.3, wz);
-      }
-      for (const i of [3, 22, 42, 61]) caster(C[Math.min(i, C.length - 1)][0], C[Math.min(i, C.length - 1)][1]);
-    } else if (V === "medium") {
+    if (HI || V === "medium") {
       // the raised metal planter the team picked: 40 x 11 x 31.5 inches, an 8.5 inch trough on four legs with a wire shelf
       const [wx, wz] = toWorld(526, 429);
       const g = new THREE.Group();
@@ -2303,7 +2277,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       const beans: [number, number][] = OPT && V === "low" ? [[362, 505]] : OPT && V === "medium" ? [[336, 488], [388, 500]] : [[336, 488], [388, 500], [380, 556]];
       beans.forEach(([px, py], i) => {
         const [wx, wz] = toWorld(px, py);
-        if (OPT && V === "medium" && i === 0) {
+        if (OPT && V !== "low" && i === 0) {
           // the new bean bag chair on the team sheet: 92 x 90 x 68.5 cm, seat 36 cm high, white teddy fabric
           const g = new THREE.Group();
           const teddy = 0xf5f0e4;
@@ -2696,7 +2670,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       BLOCK.splice(9); // keep the first nine: bins, guard desk, gates and lobby doors
       BLOCK.push(
         [183, 200, 370, 225], [372, 194, 410, 231], [172, 284, 346, 328], [183, 387, 410, 419], [105, 405, 183, 419], [380, 293, 402, 315],
-        [411, 360, 429, 430], V === "medium" ? [501, 422, 551, 436] : [490, 420, 562, 440],
+        [411, 360, 429, 430], V === "medium" || HI ? [501, 422, 551, 436] : [490, 420, 562, 440],
       );
       if (!HI) BLOCK.push([670, 370, 685, 445], [312, 450, 402, 462], [619, 277, 661, 385], [569, 285, 595, 311], [547, 323, 573, 349], [569, 361, 595, 387]);
       if (HI) BLOCK.push([442, 556, 562, 575]);
@@ -2710,7 +2684,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         DISCS.push(V === "low" ? [362, 505, 21] : [388, 500, 21], [634, 250, 9]);
         if (V === "medium") DISCS.push([336, 488, 21]);
       }
-      DISCS.push(HI ? [636, 551, 20] : [636, 551, 22], HI ? [664, 494, 19] : [652, 494, 22]);
+      DISCS.push([636, 551, 22], [652, 494, 22]);
       if (HI) {
         DISCS.push([419, 441, 8]);
         for (const [x, y] of catmull([[629, 266], [649, 296], [654, 331], [649, 366], [629, 396]], 6)) DISCS.push([x, y, 16]);
@@ -2831,7 +2805,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         [456, 487, 518, 549].forEach((x, k) => at(5 + k, x, 540, { face: 0, eye: 1.32, out: [0, -30] }));
         away(9); away(10);
       }
-      at(14, 636, 551); at(15, HI ? 664 : 652, 494);
+      at(14, 636, 551); at(15, OPT ? 652 : 664, 494);
     }
     let sitting: Seat | null = null;
     let sitT = 0;

@@ -1443,8 +1443,9 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       // divider between the Hidden Forest and the Cave: lower, so the glass room stays open
       finWall(FIN_B, 1.3, 1.9, 22, 10, false, 8, HI ? curve([[0, 1.15], [1, 1.9]]) : undefined);
     } else if (V === "medium") {
-      zigzag(FIN_A, 1.6, 0x7d8c78, 0.3, 0.2);
-      zigzag(FIN_B, 1.4, 0x7d8c78, 0.3, 0.2);
+      // the kraft paper accordion wall the team picked: narrow pleats, bent along the same lines
+      zigzag(FIN_A, 1.5, 0xd29c62, 0.07, 0.12);
+      zigzag(FIN_B, 1.5, 0xd29c62, 0.07, 0.12);
     } else {
       // the folding screens the team picked: 4 panels, each 19.7" wide and 70.9" high, woven bamboo in a light wood frame
       const weave = document.createElement("canvas");
@@ -1534,7 +1535,48 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         blobRug(1.05, 0, 0, 0xc0745c, 0.041);
         blobRug(0.55, 0.15, -0.3, 0xd99a80, 0.043);
       } else {
-        rect(572, 292, 652, 388, 0.01, 0xb9ab95, 0.04, 1, false);
+        // the area rug the team picked: faded grey and ivory with a bordered medallion pattern, 8 x 10 ft
+        const c = document.createElement("canvas");
+        c.width = 500; c.height = 725;
+        const g = c.getContext("2d")!;
+        g.fillStyle = "#cdc9c2";
+        g.fillRect(0, 0, 500, 725);
+        for (const [inset, lw, col] of [[10, 10, "#8d8a85"], [28, 4, "#6f6d69"], [56, 14, "#9b9893"], [74, 3, "#6f6d69"]] as [number, number, string][]) {
+          g.strokeStyle = col;
+          g.lineWidth = lw;
+          g.strokeRect(inset, inset, 500 - inset * 2, 725 - inset * 2);
+        }
+        const medallion = (cx: number, cy: number, r: number, col: string) => {
+          g.fillStyle = col;
+          g.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+            if (k === 0) g.moveTo(cx + Math.cos(a) * r * 1.2, cy + Math.sin(a) * r);
+            else g.lineTo(cx + Math.cos(a) * r * 1.2, cy + Math.sin(a) * r);
+          }
+          g.closePath();
+          g.fill();
+        };
+        for (const cy of [180, 362, 544]) {
+          medallion(250, cy, 80, "#85827d");
+          medallion(250, cy, 58, "#d6d2cb");
+          medallion(250, cy, 30, "#76736f");
+          for (const cx of [135, 365]) medallion(cx, cy + 91, 30, "#99958f");
+        }
+        // worn, speckled surface
+        for (let i = 0; i < 9000; i++) {
+          g.fillStyle = rnd2() < 0.5 ? "rgba(70,68,65,0.35)" : "rgba(232,228,220,0.55)";
+          g.fillRect(rnd2() * 500, rnd2() * 725, 2 + rnd2() * 5, 2 + rnd2() * 3);
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        const [ux, uz] = toWorld(592, 338);
+        const area = new THREE.Mesh(reg(new THREE.PlaneGeometry(2.4, 3.0)), reg(new THREE.MeshStandardMaterial({ map: t, roughness: 1 })));
+        area.rotation.x = -Math.PI / 2;
+        area.position.set(ux, 0.047, uz);
+        area.receiveShadow = true;
+        scene.add(area);
+        reg(t);
       }
     }
     // sofa: pebble seats with bolster backs and rolled arms; local +z is the front
@@ -1645,7 +1687,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     if (OPT) {
       floorLamp(HI ? 656 : 660, HI ? 276 : 262); // Clubhouse, just past the end of the sofa
       floorLamp(318, 540); // Hideout
-      floorLamp(672, 548); // Nest
+      if (V !== "medium") floorLamp(672, 548); // Nest (Medium has two lamps)
     }
     if (HI) {
       // one long curved sofa that follows the fin wall, with both ends turning toward the room
@@ -1875,7 +1917,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         return { bx0, bz0, bz1, wb };
       };
       // fixed board on the wall between the entrance partition and the doorway
-      if (OPT && !HI) {
+      if (OPT && V === "low") { // Medium has one sheet, on the sliding door
         const sheetEdge = mat(0xfbfbf8, 0.4);
         board("n", 205, 229, 0.01, 1.83, 1.3, sheetEdge); // beside the doorway
         board("s", 330, 356, 0.01, 1.83, 1.3, sheetEdge); // past the open door, up to the shelf
@@ -2149,6 +2191,31 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         put(scene, reg(new THREE.SphereGeometry(0.03, 8, 6)), i % 2 ? 0xf2d3c0 : 0xf4f1e8, 0.8, wx + (rnd2() - 0.5) * 0.2, 1.55 + rnd2() * 0.3, wz);
       }
       for (const i of [3, 22, 42, 61]) caster(C[Math.min(i, C.length - 1)][0], C[Math.min(i, C.length - 1)][1]);
+    } else if (V === "medium") {
+      // the raised metal planter the team picked: 40 x 11 x 31.5 inches, an 8.5 inch trough on four legs with a wire shelf
+      const [wx, wz] = toWorld(526, 429);
+      const g = new THREE.Group();
+      g.position.set(wx, 0.04, wz);
+      const grey = 0xa9adb0;
+      put(g, reg(new THREE.BoxGeometry(1.016, 0.216, 0.28)), grey, 0.45, 0, 0.692, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        put(g, reg(new THREE.BoxGeometry(0.035, 0.8, 0.035)), grey, 0.45, sx * 0.495, 0.4, sz * 0.127);
+        put(g, reg(new THREE.BoxGeometry(0.042, 0.025, 0.042)), 0x1d1b18, 0.7, sx * 0.495, 0.012, sz * 0.127);
+      }
+      for (const sz of [-0.12, -0.06, 0, 0.06, 0.12]) put(g, reg(new THREE.BoxGeometry(0.98, 0.008, 0.008)), grey, 0.4, 0, 0.2, sz);
+      for (const sx of [-0.49, -0.163, 0.163, 0.49]) put(g, reg(new THREE.BoxGeometry(0.012, 0.012, 0.26)), grey, 0.4, sx, 0.195, 0);
+      // fake plants filling the trough: broad leaves, a few long blades and small flowers
+      for (let i = 0; i < 150; i++) {
+        const leaf = put(g, reg(new THREE.SphereGeometry(0.05 + rnd2() * 0.03, 6, 4)), [0x3f7d3a, 0x5a9a48, 0x7fae5a][i % 3], 0.9, (rnd2() - 0.5) * 0.94, 0.83 + rnd2() * rnd2() * 0.34, (rnd2() - 0.5) * 0.24);
+        leaf.scale.set(1.4, 0.35, 0.8);
+        leaf.rotation.set(rnd2() * 1.6 - 0.8, rnd2() * 6.3, rnd2() * 1.6 - 0.8);
+      }
+      for (let i = 0; i < 34; i++) {
+        const blade = put(g, reg(new THREE.BoxGeometry(0.014, 0.24 + rnd2() * 0.14, 0.004)), 0x8fb567, 0.8, (rnd2() - 0.5) * 0.9, 0.92, (rnd2() - 0.5) * 0.2);
+        blade.rotation.set(rnd2() * 1.4 - 0.7, rnd2() * 3, rnd2() * 1.4 - 0.7);
+      }
+      for (let i = 0; i < 9; i++) put(g, reg(new THREE.SphereGeometry(0.022, 8, 6)), i % 3 ? 0xf0a02c : 0xd8435a, 0.7, 0.22 + rnd2() * 0.24, 0.95 + rnd2() * 0.14, (rnd2() - 0.5) * 0.2);
+      scene.add(g);
     } else if (OPT) {
       // fake plants: separate pots along a simple box
       rect(490, 423, 562, 435, 0.7, 0xd9d4c8, 0.15, 0.8);
@@ -2192,12 +2259,14 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         whiteTable(463, 492, 515, 537);
         whiteTable(516, 492, 567, 537);
         for (const px of [495, 535]) { chair(px, 497, 0); chair(px, 532, Math.PI); }
-        chair(466, 514, Math.PI / 2);
-        chair(564, 514, -Math.PI / 2);
-        // the other two of the eight red chairs, stacked out of the way
-        chair(431, 345, Math.PI / 2);
-        chair(431, 345, Math.PI / 2);
-        scene.children[scene.children.length - 1].position.y += 0.12;
+        if (V === "low") { // Low keeps all eight red chairs, Medium four
+          chair(466, 514, Math.PI / 2);
+          chair(564, 514, -Math.PI / 2);
+          // the other two of the eight, stacked out of the way
+          chair(431, 345, Math.PI / 2);
+          chair(431, 345, Math.PI / 2);
+          scene.children[scene.children.length - 1].position.y += 0.12;
+        }
       } else {
         whiteTable(449, 492, 503, 537);
         whiteTable(504, 492, 558, 537);
@@ -2489,7 +2558,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       nameSign("Hideout", 357, 450.5, 1.55, 2.3, 0, 0.9, 0.26, true); // grey back wall
       // Nest: on the outer face of the divider between the Clubhouse and the Nest, seen on the way in
       if (V === "low") nameSign("Nest", 656, 455.5, 1.45, 1.8, Math.PI, 0.8, 0.24, true);
-      else nameSign("Nest", 637, 441, 1.3, 1.6, Math.atan2(-30, -24), 0.7, 0.22, true);
+      else nameSign("Nest", V === "medium" ? 639 : 637, V === "medium" ? 442.5 : 441, 1.3, 1.6, Math.atan2(-30, -24), 0.7, 0.22, true);
     } else {
       nameSign("Treehouse", 515, 194, 1.95, 2.2, Math.PI, 1.5, 0.4);
       nameSign("Clubhouse", 587, 320, 1.85, 2.3, Math.atan2(515 - 587, 200 - 320)); // horizontal like the others, turned to face the entrance door
@@ -2627,7 +2696,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       BLOCK.splice(9); // keep the first nine: bins, guard desk, gates and lobby doors
       BLOCK.push(
         [183, 200, 370, 225], [372, 194, 410, 231], [172, 284, 346, 328], [183, 387, 410, 419], [105, 405, 183, 419], [380, 293, 402, 315],
-        [411, 360, 429, 430], [490, 420, 562, 440],
+        [411, 360, 429, 430], V === "medium" ? [501, 422, 551, 436] : [490, 420, 562, 440],
       );
       if (!HI) BLOCK.push([670, 370, 685, 445], [312, 450, 402, 462], [619, 277, 661, 385], [569, 285, 595, 311], [547, 323, 573, 349], [569, 361, 595, 387]);
       if (HI) BLOCK.push([442, 556, 562, 575]);
@@ -2649,7 +2718,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       }
       if (HI) for (const px of [456, 487, 518, 549]) DISCS.push([px, 540, 6]);
       else {
-        DISCS.push([431, 345, 9]); // Den chairs sit inside the table block
+        if (V === "low") DISCS.push([431, 345, 9]); // Den chairs sit inside the table block
       }
       if (V === "low") for (const [x, z] of screenPts) { const [px, py] = toPlan(x, z); DISCS.push([px, py, 4]); }
       else { finDiscs(FIN_A); finDiscs(FIN_B); }
@@ -2756,7 +2825,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         at(3, 612, 415, { face: Math.atan2(-40, -47), out: [-32, -26] });
         at(5, 495, 497); at(6, 535, 497); at(7, 466, 514, { face: Math.PI / 2, out: [-24, -30] }); at(8, 495, 532); at(9, 535, 532); at(10, 564, 514, { face: -Math.PI / 2, out: [24, -30] });
         away(11); away(13);
-        if (V === "medium") at(11, 336, 488);
+        if (V === "medium") { away(7); away(10); at(11, 336, 488); }
         else at(12, 362, 505);
       } else {
         [456, 487, 518, 549].forEach((x, k) => at(5 + k, x, 540, { face: 0, eye: 1.32, out: [0, -30] }));

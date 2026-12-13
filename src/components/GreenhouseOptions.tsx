@@ -5,7 +5,7 @@ import GreenhouseSceneTreehouse, { type TreehouseVariant } from "@/components/Gr
 
 const OPTIONS: { id: TreehouseVariant; label: string; budget: string; items: string }[] = [
   { id: "low", label: "Low", budget: "up to $500", items: "Four wood folding walls, standing fan, three floor lamps, whiteboard wallpaper, frosted film, three round coffee tables, leaf film on the roof; current couches, tables, red chairs, bean bag and papasan chairs" },
-  { id: "medium", label: "Medium", budget: "$800 to $1,000", items: "Accordion divider, fake plants, low-cost carpet, standing fan, three floor lamps, whiteboard wallpaper, frosted film, three round coffee tables, one new bean bag, leaf-cut fabric; current couches, tables, red chairs and papasan chairs" },
+  { id: "medium", label: "Medium", budget: "$800 to $1,000", items: "Kraft paper accordion walls, raised metal planter, 8 x 10 ft area rug, standing fan, two floor lamps, one sheet of whiteboard wallpaper, frosted film, three round coffee tables, one new bean bag, leaf-cut fabric; current couches, tables, four red chairs and papasan chairs" },
   { id: "high", label: "High", budget: "no set limit", items: "Long curved couch, dark-wood bar table on the Den wall, custom fin wall, premium fake plants, wood floor and carpet, overhead AC control, light lines, and a tree whose branches carry a leaf-shadow canopy into the glass rooms" },
 ];
 

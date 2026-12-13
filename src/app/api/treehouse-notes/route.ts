@@ -2,7 +2,10 @@ import { get, put } from "@vercel/blob";
 
 export const dynamic = "force-dynamic";
 
-const PATH = "treehouse-notes.json";
+const PUBLIC_PATH = "treehouse-notes.json";
+// the hidden budget-options page keeps its notes apart from the public page
+const OPTIONS_PATH = "treehouse-options-notes.json";
+const pathFor = (req: Request) => (new URL(req.url).searchParams.get("set") === "options" ? OPTIONS_PATH : PUBLIC_PATH);
 const MAX_NOTES = 1000;
 
 type Note = {
@@ -18,7 +21,7 @@ type Note = {
   cam: { pos: number[]; target: number[] };
 };
 
-async function load(): Promise<Note[]> {
+async function load(PATH: string): Promise<Note[]> {
   try {
     const res = await get(PATH, { access: "private", useCache: false });
     if (!res || !res.stream) return [];
@@ -30,7 +33,7 @@ async function load(): Promise<Note[]> {
   }
 }
 
-async function save(notes: Note[]) {
+async function save(PATH: string, notes: Note[]) {
   await put(PATH, JSON.stringify(notes), {
     access: "private",
     contentType: "application/json",
@@ -63,37 +66,37 @@ function clean(raw: unknown): Note | null {
   };
 }
 
-export async function GET() {
-  return Response.json({ notes: await load() }, { headers: { "Cache-Control": "no-store" } });
+export async function GET(req: Request) {
+  return Response.json({ notes: await load(pathFor(req)) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const note = clean(body?.note);
   if (!note) return Response.json({ error: "invalid note" }, { status: 400 });
-  const notes = await load();
+  const notes = await load(pathFor(req));
   if (notes.length >= MAX_NOTES) return Response.json({ error: "too many notes" }, { status: 429 });
   if (!notes.some((x) => x.id === note.id)) notes.push(note);
-  await save(notes);
+  await save(pathFor(req), notes);
   return Response.json({ notes });
 }
 
 export async function PATCH(req: Request) {
   const body = await req.json().catch(() => null);
   if (!body || !num(body.id)) return Response.json({ error: "invalid" }, { status: 400 });
-  const notes = await load();
+  const notes = await load(pathFor(req));
   const n = notes.find((x) => x.id === body.id);
   if (!n) return Response.json({ notes });
   if (typeof body.text === "string" && body.text.trim()) n.text = body.text.trim().slice(0, 1000);
   if (typeof body.done === "boolean") n.done = body.done;
-  await save(notes);
+  await save(pathFor(req), notes);
   return Response.json({ notes });
 }
 
 export async function DELETE(req: Request) {
   const id = Number(new URL(req.url).searchParams.get("id"));
   if (!Number.isFinite(id)) return Response.json({ error: "invalid" }, { status: 400 });
-  const notes = (await load()).filter((x) => x.id !== id);
-  await save(notes);
+  const notes = (await load(pathFor(req))).filter((x) => x.id !== id);
+  await save(pathFor(req), notes);
   return Response.json({ notes });
 }

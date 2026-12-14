@@ -1394,8 +1394,12 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     const FIN_A: [number, number][] = [[600, 208], [650, 214], [672, 236], [676, 290], [676, 360], [666, 410], [652, 436], [646, 456], [634, 469], [618, 474]];
     // options page: nothing by the guard or across the mural, only the divider between the Clubhouse and the Nest
     if (OPT) FIN_A.splice(0, FIN_A.length, [684, 450], [662, 449], [642, 452], [628, 461], [618, 473]);
-    const FIN_B: [number, number][] = [[597, 512], [595, 535], [595, 558], [595, 574]];
-    const FIN_C: [number, number][] = [[409, 510], [409, 532], [409, 553], [409, 574]]; // Hideout | Den, where the curtain hung
+    // options High: the long wall is back, wrapping from the guard side round to the Nest
+    if (OPT && HI) FIN_A.splice(0, FIN_A.length, [600, 208], [652, 214], [676, 236], [682, 290], [682, 360], [672, 410], [656, 436], [648, 456], [635, 469], [618, 474]);
+    if (OPT && V === "medium") FIN_A.splice(0, FIN_A.length, [683, 366], [668, 373], [658, 392], [644, 424], [630, 454], [618, 473]);
+    const FIN_B: [number, number][] = V === "medium" ? [[615, 510], [603, 522], [596, 544], [595, 574]] : [[597, 512], [595, 535], [595, 558], [595, 574]];
+    const DIV_X = V === "low" ? 418 : V === "medium" ? 433 : 409; // Hideout | Den
+    const FIN_C: [number, number][] = V === "medium" ? [[413, 510], [425, 522], [432, 544], [DIV_X, 574]] : [[DIV_X, 510], [DIV_X, 532], [DIV_X, 553], [DIV_X, 574]]; // Hideout | Den, where the curtain hung
     // zigzag divider: Medium is an accordion (narrow pleats of felt), Low a folding wall (wide white panels)
     const zigzag = (pts: [number, number][], h: number, col: number, leafM: number, depth: number) => {
       const P = catmull(pts, 24);
@@ -1441,7 +1445,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
         return h0 + (h1 - h0) * (1 - Math.cos(f * Math.PI)) / 2;
       };
-      finWall(FIN_A, 2.1, 1.9, 22, 6, false, 8, HI ? curve([[0, 1.9], [1, 1.6]]) : undefined);
+      finWall(FIN_A, 2.1, 1.9, 22, 6, false, 8, HI ? curve([[0, 2.15], [0.12, 1.35], [0.25, 1.8], [0.4, 1.1], [0.54, 2.2], [0.66, 1.2], [0.74, 1.2], [0.87, 2.05], [1, 1.55]]) : undefined); // waves high and low, dipping under the Clubhouse sign
       // divider between the Hidden Forest and the Cave: lower, so the glass room stays open
       finWall(FIN_B, 1.3, 1.9, 22, 10, false, 8, HI ? curve([[0, 1.15], [1, 1.9]]) : undefined);
       if (OPT && !HI) finWall(FIN_C, 1.3, 1.9, 22, 10, false, 8, curve([[0, 1.15], [1, 1.9]]));
@@ -1493,9 +1497,9 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
           x += dx; z += dz;
         }
       };
-      screen(656, 458, 0, 0.9); // between the Clubhouse and the Nest
+      screen(OPT ? 640 : 656, OPT ? 446 : 458, 0, OPT ? 0.5 : 0.9); // between the Clubhouse and the Nest
       screen(600, 544, Math.PI / 2); // between the Den and the Nest
-      screen(OPT ? 404 : 432, 538, Math.PI / 2); // between the Hideout and the Den
+      screen(OPT ? DIV_X : 432, 538, Math.PI / 2); // between the Hideout and the Den
     }
 
     // ---------- Campfire: pebble sofa along the fin wall, two lounge chairs, a round rug, curved low tables ----------
@@ -1544,9 +1548,10 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         const c = document.createElement("canvas");
         c.width = 500; c.height = 725;
         const g = c.getContext("2d")!;
-        g.fillStyle = "#cdc9c2";
+        const tone = (grey: string, beige: string) => (HI ? beige : grey);
+        g.fillStyle = tone("#cdc9c2", "#f0dab0");
         g.fillRect(0, 0, 500, 725);
-        for (const [inset, lw, col] of [[10, 10, "#8d8a85"], [28, 4, "#6f6d69"], [56, 14, "#9b9893"], [74, 3, "#6f6d69"]] as [number, number, string][]) {
+        for (const [inset, lw, col] of [[10, 10, tone("#8d8a85", "#c29a62")], [28, 4, tone("#6f6d69", "#ad854f")], [56, 14, tone("#9b9893", "#d4b17a")], [74, 3, tone("#6f6d69", "#ad854f")]] as [number, number, string][]) {
           g.strokeStyle = col;
           g.lineWidth = lw;
           g.strokeRect(inset, inset, 500 - inset * 2, 725 - inset * 2);
@@ -1563,20 +1568,20 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
           g.fill();
         };
         for (const cy of [180, 362, 544]) {
-          medallion(250, cy, 80, "#85827d");
-          medallion(250, cy, 58, "#d6d2cb");
-          medallion(250, cy, 30, "#76736f");
-          for (const cx of [135, 365]) medallion(cx, cy + 91, 30, "#99958f");
+          medallion(250, cy, 80, tone("#85827d", "#cba56c"));
+          medallion(250, cy, 58, tone("#d6d2cb", "#f7e6c2"));
+          medallion(250, cy, 30, tone("#76736f", "#bd955a"));
+          for (const cx of [135, 365]) medallion(cx, cy + 91, 30, tone("#99958f", "#d0ac74"));
         }
         // worn, speckled surface
         for (let i = 0; i < 9000; i++) {
-          g.fillStyle = rnd2() < 0.5 ? "rgba(70,68,65,0.35)" : "rgba(232,228,220,0.55)";
+          g.fillStyle = rnd2() < 0.5 ? tone("rgba(70,68,65,0.35)", "rgba(172,128,68,0.25)") : tone("rgba(232,228,220,0.55)", "rgba(255,240,208,0.55)");
           g.fillRect(rnd2() * 500, rnd2() * 725, 2 + rnd2() * 5, 2 + rnd2() * 3);
         }
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
-        const [ux, uz] = toWorld(592 + LX, 338 + LY);
-        const area = new THREE.Mesh(reg(new THREE.PlaneGeometry(2.4, 3.0)), reg(new THREE.MeshStandardMaterial({ map: t, roughness: 1 })));
+        const [ux, uz] = toWorld(HI ? 586 : 592 + LX, HI ? 326 : 338 + LY);
+        const area = new THREE.Mesh(reg(new THREE.PlaneGeometry(HI ? 3.3 : 2.4, HI ? 3.8 : 3.0)), reg(new THREE.MeshStandardMaterial({ map: t, roughness: 1 })));
         area.rotation.x = -Math.PI / 2;
         area.position.set(ux, 0.047, uz);
         area.receiveShadow = true;
@@ -1663,7 +1668,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     };
     if (OPT && !HI) {
       // standing fan, as on the product page: white tower with a loop handle, black display, slatted front, round base
-      const [fx, fz] = toWorld(634, 250);
+      const [fx, fz] = toWorld(645, 207);
       const white = 0xf6f6f4;
       const g = new THREE.Group();
       put(g, reg(new THREE.CylinderGeometry(0.16, 0.17, 0.03, 32)), white, 0.35, 0, 0.015, 0);
@@ -1686,13 +1691,13 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       put(g, reg(new THREE.BoxGeometry(0.114, 0.4, 0.006)), 0xcfd3d6, 0.6, 0, 0.6, 0.068);
       for (let k = -5; k <= 5; k++) put(g, reg(new THREE.BoxGeometry(0.005, 0.4, 0.012)), white, 0.4, k * 0.0105, 0.6, 0.071);
       g.position.set(fx, 0.04, fz);
-      g.rotation.y = -Math.PI / 2; // beside the couch, blowing west into the Clubhouse, clear of the whiteboard wall
+      g.rotation.y = -0.45; // against the wall on the guard's side, blowing into the Clubhouse
       scene.add(g);
     }
     if (OPT && !HI) {
       floorLamp(668, 235); // Clubhouse, just past the end of the sofa
       floorLamp(316, 468); // Hideout, in the corner beside the radiator
-      if (V !== "medium") floorLamp(674, 470); // Nest, behind the chair on the Clubhouse side (Medium has two lamps)
+      if (V !== "medium") floorLamp(658, 430); // Clubhouse side of the Nest wall, by the A/C (Medium has two lamps)
     }
     // small tables that are already in the greenhouse; x and z are world coordinates
     const tableGroup = (x: number, z: number) => {
@@ -1712,12 +1717,18 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         put(g, reg(new THREE.CylinderGeometry(0.008, 0.008, 0.46, 8)), 0x1d1b18, 0.5, Math.cos(a) * 0.17, 0.23, Math.sin(a) * 0.17);
       }
     };
-    // blond wooden low table with a slatted shelf
-    const woodTable = (x: number, z: number) => {
+    // lift-top coffee table: storage under the lid, an open shelf below, tapered black legs
+    const liftTopTable = (x: number, z: number) => {
       const g = tableGroup(x, z);
-      put(g, reg(new THREE.BoxGeometry(0.4, 0.04, 0.7)), 0xd2a86c, 0.55, 0, 0.4, 0);
-      for (const lx of [-0.17, 0.17]) for (const lz of [-0.31, 0.31]) put(g, reg(new THREE.BoxGeometry(0.045, 0.39, 0.045)), 0xc0945a, 0.6, lx, 0.195, lz);
-      for (const lx of [-0.12, -0.04, 0.04, 0.12]) put(g, reg(new THREE.BoxGeometry(0.05, 0.018, 0.62)), 0xc0945a, 0.6, lx, 0.14, 0);
+      const wood = 0x9a6b40, side = 0x87592f;
+      put(g, reg(new THREE.BoxGeometry(0.5, 0.025, 1.0)), wood, 0.55, 0, 0.448, 0); // the lid
+      put(g, reg(new THREE.BoxGeometry(0.48, 0.022, 0.96)), wood, 0.6, 0, 0.161, 0); // shelf
+      for (const lz of [-0.47, 0.47]) put(g, reg(new THREE.BoxGeometry(0.48, 0.285, 0.022)), side, 0.6, 0, 0.293, lz);
+      for (const lx of [-0.23, 0.23]) put(g, reg(new THREE.BoxGeometry(0.022, 0.11, 0.92)), side, 0.6, lx, 0.38, 0);
+      for (const lx of [-0.19, 0.19]) for (const lz of [-0.42, 0.42]) {
+        const leg = put(g, reg(new THREE.CylinderGeometry(0.026, 0.015, 0.155, 10)), 0x1d1b18, 0.5, lx, 0.078, lz);
+        leg.rotation.set(-Math.sign(lz) * 0.14, 0, Math.sign(lx) * 0.14);
+      }
     };
     // white top on a black frame
     const whiteTopTable = (x: number, z: number) => {
@@ -1725,6 +1736,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       put(g, reg(new THREE.BoxGeometry(0.4, 0.035, 0.8)), 0xf4f4f1, 0.35, 0, 0.44, 0);
       put(g, reg(new THREE.BoxGeometry(0.38, 0.05, 0.78)), 0x1d1b18, 0.5, 0, 0.398, 0);
       for (const lx of [-0.17, 0.17]) for (const lz of [-0.37, 0.37]) put(g, reg(new THREE.BoxGeometry(0.035, 0.39, 0.035)), 0x1d1b18, 0.5, lx, 0.195, lz);
+      return g;
     };
     // the dark turned pedestal table that stands between the papasan chairs
     const pedestalTable = (x: number, z: number) => {
@@ -1742,10 +1754,11 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     };
 
     // High: the line of the single continuous sofa, both ends turning toward the room
-    const SOFA: [number, number][] = [[602, 262], [632, 267], [652, 292], [659, 322], [652, 354], [632, 378], [602, 386]];
+    const SOFA: [number, number][] = [[630, 262], [642, 278], [649, 300], [651, 324], [649, 348], [642, 370], [630, 386]]; // a gentle curve, pulled in from the fin wall
     // High: the two Nest seats are single armchairs in the sofa's olive; [x, y, the point outside each one looks at, cushion]
     const NEST_CHAIRS: [number, number, number, number, number][] = [[660, 497, 668, 600, 0xd9792f], [630, 546, 700, 582, 0xe9dcc0]];
-    const NEST_TABLES: [number, number][] = [[634, 484], [610, 565]]; // a small table by each armchair
+    const NEST_TABLES: [number, number][] = [[674, 468], [610, 565]]; // a small table by each armchair
+    const HIDE_TABLES: [number, number][] = [[357, 479], [362, 516]]; // and one by each Hideout chair
     // one seamless sofa: plinth, seat and backrest are each a single extruded body along the curve
     const contSofa = (line: [number, number][], open: [number, number], pillows: [number, number][]) => {
       const P = catmull(line, 16).map(([px, py]) => toWorld(px, py));
@@ -1792,7 +1805,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       }
     };
     if (HI) {
-      contSofa(SOFA, [610, 324], [[0.14, 0xe9dcc0], [0.5, 0xd9792f], [0.86, 0xe9dcc0]]);
+      contSofa(SOFA, [590, 324], [[0.14, 0xe9dcc0], [0.5, 0xe9dcc0], [0.86, 0xe9dcc0]]);
       for (const [px, py, fx, fy, col] of NEST_CHAIRS) {
         const [x, z] = toWorld(px, py);
         const g = new THREE.Group();
@@ -1807,7 +1820,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         g.rotation.y = Math.atan2(fx - px, fy - py);
         scene.add(g);
       }
-      for (const [px, py] of NEST_TABLES) {
+      for (const [px, py] of [...NEST_TABLES, ...HIDE_TABLES]) {
         // the same tall round table as by the Clubhouse sofa, a size smaller
         const [x, z] = toWorld(px, py);
         put(scene, reg(new THREE.CylinderGeometry(0.15, 0.15, 0.028, 28)), 0x8a5a35, 0.4, x, 0.62, z);
@@ -1891,14 +1904,14 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       if (!OPT) loungeChair(600, 394, 622, 340, 0xcdbfa4);
     } else {
       // options page: beside the south end of the couch, angled toward the middle of the Clubhouse
-      if (OPT) leatherChair(612 + LX, 415 + LY, 572 + LX, 368 + LY);
+      if (OPT) leatherChair(594 + LX, 416 + LY, 572 + LX, 368 + LY);
       else leatherChair(600, 280, 622, 340);
 
       if (OPT) {
         // two low tables the greenhouse already has (IMG_2650, IMG_9220), in front of the couch
         const at = (px: number, py: number) => toWorld(px + LX, py + LY);
-        woodTable(...at(575, 308));
-        whiteTopTable(...at(575, 356));
+        liftTopTable(...at(575, 332));
+        whiteTopTable(...toWorld(378, 562)).rotation.y = Math.PI / 2;
       } else {
         // the wooden coffee table that is in the room today
         rect(570, 312, 594, 364, 0.04, 0xc08a52, 0.4, 0.5);
@@ -1949,7 +1962,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         scene.add(pm);
       }
     };
-    const TALL: [number, number][] = [[612, 292], [622, 326], [610, 360]];
+    const TALL: [number, number][] = [[588, 292], [594, 326], [588, 360]];
     if (HI) {
       for (const [px, py] of TALL) {
         const [x, z] = toWorld(px, py);
@@ -1973,8 +1986,8 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     // ---------- Campfire: whiteboard wall on the kitchen sliding door, shelf where the old sofa stood ----------
     // a tall round table beside every Hideout and Nest seat (one is on hand, the rest would be bought)
     const sideTables: [number, number][] = V === "low"
-      ? [[386, 500], [608, 566], [630, 480]]
-      : [[320, 529], [386, 512], [608, 566], [630, 480]];
+      ? [[376, 484], [608, 566], [673, 468]]
+      : [[320, 529], [355, 540], [608, 566], [673, 468]];
     if (OPT && !HI) {
       // under the whiteboard, on the strip of wall the sliding door never covers
       wickerTable(...toWorld(427, 340));
@@ -2295,7 +2308,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     }
 
     if (HI) {
-      const [wx, wz] = toWorld(502, 429);
+      const [wx, wz] = toWorld(530, 429);
       const g = new THREE.Group();
       g.position.set(wx, 0.04, wz);
       put(g, reg(new THREE.BoxGeometry(1.44, 0.04, 0.3)), 0x55534e, 0.9, 0, 0.02, 0);
@@ -2386,7 +2399,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       scene.add(g);
     } else if (V === "medium") {
       // the raised metal planter the team picked: 40 x 11 x 31.5 inches, an 8.5 inch trough on four legs with a wire shelf
-      const [wx, wz] = toWorld(502, 429);
+      const [wx, wz] = toWorld(530, 429);
       const g = new THREE.Group();
       g.position.set(wx, 0.04, wz);
       const grey = 0xa9adb0;
@@ -2448,7 +2461,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     }
 
     // options page: every Hideout bean bag is the armchair one; [x, y, the way it faces]
-    const armBeans: [number, number, number][] = V === "low" ? [[352, 505, 0.5]] : V === "medium" ? [[335, 488, 0.75], [380, 547, -1.57]] : [[326, 472, -0.23], [386, 496, -0.79], [384, 556, -1.27]]; // High: a fan along the wall and divider, all looking out to the south-west corner
+    const armBeans: [number, number, number][] = V === "low" ? [[352, 505, 0.5]] : V === "medium" ? [[335, 488, 0.75], [386, 527, -1.8]] : [[326, 472, -0.23], [374, 550, -2.2]]; // High: two chairs looking out to the south-west corner
 
     // ---------- Pond: a soft blue rug and four bean bags near the floor ----------
     {
@@ -2473,29 +2486,12 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       rm.rotation.x = -Math.PI / 2;
       rm.position.set(qx + 0.1, 0.056, qz);
       scene.add(rm);
-      } else if (V !== "low") {
-        // a deep green rug with large leaves and a cream border, to go with the tree and the leaf canopy
+      } else if (V === "high") {
+        // a plain deep green rug with rounded corners
         const c = document.createElement("canvas");
         c.width = 600; c.height = 700;
         const g = c.getContext("2d")!;
-        const round = (inset: number, r: number) => { g.beginPath(); g.roundRect(inset, inset, c.width - inset * 2, c.height - inset * 2, r); };
-        round(0, 130); g.fillStyle = "#e9dfc6"; g.fill();
-        round(22, 112); g.fillStyle = "#1f4a43"; g.fill();
-        g.save(); round(22, 112); g.clip();
-        const leaf = (x: number, y: number, len: number, a: number, col: string) => {
-          g.save(); g.translate(x, y); g.rotate(a);
-          g.fillStyle = col; g.beginPath(); g.moveTo(0, 0);
-          g.quadraticCurveTo(len * 0.45, -len * 0.34, len, 0);
-          g.quadraticCurveTo(len * 0.45, len * 0.34, 0, 0); g.fill();
-          g.strokeStyle = "rgba(233,223,198,0.55)"; g.lineWidth = 3;
-          g.beginPath(); g.moveTo(len * 0.06, 0); g.lineTo(len * 0.9, 0); g.stroke();
-          g.restore();
-        };
-        const greens = ["#3f7a5b", "#6d9a62", "#2f6150", "#c8a24a"];
-        for (const [x, y, a] of [[60, 80, 0.7], [560, 640, 3.9], [540, 70, 2.4], [70, 630, -0.8]] as [number, number, number][])
-          for (let k = 0; k < 5; k++) leaf(x, y, 190 - Math.abs(k - 2) * 28, a + (k - 2) * 0.42, greens[(k + (x > 300 ? 1 : 0)) % 4]);
-        g.restore();
-        g.strokeStyle = "#c8a24a"; g.lineWidth = 7; round(48, 90); g.stroke();
+        g.beginPath(); g.roundRect(0, 0, c.width, c.height, 130); g.fillStyle = "#1f4a43"; g.fill();
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
@@ -2573,12 +2569,13 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       fairy([[682, 205, 2.15], [682, 265, 2.15], [682, 337, 2.2]]); // mural wall
       fairy([[682, 337, 2.25], [682, 372, 2.25], [682, 410, 2.25], [682, 445, 2.25]], 0.05); // pulled tight above the Clubhouse sign
       fairy([[415, 345, 2.2], [415, 390, 2.2], [415, 440, 2.2]]); // above the shelves
+      for (const y of [262, 322, 384]) fairy([[420, y, 2.26], [505, y, 2.26], [590, y, 2.26], [680, y, 2.26]], 0.13); // across the Clubhouse, hanging just under its 2.3 m ceiling
       fairy([[312, 452, 2.05], [357, 452, 2.05], [405, 452, 2.05]], 0.2); // Hideout, grey wall
       fairy([[309, 455, 1.9], [309, 495, 1.9], [309, 532, 1.9]], 0.2); // Hideout, west glass
       fairy([[420, 572, 1.82], [462, 572, 1.82], [505, 572, 1.82], [548, 572, 1.82], [592, 572, 1.82]], 0.18); // Den, south glass
       fairy([[682, 452, 1.9], [682, 495, 1.9], [682, 535, 1.84], [682, 572, 1.78]], 0.18); // Nest, east glass
       fairy([[684, 450, 1.95], [650, 453, 2.0], [620, 470, 1.9]], 0.1); // along the top of the Nest divider
-      fairy([[464, 439, 0.66], [485, 439, 0.7], [505, 439, 0.66], [525, 439, 0.71], [541, 439, 0.66]], 0.06); // along the planter's front rim
+      fairy([[492, 439, 0.66], [513, 439, 0.7], [533, 439, 0.66], [553, 439, 0.71], [569, 439, 0.66]], 0.06); // along the planter's front rim
 
       // the wooden tree in the corner between the Clubhouse and the Hideout
       const tube = (pts: [number, number, number][], r0: number, material: THREE.Material) => {
@@ -2745,21 +2742,21 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     };
     if (OPT) {
       nameSign("Treehouse", 515, 194.5, 2.19, 2.3, Math.PI, 1.5, 0.22, true); // on the partition above the door
-      nameSign("Clubhouse", 683.8, 392, 2.0, 2.3, -Math.PI / 2, 0.9, 0.26, true); // the grey wall by the A/C, above the three prints
       if (HI) {
-        const [ax, az] = toWorld(415.5, 512);
-        put(scene, reg(new THREE.BoxGeometry(0.8, 0.025, 0.025)), 0x1d1b18, 0.5, ax + 0.4, 1.79, az); // arm reaching out of the divider
-        nameSign("Den", 434, 512, 1.62, 1.79, Math.PI, 0.7, 0.22);
+        nameSign("Clubhouse", 653.8, 237.4, 1.35, 1.6, Math.atan2(-0.72, 0.7), 0.64, 0.22, true); // on the far corner of the long fin wall, in view from the door
+        nameSign("Den", 409, 506.5, 1.25, 1.7, Math.PI, 0.22, 0.8, true); // upright on the north end of the display divider
+      } else if (V === "medium") {
+        nameSign("Clubhouse", 644.7, 410.6, 1.25, 1.5, Math.atan2(-0.92, -0.4), 0.7, 0.22, true);
+        nameSign("Den", 430.1, 521.7, 1.25, 1.48, Math.atan2(0.87, -0.49), 0.55, 0.2, true); // on the curled end of the paper wall
       } else {
-        const top = V === "low" ? 1.74 : 1.48; // just under the top of that version's divider
-        const [ax, az] = toWorld(V === "low" ? 404 : 409, 508);
-        put(scene, reg(new THREE.BoxGeometry(0.8, 0.025, 0.025)), 0x1d1b18, 0.5, ax + 0.4, top, az);
-        nameSign("Den", V === "low" ? 429 : 434, 508, top - 0.17, top, Math.PI, 0.7, 0.22);
+        nameSign("Clubhouse", 618, 443.5, 1.45, 1.7, Math.PI, 0.86, 0.24, true); // flat across two folds of the screen
+        nameSign("Den", 413.8, 525.9, 1.5, 1.74, Math.atan2(22, -12), 0.46, 0.2, true);
       }
       nameSign("Hideout", 357, 450.5, 1.55, 2.3, 0, 0.9, 0.26, true); // grey back wall
       // Nest: on the outer face of the divider between the Clubhouse and the Nest, seen on the way in
-      if (V === "low") nameSign("Nest", 656, 455.5, 1.45, 1.8, Math.PI, 0.8, 0.24, true);
-      else nameSign("Nest", V === "medium" ? 634 : 633, V === "medium" ? 452.5 : 451, 1.3, 1.6, Math.atan2(-9, -14), 0.7, 0.22, true);
+      if (HI) nameSign("Nest", 637, 459, 1.3, 1.6, Math.atan2(-0.5, -0.86), 0.7, 0.22, true);
+      else if (V === "low") nameSign("Nest", 592.2, 510, 1.5, 1.74, Math.atan2(-22, -12), 0.46, 0.2, true); // on the Den | Nest screen
+      else nameSign("Nest", 598.5, 520.5, 1.25, 1.48, Math.atan2(-0.86, -0.51), 0.55, 0.2, true); // on the curled end of the Den | Nest wall
     } else {
       nameSign("Treehouse", 515, 194, 1.95, 2.2, Math.PI, 1.5, 0.4);
       nameSign("Clubhouse", 587, 320, 1.85, 2.3, Math.atan2(515 - 587, 200 - 320)); // horizontal like the others, turned to face the entrance door
@@ -2900,7 +2897,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         [183, 200, 370, 225], [372, 194, 410, 231], [172, 284, 346, 328], [183, 387, 410, 419], [105, 405, 183, 419], [380, 293, 402, 315],
         [411, 360, 429, 430],
       );
-      if (V !== "low") BLOCK.push(HI ? [464, 420, 541, 438] : [477, 422, 527, 436]); // planter
+      if (V !== "low") BLOCK.push(HI ? [492, 420, 569, 438] : [505, 422, 555, 436]); // planter
       if (!HI) BLOCK.push([414, 328, 440, 361]); // the small tables under the whiteboard
       if (!HI) BLOCK.push([670, 370, 685, 445], [312, 450, 402, 462], [619 + LX, 277 + LY, 661 + LX, 385 + LY], [569 + LX, 285 + LY, 595 + LX, 311 + LY], [547 + LX, 323 + LY, 573 + LX, 349 + LY], [569 + LX, 361 + LY, 595 + LX, 387 + LY]);
       if (OPT) BLOCK.push([413, 198, 434, 237]); // small table under the emergency kit
@@ -2909,14 +2906,15 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       DISCS.length = 0;
       DISCS.push([628, 180, 14]);
       if (!HI) {
-        DISCS.push([612 + LX, 415 + LY, 19]); // the leather lounge chair
-        DISCS.push([575 + LX, 299 + LY, 11], [575 + LX, 317 + LY, 11], [575 + LX, 346 + LY, 11], [575 + LX, 366 + LY, 11]);
+        DISCS.push([594 + LX, 416 + LY, 19]); // the leather lounge chair
+        DISCS.push([575 + LX, 319 + LY, 13], [575 + LX, 345 + LY, 13]); // the lift-top table
         for (const [px, py] of sideTables) DISCS.push([px, py, 8]);
-        DISCS.push([634, 250, 9]);
+        DISCS.push([368, 562, 11], [388, 562, 11]); // the white low table in the Hideout
+        DISCS.push([645, 207, 9]);
       }
       for (const [px, py] of armBeans) DISCS.push([px, py, 21]);
       if (HI) for (const [x, y] of NEST_CHAIRS) DISCS.push([x, y, 20]);
-      if (HI) for (const [x, y] of NEST_TABLES) DISCS.push([x, y, 8]);
+      if (HI) for (const [x, y] of [...NEST_TABLES, ...HIDE_TABLES]) DISCS.push([x, y, 8]);
       else DISCS.push([636, 549, 22], [662, 495, 22]);
       if (HI) {
         for (const [x, y] of catmull(SOFA, 6)) DISCS.push([x, y, 18]);
@@ -3025,11 +3023,11 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       // same seat numbers as before (the people stories use them); unused ones are moved out of reach
       const away = (i: number) => { SEATS[i].x = -999; SEATS[i].y = -999; };
       const at = (i: number, x: number, y: number, more: Partial<Seat> = {}) => Object.assign(SEATS[i], { x, y }, more);
-      if (HI) { at(0, 648, 294); at(1, 655, 322); at(2, 648, 352); at(3, 630, 376, { face: Math.atan2(-22, -44), out: [-30, -18] }); }
+      if (HI) { at(0, 642, 296); at(1, 647, 324); at(2, 642, 352); at(3, 636, 374, { face: Math.atan2(-46, -40), out: [-32, -14] }); }
       else if (OPT) { at(0, 640 + LX, 305 + LY); at(1, 640 + LX, 331 + LY); at(2, 640 + LX, 357 + LY); }
       away(4);
       if (!HI) {
-        at(3, 612 + LX, 415 + LY, { face: Math.atan2(-40, -47), out: [-32, -26] });
+        at(3, 594 + LX, 416 + LY, { face: Math.atan2(-22, -48), out: [-32, -26] });
         at(5, 476, 497); at(6, 528, 497); at(7, 502, 497); at(8, 476, 532); at(9, 528, 532); at(10, 502, 532);
         away(11); away(13);
         // seats 11 to 13 are placed with the bean bags below
@@ -3878,7 +3876,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     <div ref={rootRef} className="absolute inset-0 select-none [&:fullscreen]:bg-background">
       <div ref={mountRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {ZONES.map((z) => (
+        {!variant && ZONES.map((z) => (
           <div
             key={z.name}
             ref={(el) => { zoneRefs.current[z.name] = el; }}

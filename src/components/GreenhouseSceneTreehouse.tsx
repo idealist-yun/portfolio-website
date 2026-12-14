@@ -2448,7 +2448,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     }
 
     // options page: every Hideout bean bag is the armchair one; [x, y, the way it faces]
-    const armBeans: [number, number, number][] = V === "low" ? [[352, 505, 0.5]] : V === "medium" ? [[335, 488, 0.75], [380, 547, -1.57]] : [[378, 476, -1.57], [378, 526, -1.57], [335, 549, -0.7]]; // High: all turned out to the glass, so nobody sits face to face
+    const armBeans: [number, number, number][] = V === "low" ? [[352, 505, 0.5]] : V === "medium" ? [[335, 488, 0.75], [380, 547, -1.57]] : [[326, 472, -0.23], [386, 496, -0.79], [384, 556, -1.27]]; // High: a fan along the wall and divider, all looking out to the south-west corner
 
     // ---------- Pond: a soft blue rug and four bean bags near the floor ----------
     {

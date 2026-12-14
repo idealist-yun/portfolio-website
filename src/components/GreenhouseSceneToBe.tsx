@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { isTouch, watchOnScreen } from "./sceneMobile";
 
 /*
  * Stylized model of the Gregory College House Greenhouse and the spaces around
@@ -110,7 +111,7 @@ export default function GreenhouseSceneToBe({ embed = false }: { embed?: boolean
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch() ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     mount.appendChild(renderer.domElement);
@@ -121,6 +122,9 @@ export default function GreenhouseSceneToBe({ embed = false }: { embed?: boolean
     camera.position.set(0, 13.5, 18.5);
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    // a finger moving up or down scrolls the page; sideways turns the model, two fingers zoom
+    renderer.domElement.style.touchAction = "pan-y";
+    const screen = watchOnScreen(mount);
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.minDistance = 8;
@@ -135,7 +139,7 @@ export default function GreenhouseSceneToBe({ embed = false }: { embed?: boolean
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(-6, 14, 8);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(isTouch() ? 1024 : 2048, isTouch() ? 1024 : 2048);
     sun.shadow.camera.left = -12;
     sun.shadow.camera.right = 12;
     sun.shadow.camera.top = 9;
@@ -2057,6 +2061,7 @@ export default function GreenhouseSceneToBe({ embed = false }: { embed?: boolean
 
     let raf = 0;
     const tick = () => {
+      if (!screen.on) { raf = requestAnimationFrame(tick); return; }
       stepYou(performance.now());
       for (const c of curtains) {
         if (c.cur === c.target) continue;
@@ -2099,7 +2104,9 @@ export default function GreenhouseSceneToBe({ embed = false }: { embed?: boolean
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
+      screen.stop();
       renderer.dispose();
+      renderer.forceContextLoss();
       disposables.forEach((d) => d.dispose());
       mats.forEach((m) => m.dispose());
       glassMat.dispose();

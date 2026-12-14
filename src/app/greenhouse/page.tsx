@@ -7,6 +7,7 @@ import GreenhouseScene from "@/components/GreenhouseScene";
 import GreenhouseSceneToBe from "@/components/GreenhouseSceneToBe";
 import GreenhouseSceneTreehouse from "@/components/GreenhouseSceneTreehouse";
 import GreenhouseOptions from "@/components/GreenhouseOptions";
+import { LazyScene } from "@/components/sceneMobile";
 
 export const metadata: Metadata = {
   title: "The Greenhouse — Ian Lee",
@@ -82,8 +83,8 @@ export default function GreenhousePage() {
         </div>
       </div>
       <section className="relative h-[72vh] min-h-[420px] w-full overflow-hidden border-y border-border">
-        <GreenhouseScene />
-        <p className="pointer-events-none absolute bottom-4 left-6 text-xs text-muted">
+        <LazyScene><GreenhouseScene /></LazyScene>
+        <p className="pointer-events-none absolute bottom-4 left-6 hidden text-xs text-muted sm:block">
           Drag to rotate · scroll to zoom · tap a red dot for a photo · not to scale
         </p>
       </section>
@@ -171,8 +172,8 @@ export default function GreenhousePage() {
         </div>
       </div>
       <section className="relative h-[72vh] min-h-[420px] w-full overflow-hidden border-y border-border">
-        <GreenhouseSceneToBe />
-        <p className="pointer-events-none absolute bottom-4 left-6 text-xs text-muted">
+        <LazyScene><GreenhouseSceneToBe /></LazyScene>
+        <p className="pointer-events-none absolute bottom-4 left-6 hidden text-xs text-muted sm:block">
           Drag to rotate · scroll to zoom · tap a red dot for a photo · not to scale
         </p>
       </section>
@@ -239,8 +240,8 @@ export default function GreenhousePage() {
         </div>
       </div>
       <section className="relative h-[72vh] min-h-[420px] w-full overflow-hidden border-y border-border">
-        <GreenhouseSceneTreehouse />
-        <p className="pointer-events-none absolute bottom-4 left-6 max-w-[40%] text-xs text-muted">
+        <LazyScene><GreenhouseSceneTreehouse /></LazyScene>
+        <p className="pointer-events-none absolute bottom-4 left-6 hidden max-w-[40%] text-xs text-muted sm:block">
           Drag to rotate · scroll to zoom · not to scale · sun angles for Philadelphia, building orientation assumed
         </p>
       </section>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { isTouch, watchOnScreen } from "./sceneMobile";
 import savedLayout from "./greenhouse-layout.json";
 import { RATIONALE } from "@/data/treehouseRationale";
 import { STORIES, type Beat } from "@/data/treehouseStories";
@@ -203,6 +204,26 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
   const [dots, setDots] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
+  // small screens and touch devices get a lighter set of controls
+  const [compact, setCompact] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const [canFull, setCanFull] = useState(true);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      setCompact(el.clientWidth < 640);
+      setTouch(isTouch());
+      setCanFull(!!document.fullscreenEnabled);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    const cv = mountRef.current?.querySelector("canvas");
+    if (cv) cv.style.touchAction = walking || full || editing ? "none" : "pan-y";
+  }, [walking, full, editing]);
   useEffect(() => {
     const f = () => setFull(document.fullscreenElement === rootRef.current);
     document.addEventListener("fullscreenchange", f);
@@ -332,7 +353,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch() ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     mount.appendChild(renderer.domElement);
@@ -343,6 +364,9 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
     camera.position.set(1.2, 13.5, 19);
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    // a finger moving up or down scrolls the page; sideways turns the model, two fingers zoom
+    renderer.domElement.style.touchAction = "pan-y";
+    const screen = watchOnScreen(mount);
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.minDistance = 3;
@@ -356,7 +380,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
     const sun = new THREE.DirectionalLight(0xffffff, 2.1);
     sun.position.set(-6, 14, 8);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(isTouch() ? 2048 : 4096, isTouch() ? 2048 : 4096);
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = 0.012;
     scene.add(sun);
@@ -3646,7 +3670,11 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
       const h = mount.clientHeight;
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      if (!touched && mode === "orbit") {
+      if (!touched && mode === "orbit" && camera.aspect < 0.9) {
+        // phone held upright: aim at the Treehouse itself and let the kitchen run off the side
+        controls.target.set(2.6, 0.2, 3.2);
+        camera.position.copy(controls.target).addScaledVector(dir0, dist0 * 1.55);
+      } else if (!touched && mode === "orbit") {
         const narrow = camera.aspect < 1.9;
         const k = narrow ? Math.min(2.4, 1.9 / camera.aspect) : 1;
         controls.target.set(1.2, 0.2, 2.4);
@@ -3682,7 +3710,12 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
         const vw = VIEWS[k];
         if (!vw) return;
         touched = true;
-        fly = { t: new THREE.Vector3(...vw.target), p: new THREE.Vector3(...vw.pos) };
+        const t = new THREE.Vector3(...vw.target), p = new THREE.Vector3(...vw.pos);
+        if (camera.aspect < 0.9) {
+          if (k === "overview") t.set(2.6, 0.2, 3.2);
+          p.sub(new THREE.Vector3(...vw.target)).multiplyScalar(k === "overview" ? 1.55 : 1.4).add(t);
+        }
+        fly = { t, p };
       },
       flyTo: (t, p) => {
         touched = true;
@@ -4049,6 +4082,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
 
     let raf = 0;
     const tick = () => {
+      if (!screen.on) { raf = requestAnimationFrame(tick); return; }
       if (fly && mode === "orbit") {
         controls.target.lerp(fly.t, 0.08);
         camera.position.lerp(fly.p, 0.08);
@@ -4114,7 +4148,9 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
+      screen.stop();
       renderer.dispose();
+      renderer.forceContextLoss();
       disposables.forEach((d) => d.dispose());
       mats.forEach((m) => m.dispose());
       glassMat.dispose();
@@ -4205,7 +4241,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
         </div>
       )}
       {review && (
-        <div className="absolute left-4 top-14 flex max-w-[300px] flex-col gap-1.5">
+        <div className={`absolute flex max-w-[300px] flex-col gap-1.5 ${compact ? "left-2 top-12" : "left-4 top-14"}`}>
           <button
             onClick={() => { setCommenting((c) => !c); setDraft(null); setDrawOn(false); }}
             className={`self-start rounded-full border px-3 py-1 text-[12px] font-semibold shadow transition-colors ${commenting ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent"}`}
@@ -4351,57 +4387,68 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
           </div>
         </div>
       )}
-      <div className="absolute left-4 top-4 flex max-w-[60%] flex-wrap gap-1.5">
+      <div className={`absolute flex gap-1.5 ${compact ? "inset-x-2 top-2 flex-nowrap overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "left-4 top-4 max-w-[60%] flex-wrap"}`}>
         {Object.entries(VIEWS).map(([k, vw]) => (
           <button
             key={k}
             onClick={() => { setView(k); viewApi.current?.go(k); }}
-            className={`rounded-full border px-3 py-1 text-[12px] font-medium shadow transition-colors ${view === k ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"}`}
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-medium shadow transition-colors ${view === k ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"}`}
           >
             {vw.label}
           </button>
         ))}
       </div>
 
-      <div className="absolute right-4 top-4 flex flex-col items-end gap-2">
+      <div className={`absolute flex flex-col items-end ${compact ? "right-2 top-12 gap-1.5" : "right-4 top-4 gap-2"}`}>
         <button
           onClick={() => (walking ? avatarApi.current?.stop() : avatarApi.current?.start())}
-          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed || compact ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
         >
-          {walking ? "Exit  ·  Esc" : "Take control of YOU"}
+          {walking ? (touch ? "Exit" : "Exit  ·  Esc") : "Take control of YOU"}
         </button>
+        {compact && (
+          <button
+            onClick={() => setMenu((m) => !m)}
+            aria-expanded={menu}
+            className="rounded-full border border-border bg-surface/95 px-3 py-1.5 text-[12px] font-medium text-foreground shadow"
+          >
+            {menu ? "Close" : "More"}
+          </button>
+        )}
+        {(!compact || menu) && (
+          <>
         <button
           onClick={toggleSound}
-          className={`rounded-full border font-medium shadow transition-colors ${sound ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          className={`rounded-full border font-medium shadow transition-colors ${sound ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed || compact ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
         >
           Sound: {sound ? "on" : "off"}
         </button>
-        <button
+        {canFull && <button
           onClick={toggleFull}
-          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed || compact ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
         >
           {full ? "Exit full screen" : "Full screen"}
-        </button>
+        </button>}
         <button
           onClick={() => { setDots((d) => !d); setSel(null); setWhy(false); }}
-          className={`rounded-full border font-medium shadow transition-colors ${dots ? "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent" : "border-accent bg-accent text-white"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          className={`rounded-full border font-medium shadow transition-colors ${dots ? "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent" : "border-accent bg-accent text-white"} ${embed || compact ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
         >
           {dots ? "Hide red dots" : "Show red dots"}
         </button>
         {!walking && (
           <button
             onClick={() => { if (storyId) storyApi.current?.stop(); setStoriesOpen((o) => !o); setSel(null); setWhy(false); }}
-            className={`rounded-full border font-medium shadow transition-colors ${storiesOpen || storyId ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+            className={`rounded-full border font-medium shadow transition-colors ${storiesOpen || storyId ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed || compact ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
           >
             People stories
           </button>
         )}
-        {walking && !locked && (
+        {walking && !locked && !touch && (
           <p className="max-w-[220px] rounded-md bg-accent px-3 py-2 text-right text-[11px] font-medium leading-relaxed text-white shadow">
             Click the view to capture the mouse, then look around with your trackpad
           </p>
         )}
-        {walking && (
+        {walking && !touch && (
           <p className="max-w-[220px] rounded-md bg-surface/90 px-3 py-2 text-right text-[11px] leading-relaxed text-muted shadow">
             W A S D or arrows to move · mouse / trackpad to look · E to sit, work the curtain and door{variant ? "" : ", or start the robot vacuum"} · R at a whiteboard to draw · F to read why the nearest part looks this way
           </p>
@@ -4414,7 +4461,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
               if (next) { setDots(false); setStoriesOpen(false); setCommenting(false); }
               editApi.current?.set(next);
             }}
-            className={`rounded-full border font-medium shadow transition-colors ${editing ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+            className={`rounded-full border font-medium shadow transition-colors ${editing ? "border-accent bg-accent text-white" : "border-border bg-surface/95 text-foreground hover:border-accent hover:text-accent"} ${embed || compact ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
           >
             {editing ? "Done moving" : "Move furniture"}
           </button>
@@ -4443,20 +4490,22 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
         )}
         <button
           onClick={() => setNames((n) => !n)}
-          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
+          className={`rounded-full border border-border bg-surface/95 font-medium text-foreground shadow transition-colors hover:border-accent hover:text-accent ${embed || compact ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-sm"}`}
         >
           Names: {names ? "on" : "off"}
         </button>
+          </>
+        )}
       </div>
 
-      <div className="absolute bottom-4 right-4 w-[min(92%,340px)] rounded-lg border border-border bg-surface/95 p-3 shadow-xl">
+      <div className={`absolute rounded-lg border border-border bg-surface/95 shadow-xl ${compact ? "inset-x-2 bottom-2 p-2" : "bottom-4 right-4 w-[min(92%,340px)] p-3"} ${compact && (walking || sel !== null || storiesOpen || storyId) ? "hidden" : ""}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex gap-1">
             {DATES.map((d, i) => (
               <button
                 key={d.id}
                 onClick={() => setDateIdx(i)}
-                className={`rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${i === dateIdx ? "border-accent bg-accent text-white" : "border-border text-foreground hover:border-accent hover:text-accent"}`}
+                className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${i === dateIdx ? "border-accent bg-accent text-white" : "border-border text-foreground hover:border-accent hover:text-accent"}`}
               >
                 {d.label}
               </button>
@@ -4537,13 +4586,13 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
       {walking && hint && (
         <button
           onClick={() => avatarApi.current?.sit()}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-accent"
+          className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground/90 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-accent ${touch || compact ? "bottom-32" : "bottom-6"}`}
         >
-          {hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : hint === "curtain-open" ? "Press E to open the curtain" : hint === "door-close" ? "Press E to close the door" : hint === "door-open" ? "Press E to open the door" : hint === "guard" ? "Press E to talk to the guard" : hint === "ent-close" ? "Press E to close the entrance door" : hint === "ent-open" ? "Press E to open the entrance door" : hint === "vac-on" ? "Press E to start the robot vacuum" : "Press E to stop the robot vacuum"}
+          {(hint === "sit" ? "Press E to sit" : hint === "stand" ? "Press E to stand up" : hint === "curtain-close" ? "Press E to draw the curtain" : hint === "curtain-open" ? "Press E to open the curtain" : hint === "door-close" ? "Press E to close the door" : hint === "door-open" ? "Press E to open the door" : hint === "guard" ? "Press E to talk to the guard" : hint === "ent-close" ? "Press E to close the entrance door" : hint === "ent-open" ? "Press E to open the entrance door" : hint === "vac-on" ? "Press E to start the robot vacuum" : "Press E to stop the robot vacuum").replace(touch ? "Press E to" : "", touch ? "Tap to" : "")}
         </button>
       )}
-      {walking && (
-        <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1 sm:hidden" aria-hidden>
+      {walking && (touch || compact) && (
+        <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1" aria-hidden>
           {[["", ""], ["ArrowUp", "\u2191"], ["", ""], ["ArrowLeft", "\u21b6"], ["ArrowDown", "\u2193"], ["ArrowRight", "\u21b7"]].map(([k, label], i) =>
             k ? (
               <button

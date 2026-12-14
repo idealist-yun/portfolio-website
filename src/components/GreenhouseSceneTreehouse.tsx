@@ -1753,7 +1753,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
     if (OPT && !HI) {
       movable("lamp-1", () => floorLamp(668, 235)); // Clubhouse, just past the end of the sofa
       movable("lamp-2", () => floorLamp(316, 468)); // Hideout, in the corner beside the radiator
-      if (V !== "medium") movable("lamp-3", () => floorLamp(658, 430)); // Clubhouse side of the Nest wall, by the A/C (Medium has two lamps)
+      if (V !== "medium") movable("lamp-3", () => floorLamp(670, 506)); // inside the Nest, against the east glass between the two chairs (Medium has two lamps)
     }
     // small tables that are already in the greenhouse; x and z are world coordinates
     const tableGroup = (x: number, z: number) => {
@@ -2494,6 +2494,48 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
     }
     claim("planter", m_planter_tmp);
 
+    // potted fake plants around the room (options page, all three versions); x and z in world metres
+    const PLANTS: [x: number, z: number, kind: "tree" | "bush" | "mini", y: number, scale?: number][] = OPT
+      ? [
+          [6.2, -0.52, "bush", 0.04], // Clubhouse, the corner by the mosaic
+          [6.08, 6.74, "tree", 0.04], // Nest, south-east corner
+          [-0.36, 5.75, "bush", 0.04], // Hideout, where the west glass steps in
+          HI ? [1.75, 6.7, "mini", 1.05] : [2.6, 5.55, "mini", 0.74], // on the Den table
+          ...(V === "low" ? [[5.93, 3.15, "bush", 0.04, 0.85] as [number, number, "bush", number, number]] : []), // in front of the A/C, which only Low leaves in view
+        ]
+      : [];
+    PLANTS.forEach(([x, z, kind, y, scale = 1], n) => movable(`plant-${n + 1}`, () => {
+      let seed = 911 + n * 37; // its own sequence, so the other random details stay as they were
+      const rr = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.scale.setScalar(scale);
+      const greens = [0x3f7d3a, 0x4f9142, 0x2f6b3a, 0x6aa04f];
+      const potH = kind === "tree" ? 0.34 : kind === "bush" ? 0.26 : 0.11;
+      const potR = kind === "mini" ? 0.07 : 0.17;
+      put(g, reg(new THREE.CylinderGeometry(potR, potR * 0.74, potH, 24)), kind === "mini" ? 0xe9e4da : 0xb5754f, 0.85, 0, potH / 2, 0);
+      put(g, reg(new THREE.CylinderGeometry(potR * 0.91, potR * 0.91, 0.012, 24)), 0x3a2b1d, 1, 0, potH, 0);
+      const leafAt = (lx: number, ly: number, lz: number, r: number) => {
+        const lf = put(g, reg(new THREE.SphereGeometry(r, 8, 6)), greens[(rr() * greens.length) | 0], 0.8, lx, ly, lz);
+        lf.scale.set(1.35, 0.3, 0.85);
+        lf.rotation.set(rr() * 1.4 - 0.7, rr() * 6.3, rr() * 1.4 - 0.7);
+      };
+      if (kind === "tree") {
+        put(g, reg(new THREE.CylinderGeometry(0.018, 0.026, 0.75, 8)), 0x6d5233, 0.9, 0, potH + 0.37, 0);
+        for (let i = 0; i < 70; i++) {
+          const a = rr() * Math.PI * 2, d = Math.sqrt(rr()) * 0.24;
+          leafAt(Math.cos(a) * d, potH + 0.5 + rr() * 0.55, Math.sin(a) * d, 0.055 + rr() * 0.03);
+        }
+      } else {
+        const small = kind === "mini";
+        for (let k = 0; k < (small ? 40 : 80); k++) {
+          const a = rr() * Math.PI * 2, d = Math.sqrt(rr()) * (small ? 0.085 : 0.2);
+          leafAt(Math.cos(a) * d, potH + 0.02 + rr() * (small ? 0.12 : 0.3), Math.sin(a) * d, (small ? 0.025 : 0.045) + rr() * 0.015);
+        }
+      }
+      scene.add(g);
+    }));
+
     // ---------- Hidden Forest: tables and red chairs, as the team placed them ----------
     const m_den_table = count();
     if (HI) {
@@ -2987,6 +3029,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant, viewO
       else BLOCK.push([463, 492, 567, 537]);
       DISCS.length = 0;
       DISCS.push([628, 180, 14]);
+      for (const [x, z, kind] of PLANTS) { if (kind === "mini") continue; const [px, py] = toPlan(x, z); DISCS.push([px, py, 9]); }
       if (!HI) {
         DISCS.push([604, 228, 19]); // the leather lounge chair
         DISCS.push([575 + LX, 319 + LY, 13], [575 + LX, 345 + LY, 13]); // the lift-top table

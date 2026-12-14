@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Guided Arm dashboard</title>
+<style>
+:root{--border:#0000001a;--bg-neutral:#f1efe8;--radius:8px;--text-secondary:#666;--text-muted:#999;--bg-warning:#faeeda;--text-warning:#633806;--bg-success:#eaf3de;--text-success:#27500a}
+*{box-sizing:border-box}
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:20px;background:#faf9f5;color:#222;font-size:13px}
+.wrap{max-width:940px;margin:0 auto;background:#fff;border:0.5px solid var(--border);border-radius:12px;padding:16px}
+h1{font-size:18px;font-weight:500;margin:0}h2{font-size:15px;font-weight:500;margin:0 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+button,select,input[type=text]{border:0.5px solid #0004;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+input[type=text]{cursor:text;width:220px}button:hover{background:#0000000d}button.pri{background:#222;color:#fff;border-color:#222}button.pri:hover{background:#444}
+.ts{font-size:10px;fill:#666}.box{border:0.5px solid var(--border);border-radius:var(--radius);padding:10px}.lbl{color:var(--text-secondary);font-size:12px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:10px}.big{font-size:22px;font-weight:500}
+.ch{font-size:12px;padding:2px 8px;border-radius:var(--radius);white-space:nowrap}.ok{background:var(--bg-success);color:var(--text-success)}.out{background:var(--bg-warning);color:var(--text-warning)}
+.ob{padding:5px 8px;border-radius:var(--radius);margin-bottom:4px;background:var(--bg-neutral)}.ob.w{background:var(--bg-warning);color:var(--text-warning)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.row label{display:flex;gap:4px;align-items:center;cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;text-align:left;border-bottom:0.5px solid var(--border);font-weight:400}th{color:var(--text-secondary);font-size:12px}
+[hidden]{display:none!important}
+#hand3d{width:100%;height:340px;display:block;cursor:grab;touch-action:none}
+</style></head><body><div class="wrap">
+<div id="fileWarn" hidden style="background:#fcebeb;color:#791f1f;border-radius:8px;padding:10px 12px;margin-bottom:10px">This page was opened as a file, so it cannot run. Open it at http://localhost:8877/index.html instead.</div>
+<script>if(location.protocol==='file:')document.getElementById('fileWarn').hidden=false</script>
+<div class="top"><h1>Guided Arm: circle task dashboard</h1><span id="devChip" class="ch out">Device: not connected</span></div>
+
+<section id="sStart">
+<div id="demoBar" hidden style="margin:0 0 14px;padding:10px 12px;border:1px solid #d9d3c7;border-radius:8px;background:#faf7f0;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Web demo: no gripper is connected. Replay a real session recorded at the Dec 10 demo (right hand, 16 s) through the same pipeline.</span><button class="pri" id="bDemo">Replay recorded session</button></div>
+<h2>New session</h2>
+<div class="row"><input type="text" id="fName" placeholder="Name or code, e.g. P01"></div>
+<div class="row"><span class="lbl">Drawing hand</span><label><input type="radio" name="hand" value="R" checked> Right hand</label><label><input type="radio" name="hand" value="L"> Left hand</label></div>
+<div class="row"><span class="lbl">Who</span><label><input type="radio" name="role" value="baseline"> Healthy baseline</label><label><input type="radio" name="role" value="patient" checked> Patient</label></div>
+<div class="row"><button class="pri" id="bBegin">Begin session</button><span id="refInfo" class="lbl"></span></div>
+<div class="lbl" style="margin-bottom:10px">The task: draw the printed circle clockwise from the top. The session starts when both fins are closed and ends at the release button.</div>
+<h2 style="margin-top:14px">Saved sessions</h2>
+<div class="box"><table><thead><tr><th>Name</th><th>Hand</th><th>Who</th><th>Date</th><th>Time</th><th></th></tr></thead><tbody id="tbl"></tbody></table>
+<div style="margin-top:8px"><button id="bCsv">Export all as CSV</button></div></div>
+</section>
+
+<section id="sRun" hidden>
+<div class="top"><div><b id="runWho"></b> <span class="lbl" id="runSub"></span></div><div style="display:flex;gap:6px;align-items:center"><span id="chip" class="ch out">Waiting</span><button id="bCancel">Cancel</button></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px">
+<div class="card"><div class="lbl">Total time</div><div class="big" id="m1">0:00</div></div>
+<div class="card"><div class="lbl">Total pressure (3 base pads)</div><div class="big" id="m2">-</div><div class="lbl" id="m2s"></div></div>
+<div class="card"><div class="lbl">Forearm share</div><div class="big" id="m3">-</div><div class="lbl" id="m3s"></div></div>
+<div class="card"><div class="lbl">Right wrist share</div><div class="big" id="m4">-</div><div class="lbl" id="m4s"></div></div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px">
+<div class="box"><div class="lbl">Pressure center path (live)</div>
+<svg viewBox="0 0 240 220" width="100%"><g id="pg"></g></svg><div class="lbl" id="pcap">Where the load center moves. It is not the pen path.</div></div>
+<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="lbl" id="hmT">Live load on the support</span><button id="bMode">Show vs healthy</button></div>
+<canvas id="hand3d"></canvas><div class="lbl">Seen from the thumb side. Drag to rotate. Color shows load at the 6 sensors, not skin pressure. Hand model: "Rigged Hand" by J-Toastie, CC BY 3.0 (poly.pizza).</div></div></div>
+<div class="box" style="margin-bottom:12px"><div class="lbl" style="margin-bottom:6px">Each sensor: this session (blue) against the healthy range (green band)</div>
+<div id="mini" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div></div>
+<div class="box" style="margin-bottom:12px"><div class="lbl" style="margin-bottom:6px">Observations</div><div id="obs"><div class="lbl">Observations appear when the session ends.</div></div>
+<div class="lbl" style="margin-top:6px" id="refNote"></div></div>
+<div id="actions" hidden style="display:flex;gap:8px"><button class="pri" id="bSave">Save</button><button id="bRedo">Record again</button><button id="bDisc">Discard</button></div>
+</section>
+</div>
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+<script type="module">
+import * as THREE from './three/three.module.js';
+import {GLTFLoader} from './three/jsm/loaders/GLTFLoader.js';
+const $=id=>document.getElementById(id),DT=0.05,DUR=20,N=400;
+const NAMES=['Forearm','Left wrist','Right wrist','Palm pad','Left fin grip','Right fin grip'],SN=['Forearm','L wrist','R wrist','Palm','L fin','R fin'];
+const POS=[[0,9],[-4.8,-5],[4.8,-5],[0,0],[-3.9,0],[3.9,0]];
+const DEF=[[40,62,50],[28,52,38],[25,48,36],[30,60,45],[20,55,38],[20,55,36]],DEFTOT=[100,150];
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const el=(n,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);return e};
+const swap=v=>[v[0],v[2],v[1],v[3],v[5],v[4]];
+let cfg={name:'',hand:'R',role:'patient'},phase='idle',V=[[],[],[],[],[],[]],mode='live',cur=null;
+const load=()=>JSON.parse(localStorage.getItem('ga_sessions')||'[]'),store=a=>localStorage.setItem('ga_sessions',JSON.stringify(a));
+
+function normSeries(V,hand){return hand==='L'?[V[0],V[2],V[1],V[3],V[5],V[4]]:V}
+function getRef(){
+ const b=load().filter(s=>s.role==='baseline'),n=b.length;
+ if(n<3){const bands=DEF.map((d,k)=>{const c=[],h=(d[1]-d[0])/2;for(let i=0;i<=20;i++){const m=d[2]*(1+0.04*Math.sin(2*Math.PI*i/20*1.5+k));c.push([Math.max(0,m-h),m+h])}return c});
+  return{n,ph:true,S:DEF.map(d=>({lo:d[0],hi:d[1],m:d[2]})),tot:DEFTOT,bands}}
+ const ns=b.map(s=>normSeries(s.v,s.hand)),S=[];
+ // healthy range = average of the baselines, plus or minus the larger of 20% of it or twice their spread (few baselines, so not min to max)
+ const rng=ms=>{const m=mean(ms),sd=Math.sqrt(mean(ms.map(x=>(x-m)*(x-m)))),h=Math.max(0.2*m,2*sd);return{lo:Math.max(0,m-h),hi:m+h,m}};
+ for(let k=0;k<6;k++)S.push(rng(ns.map(v=>mean(v[k]))));
+ const tots=ns.map(v=>mean(v[0])+mean(v[1])+mean(v[2])),tr=rng(tots),bands=[];
+ for(let k=0;k<6;k++){const bk=[];for(let i=0;i<=20;i++){const vals=ns.map(v=>{const L=v[k].length,a=Math.floor(Math.max(0,(i-0.5)/20)*L),e=Math.floor(Math.min(1,(i+0.5)/20)*L);return mean(v[k].slice(a,Math.max(a+1,e)))});const r=rng(vals);bk.push([r.lo,r.hi])}bands.push(bk)}
+ return{n,ph:false,S,tot:[tr.lo,tr.hi],bands}}
+
+/* ---------- start screen ---------- */
+function renderStart(){
+ const r=getRef();$('refInfo').textContent=r.ph?'Healthy reference: '+r.n+' saved baselines. Placeholder values are used until 3 are saved.':'Healthy reference: '+r.n+' saved baselines.';
+ const t=$('tbl');t.textContent='';load().forEach((s,i)=>{const tr=document.createElement('tr');[s.name+(s.sim?' (fake)':''),s.hand==='L'?'Left':'Right',s.role==='baseline'?'Healthy':'Patient',s.date,Math.round(s.v[0].length*DT)+' s'].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td)});
+  const td=document.createElement('td'),b=document.createElement('button');b.textContent='Delete';b.onclick=()=>{const a=load();a.splice(i,1);store(a);renderStart()};td.appendChild(b);tr.appendChild(td);t.appendChild(tr)})}
+$('bBegin').onclick=()=>{const nm=$('fName').value.trim();if(!nm){$('fName').focus();$('fName').style.borderColor='#c33';return}
+ cfg={name:nm,hand:document.querySelector('input[name=hand]:checked').value,role:document.querySelector('input[name=role]:checked').value};beginRun()};
+$('bCsv').onclick=()=>{const rows=['id,name,hand,role,date,t,forearm,left_wrist,right_wrist,palm_pad,left_fin,right_fin'];load().forEach(s=>{for(let i=0;i<s.v[0].length;i++)rows.push([s.id,s.name,s.hand,s.role,s.date,(i*DT).toFixed(2),...s.v.map(a=>a[i])].join(','))});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='guided_arm_sessions.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),2000)};
+
+/* ---------- 3D hand ---------- */
+let R3=null;
+function init3d(){
+ try{const cv=$('hand3d'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,0.1,200);
+  sc.add(new THREE.HemisphereLight(0xffffff,0xd9c6b6,1.15));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(8,25,10);sc.add(dl);
+  const V3=(x,y,z)=>new THREE.Vector3(x,y,z);const world=new THREE.Group();sc.add(world);const mg=new THREE.Group();world.add(mg);const hg=new THREE.Group();mg.add(hg);
+  const skin=new THREE.MeshStandardMaterial({color:0xe3b090,roughness:0.62});
+  const cap=(r,len,x,y,z,sy,ry)=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(0.1,len-2*r),8,16),skin);m.rotation.x=Math.PI/2;m.scale.z=sy;m.position.set(x,y,z);if(ry){const g=new THREE.Group();g.add(m);g.position.set(x,y,z);m.position.set(0,0,0);g.rotation.y=ry;return g}return m};
+  const proc=new THREE.Group();hg.add(proc);let tgt=proc;
+  const sph=(r,p,sc,mat)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,22,16),mat||skin);m.position.set(...p);if(sc)m.scale.set(...sc);tgt.add(m);return m};
+  const tseg=(p,q,r1,r2,mat)=>{const a=V3(...p),b=V3(...q),d=b.clone().sub(a),L=d.length(),m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,L,22),mat||skin);m.position.copy(a.clone().add(b).multiplyScalar(0.5));m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());tgt.add(m);sph(r1,p,null,mat);sph(r2,q,null,mat)};
+  const fa=new THREE.Mesh(new THREE.CylinderGeometry(3.5,2.06,19,28),skin);fa.rotation.x=Math.PI/2;fa.scale.z=0.73;fa.position.set(0,1.9,8.7);hg.add(fa);
+  const wj=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),skin);wj.scale.set(2.06,1.5,1.5);wj.position.set(0,1.9,-0.8);hg.add(wj);
+  const ROLL=-45*Math.PI/180,P0=V3(0,1.9,-0.8);hg.rotation.z=ROLL;hg.position.set(0,1.9,0).sub(V3(0,1.9,0).applyAxisAngle(V3(0,0,1),ROLL));
+  const hand=new THREE.Group();hand.position.copy(P0);hand.rotation.x=0;hg.add(hand);
+  sph(1,[0,2.4,-5],[4.3,1.6,4.5]);sph(1,[0,2.2,-1.4],[3.4,1.5,3]);sph(1,[3.1,2.3,-3.9],[1.9,1.25,2.5]);sph(1,[-3.0,2.3,-4.2],[1.2,1.1,2.2]);
+  const nail=new THREE.MeshStandardMaterial({color:0xf2d3c2,roughness:0.35});
+  const fingers=[[[-2.2,2.7,-8.4],[-2.0,4.3,-10.0],[-0.9,2.3,-11.4],[1.0,0.9,0.78]],[[-0.6,2.6,-8.8],[-0.9,3.9,-10.3],[-0.05,0.95,-11.6],[1.02,0.92,0.8]],[[1.0,2.3,-8.6],[1.5,2.9,-10.0],[1.3,1.1,-9.2],[0.95,0.85,0.74]],[[2.6,2.1,-8.2],[3.0,2.4,-9.2],[2.8,1.0,-8.4],[0.82,0.74,0.64]]];
+  fingers.forEach(f=>{tseg(f[0],f[1],f[3][0],f[3][1]);tseg(f[1],f[2],f[3][1],f[3][2]);const nm=sph(1,[f[2][0],f[2][1]+0.55,f[2][2]+0.1],[0.5,0.18,0.62],nail)});
+  tseg([3.7,2.0,-3.2],[3.6,3.0,-7.6],1.25,1.05);tseg([3.6,3.0,-7.6],[0.9,1.9,-10.8],1.05,0.9);sph(1,[1.0,2.45,-10.6],[0.55,0.18,0.7],nail);
+  const penM=new THREE.MeshStandardMaterial({color:0x2a6fb5,roughness:0.4}),tipM=new THREE.MeshStandardMaterial({color:0xcfd2d6,metalness:0.6,roughness:0.3});
+  const pen=new THREE.Group(),pb=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,12.8,24),penM),pc=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.06,1.2,24),tipM),pt=new THREE.Mesh(new THREE.SphereGeometry(0.5,20,12),penM);
+  pb.position.y=7.6;pc.position.y=0.6;pt.position.y=14;pen.add(pb,pc,pt);pen.position.set(0.186-0.28,-3.458,-15.407).sub(P0);pen.quaternion.setFromUnitVectors(V3(0,1,0),V3(-0.3326,0.5861,0.7388).normalize());pen.visible=false;hand.add(pen);
+  new GLTFLoader().load('models/rigged_hand.glb',g=>{try{
+   const m=g.scene,rest={};m.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){o.material=skin;o.frustumCulled=false}if(o.isBone)rest[o.name]=o.quaternion.clone()});
+   m.scale.setScalar(6.2);m.position.set(0,0,0);m.rotation.set(0,1.5*Math.PI,0);m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V3(0,0,1),Math.PI));const r0=hg.rotation.z,p0=hg.position.clone();hg.rotation.z=0;hg.position.set(0,0,0);hg.add(m);hg.updateMatrixWorld(true);
+   const wp=V3(0,0,0);m.getObjectByName('HandMain').getWorldPosition(wp);hg.worldToLocal(wp);m.position.set(-wp.x,1.8-wp.y,-0.8-wp.z);hand.add(m);m.position.sub(P0);m.position.x-=0.28;hg.rotation.z=r0;hg.position.copy(p0);
+   const pose=(curl,th)=>{const L=['F_lower','F_middle','F_tip'];m.traverse(o=>{if(o.isBone)o.quaternion.copy(rest[o.name])});
+    for(const f in curl)curl[f].forEach((a,i)=>{m.getObjectByName(f+L[i]).rotation.z+=a});
+    ['ThumbRoot','ThumbMiddle','ThumbTop'].forEach((n,i)=>{const b=m.getObjectByName(n);b.quaternion.copy(rest[n]).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...th[i])))});m.updateMatrixWorld(true)};
+   // tripod pen grip, solved so index pad, thumb pad, middle finger side and the web all touch the pen without passing through it
+   pose({Index:[-0.5658,-0.5174,-0.1415],Middle:[-0.6739,-0.8952,-0.5373],Ring:[-1.1,-1.35,-0.7],Pinky:[-1.2,-1.35,-0.7]},[[1.153,-0.107,-0.9578],[-0.9168,1.1217,-0.2205],[0,0,-0.5404]]);pen.visible=true;
+   m.updateMatrixWorld(true);proc.visible=false;
+   // forearm: cut the model's rounded wrist end off and attach one smooth forearm surface to the cut edge
+   try{world.updateMatrixWorld(true);const hm=m.getObjectByName('Hand'),g2=hm.geometry,ps=g2.attributes.position,nr=g2.attributes.normal,tv=V3(0,0,0);
+    const hl=i=>{hm.getVertexPosition(i,tv);hm.localToWorld(tv);return hand.worldToLocal(tv.clone())};const HL=[];for(let i=0;i<ps.count;i++)HL.push(hl(i));
+    // radial normals near the wrist (so hand and forearm shade the same at the join)
+    const sk=hm.skeleton,si=g2.attributes.skinIndex,sw=g2.attributes.skinWeight;let ref=-1;for(let i=0;i<ps.count;i++)if(sk.bones[si.getX(i)].name==='HandMain'&&sw.getX(i)>0.99&&HL[i].z>-1.5){ref=i;break}
+    const b0=HL[ref],cl=[];for(let k=0;k<3;k++){const o=ps.getComponent(ref,k);ps.setComponent(ref,k,o+0.001);cl.push(hl(ref).sub(b0).divideScalar(0.001));ps.setComponent(ref,k,o)}
+    const NT=new THREE.Matrix3().set(cl[0].x,cl[1].x,cl[2].x,cl[0].y,cl[1].y,cl[2].y,cl[0].z,cl[1].z,cl[2].z).transpose();
+    const ZC=-2.4;const fixN=C=>{for(let i=0;i<ps.count;i++){const p=HL[i];if(p.z<=ZC-1.6)continue;const w=Math.min(1,(p.z-(ZC-1.6))/1.2),n=V3(nr.getX(i),nr.getY(i),nr.getZ(i)).lerp(V3(p.x-C.x,p.y-C.y,0).normalize().applyMatrix3(NT).normalize(),w).normalize();nr.setXYZ(i,n.x,n.y,n.z)}nr.needsUpdate=true};
+    // drop triangles past the cut
+    const ix=g2.index.array,keep=[];for(let t=0;t<ix.length;t+=3){const zc=(HL[ix[t]].z+HL[ix[t+1]].z+HL[ix[t+2]].z)/3;if(zc<ZC)keep.push(ix[t],ix[t+1],ix[t+2])}g2.setIndex(keep);
+    // boundary loop of the cut (weld split vertices by position)
+    const wmap=new Map(),rep=new Int32Array(ps.count);for(let i=0;i<ps.count;i++){const k=[ps.getX(i),ps.getY(i),ps.getZ(i)].map(x=>Math.round(x*1e5)).join(',');if(!wmap.has(k))wmap.set(k,i);rep[i]=wmap.get(k)}
+    const ec=new Map(),ek=(a,b)=>a<b?a+'_'+b:b+'_'+a;for(let t=0;t<keep.length;t+=3)for(let k=0;k<3;k++){const a=rep[keep[t+k]],b=rep[keep[t+(k+1)%3]],kk=ek(a,b);ec.set(kk,(ec.get(kk)||0)+1)}
+    const adj=new Map();for(const [kk,c] of ec)if(c===1){const [a,b]=kk.split('_').map(Number);(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)}
+    const seen=new Set(),loops=[];for(const s0 of adj.keys()){if(seen.has(s0))continue;const L=[s0];seen.add(s0);let pv=-1,cu=s0;for(;;){const nx=adj.get(cu).find(x=>x!==pv&&!seen.has(x));if(nx===undefined)break;L.push(nx);seen.add(nx);pv=cu;cu=nx}loops.push(L)}
+    loops.sort((a,b)=>b.length-a.length);
+    let loop=loops[0].map(i=>HL[i]);
+    const cen=loop.reduce((a,p)=>a.add(V3(p.x,p.y,0)),V3(0,0,0)).multiplyScalar(1/loop.length);
+    let area=0;for(let i=0;i<loop.length;i++){const p=loop[i],q=loop[(i+1)%loop.length];area+=(p.x-cen.x)*(q.y-cen.y)-(q.x-cen.x)*(p.y-cen.y)}if(area<0)loop.reverse();fixN(cen);
+    const pts=[];const SUB=3;for(let i=0;i<loop.length;i++){const p=loop[i],q=loop[(i+1)%loop.length];for(let s=0;s<SUB;s++)pts.push(p.clone().lerp(q,s/SUB))}
+    let st=0;for(let i=1;i<pts.length;i++)if(Math.atan2(pts[i].y-cen.y,pts[i].x-cen.x)>=0&&Math.atan2(pts[i-1].y-cen.y,pts[i-1].x-cen.x)<0){st=i;break}
+    const R0=pts.slice(st).concat(pts.slice(0,st)),NB=R0.length,TH=R0.map(p=>Math.atan2(p.y-cen.y,p.x-cen.x)),RR=R0.map(p=>Math.hypot(p.x-cen.x,p.y-cen.y));
+    const zmax=Math.max(...R0.map(p=>p.z));const THu=[TH[0]];for(let k=1;k<NB;k++){let d=TH[k]-TH[k-1];if(d<-Math.PI)d+=2*Math.PI;if(d>Math.PI)d-=2*Math.PI;THu.push(THu[k-1]+d)}const UA=THu.map((_,k)=>THu[0]+2*Math.PI*k/NB);
+    const ell=(a,b,th)=>a*b/Math.hypot(b*Math.cos(th),a*Math.sin(th)),qh=hand.quaternion.clone(),toHg=v=>v.clone().applyQuaternion(qh).add(P0);
+    const sa=Math.max(...R0.map(p=>Math.abs(p.x-cen.x))),sb=Math.max(...R0.map(p=>Math.abs(p.y-cen.y)));const cw=V3(0,1.9,4.5),ce=V3(0,1.9,21.5),aw=Math.max(2.1,0.97*sa),bw=Math.max(1.56,0.97*sb),ae=Math.max(3.1,aw),be=Math.max(2.6,bw);const ss=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
+    const srt=TH.map((t,k)=>[t,RR[k]]).sort((a,b)=>a[0]-b[0]);const rAt=A=>{let t=Math.atan2(Math.sin(A),Math.cos(A));for(let i=0;i<srt.length;i++){const p=srt[i],q=srt[(i+1)%srt.length],t0=p[0],t1=i+1<srt.length?q[0]:q[0]+2*Math.PI;let tt=t<t0&&i+1===srt.length?t+2*Math.PI:t;if(tt>=t0&&tt<=t1)return p[1]+(q[1]-p[1])*(t1>t0?(tt-t0)/(t1-t0):0)}const q=srt[0],p=srt[srt.length-1];return (p[1]+q[1])/2};
+    const P=[];const ring=f=>{for(let k=0;k<NB;k++){const v=f(k);P.push(v.x,v.y,v.z)}};
+    ring(k=>toHg(R0[k]));
+    // short straight run in the hand's direction, then ease into the forearm ellipse and the muscle profile
+    const c0=toHg(V3(cen.x,cen.y,zmax)),N1=14,N2=24;
+    for(let j=1;j<=N1;j++){const s=j/N1,bl=ss(0,1,s),u=ss(0,1,j/5),c=c0.clone().lerp(cw,s),q=qh.clone().slerp(new THREE.Quaternion(),bl);ring(k=>{const A=(1-u)*THu[k]+u*UA[k],r0=(1-u)*RR[k]+u*rAt(A),r=(1-bl)*r0+bl*ell(aw,bw,A);const off=V3(r*Math.cos(A),r*Math.sin(A),0);const base=j<=2?toHg(V3(cen.x+off.x,cen.y+off.y,R0[k].z+(zmax-R0[k].z+0.3*j)*(j/2))):off.applyQuaternion(q).add(c);return base})}
+    for(let j=1;j<=N2;j++){const s=j/N2,a=aw+(3.75-aw)*ss(0.12,0.72,s)-(3.75-ae)*ss(0.78,1,s),b=bw+(3.05-bw)*ss(0.12,0.72,s)-(3.05-be)*ss(0.78,1,s),c=cw.clone().lerp(ce,s);ring(k=>{const r=ell(a,b,UA[k]);return V3(c.x+r*Math.cos(UA[k]),c.y+r*Math.sin(UA[k]),c.z)})}
+    const NR=P.length/3/NB,ia=[];for(let it=0;it<24;it++){const Q=P.slice();for(let j=1;j<=10;j++)for(let k=0;k<NB;k++){const id=(j*NB+k)*3,nb=[(j*NB+(k+1)%NB)*3,(j*NB+(k+NB-1)%NB)*3,((j-1)*NB+k)*3,((j+1)*NB+k)*3];for(let c=0;c<3;c++){const av=(Q[nb[0]+c]+Q[nb[1]+c]+Q[nb[2]+c]+Q[nb[3]+c])/4;P[id+c]=Q[id+c]*0.5+av*0.5}}}for(let j=0;j<NR-1;j++)for(let k=0;k<NB;k++){const a=j*NB+k,b=j*NB+(k+1)%NB,c=(j+1)*NB+k,d=(j+1)*NB+(k+1)%NB;ia.push(a,b,c,b,d,c)}
+    const ci=P.length/3;P.push(ce.x,ce.y,ce.z);for(let k=0;k<NB;k++)ia.push((NR-1)*NB+k,(NR-1)*NB+(k+1)%NB,ci);
+    const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ag.setIndex(ia);ag.computeVertexNormals();
+    const an=ag.attributes.normal,qi=qh.clone().invert(),NTn=NT;for(let j=0;j<4;j++)for(let k=0;k<NB;k++){const f=4*NB+k;an.setXYZ(j*NB+k,an.getX(f),an.getY(f),an.getZ(f))}
+    // hand normals near the seam take the forearm's own seam normals (by angle), fading back to the model's over 1.6 units
+    const ringN=A=>{let best=0,bd=9;for(let k=0;k<NB;k++){let d=Math.abs(Math.atan2(Math.sin(TH[k]-A),Math.cos(TH[k]-A)));if(d<bd){bd=d;best=k}}return V3(an.getX(best),an.getY(best),an.getZ(best)).applyQuaternion(qi)};
+    for(let i=0;i<ps.count;i++){const p=HL[i];if(p.z<=ZC-2.4)continue;const w=Math.min(1,(p.z-(ZC-2.4))/1.6),s3=w*w*(3-2*w),tn=ringN(Math.atan2(p.y-cen.y,p.x-cen.x)).applyMatrix3(NTn).normalize(),o=V3(nr.getX(i),nr.getY(i),nr.getZ(i)),n=o.lerp(tn,s3).normalize();nr.setXYZ(i,n.x,n.y,n.z)}nr.needsUpdate=true;
+    const armMesh=new THREE.Mesh(ag,skin);hg.add(armMesh);fa.visible=false;wj.visible=false;buildPaint([hm,armMesh]);
+   }catch(e){console.warn('forearm build failed',e)}draw3()}catch(e){console.warn(e)}},undefined,e=>console.warn('hand model failed',e));
+  const heat=new THREE.Group();world.add(heat);const OFF=V3(1.5,0,3);mg.position.copy(OFF);heat.position.copy(OFF);
+  const mk=(txt)=>{const c=document.createElement('canvas');c.width=128;c.height=128;const t=new THREE.CanvasTexture(c);return{c,t}};
+  const gtex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.5,'rgba(255,255,255,0.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+  const LOUT=[[0,-1,0],[-0.45,-1.3,0],[0.45,-1.3,0],[0,-1,0],[-1,0,0],[1,0,0]];  // wrist labels pushed further down so they clear the fin labels
+  // labels sit just off the skin at each sensor; the color itself is painted into the skin (vertex colors)
+  const hs=POS.map((p,k)=>{const cv2=document.createElement('canvas');cv2.width=256;cv2.height=128;const tx=new THREE.CanvasTexture(cv2),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false}));sp.scale.set(6.4,3.2,1);sp.visible=false;sp.renderOrder=2;heat.add(sp);return{sp,cv:cv2,tx,lp:null,od:V3(...LOUT[k])}});
+  const SKIN=new THREE.Color(0xe3b090);let paint=null,lastItems=null,mirrorSx=1;
+  function placeLabels(){hs.forEach(h=>{if(h.lp)h.sp.position.set(h.lp.x*mirrorSx,h.lp.y,h.lp.z)})}
+  // show a label only when its side of the arm faces the camera
+  function labelVis(){world.updateMatrixWorld(true);const pw=V3(0,0,0);hs.forEach(h=>{if(!h.lp){h.sp.visible=false;return}h.sp.getWorldPosition(pw);const d=V3(h.od.x*mirrorSx,h.od.y,h.od.z).applyQuaternion(world.quaternion);h.sp.visible=d.dot(cam.position.clone().sub(pw).normalize())>-0.12})}
+  // where each sensor touches the arm (support frame, before mirroring): ray from the support side onto the skin
+  // 0 forearm, 1 left wrist (A5), 2 right wrist (A7) on either side under the wrist, 3 palm (A6) under the palm (Hannah's final names)
+  const RAYS=[[[0,-30,11],[0,1,0]],[[-1.4,-30,0.8],[0,1,0]],[[1.4,-30,0.8],[0,1,0]],[[0,-30,-6.2],[0,1,0]],[[-30,1.9,0.8],[1,0,0]],[[30,1.9,0.8],[-1,0,0]]];
+  function buildPaint(meshes){const kr=world.rotation.y,ks=mg.scale.x;world.rotation.y=0;mg.scale.x=1;world.updateMatrixWorld(true);
+   const rc=new THREE.Raycaster(),toW=v=>mg.localToWorld(v.clone()),toL=v=>mg.worldToLocal(v.clone());
+   const hits=RAYS.map(([o,d],k)=>{const od=V3(...d);for(const sh of [0,0.6,-0.6,1.2,-1.2]){const oo=V3(...o);if(d[1])oo.x+=sh;else oo.y+=sh;const ow=toW(oo),dw=toW(oo.clone().add(od)).sub(ow).normalize();rc.set(ow,dw);const h=rc.intersectObjects(meshes,false)[0];if(h){const p=toL(h.point);hs[k].lp=p.clone().addScaledVector(hs[k].od,2.0);return p}}return null});
+   const tv=V3(0,0,0),SG=[2.0,1.3,1.3,1.9,1.6,1.6];
+   paint=meshes.map(me=>{const n=me.geometry.attributes.position.count,W=hits.map(()=>new Float32Array(n));for(let i=0;i<n;i++){if(me.isSkinnedMesh)me.getVertexPosition(i,tv);else tv.fromBufferAttribute(me.geometry.attributes.position,i);const p=toL(me.localToWorld(tv.clone()));hits.forEach((h,k)=>{if(!h)return;const d2=p.distanceToSquared(h);W[k][i]=Math.exp(-d2/(2*SG[k]*SG[k]))})}
+    const col=new Float32Array(n*3);for(let i=0;i<n;i++){col[3*i]=SKIN.r;col[3*i+1]=SKIN.g;col[3*i+2]=SKIN.b}me.geometry.setAttribute('color',new THREE.BufferAttribute(col,3));return{me,W,n,col}});
+   skin.vertexColors=true;skin.color.set(0xffffff);skin.needsUpdate=true;world.rotation.y=kr;mg.scale.x=ks;world.updateMatrixWorld(true);placeLabels();if(lastItems)applyItems(lastItems);else draw3()}
+  function applyItems(items){lastItems=items;if(paint){const cs=items.map(it=>new THREE.Color(it.col));for(const P of paint){const c=P.col;for(let i=0;i<P.n;i++){let r=SKIN.r,g=SKIN.g,b=SKIN.b;for(let k=0;k<items.length;k++){const a=Math.min(0.92,items[k].op*1.15*P.W[k][i]);if(a<0.004)continue;r+=(cs[k].r-r)*a;g+=(cs[k].g-g)*a;b+=(cs[k].b-b)*a}c[3*i]=r;c[3*i+1]=g;c[3*i+2]=b}P.me.geometry.attributes.color.needsUpdate=true}}
+   items.forEach((it,k)=>{const h=hs[k],g=h.cv.getContext('2d');g.clearRect(0,0,256,128);g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='rgba(255,255,255,0.9)';g.fillStyle='#111';if(it.txt){g.font='bold 44px sans-serif';g.strokeText(it.txt,128,52);g.fillText(it.txt,128,52)}g.font='34px sans-serif';g.strokeText(SN[k],128,100);g.fillText(SN[k],128,100);h.tx.needsUpdate=true});draw3()}
+  const RY0=1.9,view={ry:RY0,rx:0.25,d:50,ty:3.5};function setCam(){const d=view.d;cam.position.set(0,view.ty+d*Math.cos(1.45+view.rx),d*Math.sin(1.45+view.rx));cam.lookAt(0,view.ty,0);dl.position.copy(cam.position).add(V3(6,22,0));world.rotation.y=view.ry}
+  let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',()=>drag=null);
+  cv.addEventListener('pointermove',e=>{if(!drag)return;view.ry=Math.max(-3.4,Math.min(3.4,view.ry+(e.clientX-drag[0])*0.008));view.rx=Math.max(-0.75,Math.min(0.6,view.rx+(e.clientY-drag[1])*0.004));drag=[e.clientX,e.clientY];setCam();draw3()});
+  function size(){const w=cv.clientWidth||300,h=cv.clientHeight||340;rd.setPixelRatio(Math.min(2,window.devicePixelRatio||1));rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  function draw3(){labelVis();rd.render(sc,cam)}
+  R3={hg,hs,setCam,size,draw3,set:applyItems};
+  R3.mirror=left=>{mg.scale.x=left?-1:1;mirrorSx=left?-1:1;mg.position.x=heat.position.x=left?-OFF.x:OFF.x;placeLabels();view.ry=left?-RY0:RY0;view.rx=0.25;setCam();draw3()};size();setCam();draw3();window.addEventListener('resize',()=>{size();draw3()})
+ }catch(e){R3=null;$('hand3d').style.display='none';$('hand3d').insertAdjacentHTML('afterend','<div class="lbl">3D view unavailable on this browser.</div>')}}
+
+/* ---------- run screen ---------- */
+function setChip(t,ok){const c=$('chip');c.textContent=t;c.className='ch '+(ok?'ok':'out')}
+function beginRun(){phase='waiting';mode='live';V=[[],[],[],[],[],[]];$('sStart').hidden=true;$('sRun').hidden=false;$('actions').hidden=true;
+ $('runWho').textContent=cfg.name;$('runSub').textContent=(cfg.hand==='L'?'Left hand':'Right hand')+' · '+(cfg.role==='baseline'?'Healthy baseline':'Patient');
+ setChip('Waiting for both fins to close',false);$('bMode').textContent='Show vs healthy';$('hmT').textContent='Live load on the support';
+ $('obs').innerHTML='<div class="lbl">Observations appear when the session ends.</div>';['m1','m2','m3','m4'].forEach(i=>$(i).textContent=i=='m1'?'0:00':'-');['m2s','m3s','m4s'].forEach(i=>$(i).textContent='');
+ if(!R3)init3d();R3&&(R3.mirror(cfg.hand==='L'),R3.size());buildMini();paintAll()}
+function buildMini(){const ref=getRef(),m=$('mini');m.textContent='';NAMES.forEach((nm,k)=>{const d=document.createElement('div');d.style.cssText='border:0.5px solid var(--border);border-radius:8px;padding:6px 8px';
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:500"></span><span class="ch" style="display:none"></span></div><svg viewBox="0 0 200 90" width="100%"></svg>';d.children[0].children[0].textContent=nm;const sv=d.children[1];
+ const b=ref.bands[k],up=[],dn=[];b.forEach((p,i)=>{const x=(20+i/20*175).toFixed(1);up.push(x+','+(80-Math.min(100,p[1])*0.7).toFixed(1));dn.unshift(x+','+(80-Math.max(0,p[0])*0.7).toFixed(1))});
+ sv.appendChild(el('polygon',{points:up.concat(dn).join(' '),fill:'#9FE1CB','fill-opacity':0.6}));sv.appendChild(el('line',{x1:20,y1:10,x2:20,y2:80,stroke:'#888780','stroke-opacity':0.4}));sv.appendChild(el('line',{x1:20,y1:80,x2:195,y2:80,stroke:'#888780','stroke-opacity':0.4}));
+ sv.appendChild(el('polyline',{points:'',fill:'none',stroke:'#185FA5','stroke-width':1.6,id:'pl'+k}));m.appendChild(d)})}
+const nV=()=>normSeries(V,cfg.hand);
+function cards(){const n=V[0].length;$('m1').textContent=Math.floor(n*DT/60)+':'+('0'+Math.floor(n*DT%60)).slice(-2);if(n<5)return;const ref=getRef(),v=nV(),b=[mean(v[0]),mean(v[1]),mean(v[2])],tot=b[0]+b[1]+b[2],hm=ref.S[0].m+ref.S[1].m+ref.S[2].m;
+ $('m2').textContent=Math.round(tot);$('m2s').textContent='healthy range '+Math.round(ref.tot[0])+' to '+Math.round(ref.tot[1]);$('m3').textContent=Math.round(b[0]/tot*100)+'%';$('m3s').textContent='healthy average '+Math.round(ref.S[0].m/hm*100)+'%';
+ $('m4').textContent=Math.round(b[2]/tot*100)+'%';$('m4s').textContent='healthy average '+Math.round(ref.S[2].m/hm*100)+'%'}
+function smooth(a){return a.map((_,i)=>mean(a.slice(Math.max(0,i-2),i+3)))}
+const am=(a,lo,hi,mx)=>{let b=lo;for(let i=lo;i<=hi;i++)if(mx?a[i]>a[b]:a[i]<a[b])b=i;return b};
+const QN=['top to right','right to bottom','bottom to left','left to top'];
+const med5=a=>a.map((_,i)=>{const w=a.slice(Math.max(0,i-2),i+3).sort((p,q)=>p-q);return w[w.length>>1]});
+// Pen position estimated from the six pads, calibrated on 5 real circles (Yun test #1 to #5, Dec 10, right hand).
+// Each pad is compared with its own average this session (z-score; a median filter drops one-sample spikes), plus how much it
+// changed over the last 1 s. A fitted linear map turns those 12 numbers into X (left/right) and Y (up/down).
+// Held-out check: mean direction error about 40 degrees, against about 80 with the old fixed formula. Left hand: pads are mirrored.
+const CAL_W=[[0.2295,-0.0534],[0.052,0.0856],[-0.1483,-0.1594],[0.097,0.5335],[0.0959,-0.0379],[-0.0896,0.0612],[-0.2102,0.0132],[-0.1024,0.0421],[0.2146,0.0167],[-0.3508,-0.0609],[-0.0411,-0.0258],[0.0609,-0.0456],[-0.0149,-0.0044]],CAL_LAG=20;
+// Left hand: pads mirrored, map fitted on the 5 right-hand circles plus Ary test #1 (one left-hand circle, Dec 10). About 27 deg on that circle; only one left sample.
+const CAL_WL=[[0.1221, 0.0289], [0.1148, -0.0015], [-0.2577, -0.0351], [0.1428, 0.5632], [0.1011, 0.0266], [-0.048, -0.004], [-0.1963, 0.0624], [-0.1082, 0.0649], [0.2548, -0.0687], [-0.3599, -0.0873], [-0.068, -0.022], [0.0531, -0.0067], [-0.013, -0.0005]];
+function xy(){const n=V[0].length,ord=cfg&&cfg.hand==='L'?[0,2,1,3,5,4]:[0,1,2,3,4,5];
+ const Z=ord.map(k=>{const a=med5(V[k]),m=mean(a),sd=Math.max(0.3,Math.sqrt(mean(a.map(x=>(x-m)*(x-m)))));return smoothW(a.map(x=>(x-m)/sd),4)});
+ const W=cfg&&cfg.hand==='L'?CAL_WL:CAL_W,X=[],Y=[];for(let i=0;i<n;i++){const f=[];for(let k=0;k<6;k++)f.push(Z[k][i]);for(let k=0;k<6;k++)f.push(i>=CAL_LAG?Z[k][i]-Z[k][i-CAL_LAG]:0);f.push(1);
+  let x=0,y=0;f.forEach((v,q)=>{x+=v*W[q][0];y+=v*W[q][1]});X.push(x);Y.push(y)}return[X,Y]}
+const smoothW=(a,w)=>a.map((_,i)=>mean(a.slice(Math.max(0,i-w),i+w+1)));
+function detect(X,Y,fin){const n=X.length,res={anch:[0],ok:false,why:''};if(n<30){res.why='Collecting data.';return res}
+ const sx=smoothW(X,4),sy=smoothW(Y,4),xr=Math.max(...sx)-Math.min(...sx),yr=Math.max(...sy)-Math.min(...sy);res.sx=sx;res.sy=sy;
+ if(!fin)return res;
+ if(xr<0.1||yr<0.1){res.why='The load center moved too little';return res}
+ // one session = one circle: split it into four equal time quarters (top to right, right to bottom, bottom to left, left to top)
+ res.anch=[0,Math.round((n-1)/4),Math.round((n-1)/2),Math.round(3*(n-1)/4),n-1];
+ res.cx=(Math.max(...sx)+Math.min(...sx))/2;res.cy=(Math.max(...sy)+Math.min(...sy))/2;res.a=xr/2;res.b=yr/2;res.ok=true;return res}
+function warp(d){const A=d.anch,r=[];for(let i=0;i<=A[4];i++)r.push(Math.sqrt(Math.pow((d.sx[i]-d.cx)/d.a,2)+Math.pow((d.sy[i]-d.cy)/d.b,2)));
+ const pts=[];let mx=0,sum=0,mq=0;for(let q=0;q<4;q++){const s=A[q],e=A[q+1];for(let i=s;i<=e;i++){const t=(i-s)/Math.max(1,e-s),rr=r[i]-(r[s]*(1-t)+r[e]*t)+1;pts.push({th:(q+t)*90,r:Math.max(0.2,rr),q});const dv=Math.abs(rr-1)*100;sum+=dv;if(dv>mx){mx=dv;mq=q}}}
+ return{pts,mean:sum/pts.length,max:mx,mq}}
+function path(){const g=$('pg');g.textContent='';const CX=120,CY=110,R=78,P=(th,r)=>[CX+R*r*Math.sin(th*Math.PI/180),CY-R*r*Math.cos(th*Math.PI/180)];
+ g.appendChild(el('rect',{x:5,y:3,width:230,height:214,rx:6,fill:'#faf9f5',stroke:'#0002'}));
+ g.appendChild(el('circle',{cx:CX,cy:CY,r:R,fill:'none',stroke:'#888780','stroke-dasharray':'4 4'}));
+ const [X,Y]=xy(),d=detect(X,Y,phase==='done');const done=phase==='done'&&d.ok?4:0;
+ if(d.sx){const sx=d.sx,sy=d.sy,n=sx.length,mx=(Math.max(...sx)+Math.min(...sx))/2,my=(Math.max(...sy)+Math.min(...sy))/2,hx=Math.max(0.15,(Math.max(...sx)-Math.min(...sx))/2),hy=Math.max(0.15,(Math.max(...sy)-Math.min(...sy))/2),
+  M=i=>[CX+R*0.95*(sx[i]-mx)/hx,CY-R*0.95*(sy[i]-my)/hy],pl=(a,b)=>{const pp=[];for(let i=a;i<b;i++)pp.push(M(i).map(v=>v.toFixed(1)).join(','));return pp.join(' ')};
+  const live=phase!=='done';g.appendChild(el('polyline',{points:pl(0,n),fill:'none',stroke:'#378ADD','stroke-width':live?1.5:1,'stroke-opacity':live?0.35:0.25}));
+  if(live){g.appendChild(el('polyline',{points:pl(Math.max(0,n-30),n),fill:'none',stroke:'#185FA5','stroke-width':2.5}));const c=M(n-1);g.appendChild(el('circle',{cx:c[0],cy:c[1],r:5,fill:'#185FA5'}))}}
+ if(d.ok&&phase==='done'){const w=warp(d);g.appendChild(el('polyline',{points:w.pts.map(p=>P(p.th,p.r).map(v=>v.toFixed(1)).join(',')).join(' '),fill:'none',stroke:'#185FA5','stroke-width':2}))}
+ [['N',0],['E',90],['S',180],['W',270]].forEach((q,i)=>{const p=P(q[1],1),hit=(i===0&&V[0].length>0)||(i>0&&done>=i)||(phase==='done'&&d.ok);g.appendChild(el('circle',{cx:p[0],cy:p[1],r:8,fill:hit?'#D85A30':'#fff',stroke:'#D85A30','stroke-width':1.5}));
+  const t=el('text',{x:p[0],y:p[1]+3.5,'text-anchor':'middle',class:'ts',style:'font-weight:600;fill:'+(hit?'#fff':'#D85A30')});t.textContent=q[0];g.appendChild(t)});
+  if(phase==='done'){if(d.ok){const w=warp(d);$('pcap').textContent='Dark blue line = this session placed on the ideal circle, one time quarter per side (N, E, S, W, clockwise from the top). Faint line = the raw load center path. Mean distance from the circle '+Math.round(w.mean)+'%, largest '+Math.round(w.max)+'% in the '+QN[w.mq]+' part.'}else $('pcap').textContent=d.why+' The path is not drawn.'}
+ else{$('pcap').textContent=V[0].length<30?'Waiting for data.':'Dot = where the load center is now; the dark line is the last 1.5 s. Draw one circle, then press release.'}}
+function heat(){if(!R3)return;const ref=getRef(),v=nV(),items=[];
+ for(let k=0;k<6;k++){const s=ref.S[k],cv=mean(v[k].slice(-5)),mn=mean(v[k]);let col,op,txt;
+  if(mode==='live'){col='#e24b4a';op=V[0].length?0.12+0.85*Math.min(1,cv/90):0;txt=V[0].length?String(Math.round(cv)):''}
+  else{const sc=mn>=s.m?(mn-s.m)/Math.max(1,s.hi-s.m):(mn-s.m)/Math.max(1,s.m-s.lo);col=sc>=0?'#e24b4a':'#378ADD';op=Math.min(0.9,0.1+0.8*Math.min(1,Math.abs(sc)/1.5));txt=(mn>=s.m?'+':'-')+Math.abs(Math.round(mn-s.m))}
+  items.push({col,op,txt})}R3.set(items)}
+function lines(){const v=nV();for(let k=0;k<6;k++){const e=$('pl'+k);if(e)e.setAttribute('points',v[k].map((x,i)=>(20+Math.min(1,i/N)*175).toFixed(1)+','+(80-Math.min(100,x)*0.7).toFixed(1)).join(' '))}}
+function chips(){const ref=getRef(),v=nV();NAMES.forEach((_,k)=>{const c=$('pl'+k).parentNode.parentNode.children[0].children[1],mn=mean(v[k]),s=ref.S[k],ok=mn>=s.lo&&mn<=s.hi;c.style.display='';c.className='ch '+(ok?'ok':'out');c.textContent=ok?'Within range':(mn>s.hi?'Above range':'Below range')})}
+function obs(){const ref=getRef(),v=nV(),o=$('obs');o.textContent='';const add=(t,w)=>{const d=document.createElement('div');d.className='ob'+(w?' w':'');d.textContent=t;o.appendChild(d)};
+ const mn=v.map(mean),tot=mn[0]+mn[1]+mn[2],hm=ref.S[0].m+ref.S[1].m+ref.S[2].m,lo=Math.round(ref.tot[0]),hi=Math.round(ref.tot[1]);
+ add(tot>=ref.tot[0]&&tot<=ref.tot[1]?'Total pressure on the base is within the healthy range ('+Math.round(tot)+').':'Total pressure on the base is '+(tot>ref.tot[1]?'above':'below')+' the healthy range ('+Math.round(tot)+' against '+lo+' to '+hi+').',tot<ref.tot[0]||tot>ref.tot[1]);
+ for(let k=0;k<3;k++){const sh=mn[k]/tot*100,hs=ref.S[k].m/hm*100;if(Math.abs(sh-hs)>=12)add(NAMES[k]+' takes '+Math.round(sh)+'% of the base load, against '+Math.round(hs)+'% typical.',true)}
+ let out=0;ref.S.forEach((s,k)=>{if(mn[k]<s.lo||mn[k]>s.hi){out++;add(NAMES[k]+(k>2?'':' pad')+' is '+(mn[k]>s.hi?'above':'below')+' the healthy range ('+Math.round(mn[k])+' against '+Math.round(s.lo)+' to '+Math.round(s.hi)+').',true)}});
+ if(!out)add('All six places are within the healthy range.');
+ const q=Math.floor(v[0].length/4),o1=Math.floor(v[0].length*0.1),f1=mean(v[0].slice(o1,o1+q)),f4=mean(v[0].slice(-q));if(f1>5&&f4/f1>=1.15)add('Forearm pressure rose '+Math.round((f4/f1-1)*100)+'% during the task.',true);
+ const a=mn[4],b=mn[5];if(Math.max(a,b)>2*Math.min(a,b)&&Math.max(a,b)>25)add((a>b?'Left':'Right')+' fin grip is more than twice the other side.',true);
+ {const [X,Y]=xy(),d=detect(X,Y,true);if(d.ok){const w=warp(d);add('The circle is split into four equal time quarters, from fins closing to release.',false);add('The path stays within '+Math.round(w.mean)+'% of the ideal circle on average; the largest departure is '+Math.round(w.max)+'% in the '+QN[w.mq]+' part.',w.max>25)}else add('No clear movement of the load center ('+d.why+'). The circle is not estimated.',false)}
+ $('refNote').textContent='Healthy reference: '+ref.n+' saved baselines'+(ref.ph?' (placeholder values until 3 are saved)':'')+(cfg.hand==='L'?'. Left-hand session mirrored to the right-hand frame':'')+'. Sensor units, not newtons. Not a diagnosis.'}
+function paintAll(){cards();path();heat();lines();if(phase==='done'){chips();obs()}}
+
+/* ---------- data feed (real device calls feed) ---------- */
+let wasMeasuring=false;
+function feed(s){if($('sRun').hidden||phase==='done')return;
+ if(s.state===2){if(phase==='waiting'){phase='measuring';V=[[],[],[],[],[],[]];setChip('Measuring: both fins closed',true)}s.v.forEach((x,k)=>V[k].push(x));if(V[0].length%2===0)paintAll();else cards()}
+ else if(phase==='measuring'){finish()}
+ else if(s.state===1&&phase==='waiting')setChip('Fins closing',false)}
+function finish(){phase='done';setChip('Finished: release pressed',true);mode='vs';$('bMode').textContent='Show live load';$('hmT').textContent='Difference from healthy (red = more, blue = less)';$('actions').hidden=false;$('actions').style.display='flex';buildMini();paintAll()}
+$('bMode').onclick=()=>{mode=mode==='live'?'vs':'live';$('bMode').textContent=mode==='live'?'Show vs healthy':'Show live load';$('hmT').textContent=mode==='live'?'Live load on the support':'Difference from healthy (red = more, blue = less)';heat()};
+$('bCancel').onclick=()=>{stopSim();phase='idle';$('sRun').hidden=true;$('sStart').hidden=false;renderStart()};
+$('bSave').onclick=()=>{const a=load(),d=new Date();a.push({id:'S'+Date.now(),name:cfg.name,hand:cfg.hand,role:cfg.role,date:d.toISOString().slice(0,16).replace('T',' '),v:V.map(x=>x.map(y=>Math.round(y*10)/10)),sim:simUsed});store(a);simUsed=false;$('bCancel').click()};
+$('bRedo').onclick=()=>{stopSim();beginRun()};
+$('bDisc').onclick=()=>{stopSim();$('bCancel').click()};
+
+let simUsed=false;function stopSim(){}  // the development simulator was removed for the final version
+
+/* ---------- live device (receiver.py: board WiFi -> this page) ---------- */
+let devN=0,devLast=0,devSrc='board';
+function devText(){const age=(Date.now()-devLast)/1000,ok=devLast&&age<1.5,c=$('devChip');c.textContent=!devLast?'Device: waiting for the gripper':ok?'Device: live'+(devSrc==='fake'?' (fake board)':''):'Device: no data for '+Math.round(age)+' s';c.className='ch '+(ok?'ok':'out')}
+function showDemo(){const d=$('demoBar');d.hidden=false;d.style.display='flex';$('devChip').textContent='Device: not connected (web demo)'}
+let demoT=null;$('bDemo').onclick=()=>{fetch('demo_session.json').then(r=>r.json()).then(seq=>{cfg={name:'Demo replay (Dec 10)',hand:'R',role:'patient'};beginRun();let i=0;clearInterval(demoT);
+ demoT=setInterval(()=>{if(i>=seq.length||$('sRun').hidden){clearInterval(demoT);return}const r=seq[i++];feed({state:r[0],v:r.slice(1)})},50)})};
+fetch('/status',{cache:'no-store'}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('json')?r.json():null).then(j=>{if(!j||!j.receiver){showDemo();return}devSrc=j.source;devText();setInterval(devText,1000);
+ const es=new EventSource('/stream');es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}devN++;devLast=Date.now();feed({state:m.state,v:m.v})}}).catch(showDemo);
+renderStart();
+if(!localStorage.getItem('ga_sessions'))fetch('ga_sessions_seed.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{if(Array.isArray(a)&&a.length&&!localStorage.getItem('ga_sessions')){store(a);renderStart()}}).catch(()=>{});
+</script></body></html>

@@ -6,6 +6,7 @@ import SensoryPlan from "@/components/SensoryPlan";
 import GreenhouseScene from "@/components/GreenhouseScene";
 import GreenhouseSceneToBe from "@/components/GreenhouseSceneToBe";
 import GreenhouseSceneTreehouse from "@/components/GreenhouseSceneTreehouse";
+import GreenhouseOptions from "@/components/GreenhouseOptions";
 
 export const metadata: Metadata = {
   title: "The Greenhouse — Ian Lee",
@@ -32,16 +33,13 @@ export default function GreenhousePage() {
         <div className="mx-auto max-w-5xl">
           <Eyebrow>Final design · The Treehouse</Eyebrow>
           <p className="mt-2 max-w-xl text-sm text-foreground/70">
-            The Greenhouse, renamed and reorganized as four places: the Clubhouse, the Hideout, the Den and the Nest. Move the sun through the day and the fin wall draws light stripes across the Campfire.
+            The Greenhouse, renamed and reorganized as four places: the Clubhouse, the Hideout, the Den and the Nest. Three versions of the same plan, by budget.
           </p>
         </div>
       </div>
-      <section className="relative h-[72vh] min-h-[420px] w-full overflow-hidden border-y border-border">
-        <GreenhouseSceneTreehouse />
-        <p className="pointer-events-none absolute bottom-4 left-6 max-w-[40%] text-xs text-muted">
-          Drag to rotate · scroll to zoom · not to scale · sun angles for Philadelphia, building orientation assumed
-        </p>
-      </section>
+      <div className="pb-12">
+        <GreenhouseOptions publicPage />
+      </div>
 
       <section className="px-6 pb-16">
         <div className="mx-auto max-w-5xl space-y-12">
@@ -179,7 +177,7 @@ export default function GreenhousePage() {
         </p>
       </section>
 
-      <section className="px-6 pb-24 pt-14">
+      <section className="px-6 pb-16 pt-14">
         <div className="mx-auto max-w-5xl space-y-12">
           <div>
             <h2 className="font-serif text-sm font-bold uppercase tracking-[0.16em] text-accent">How the redesign was reasoned</h2>
@@ -231,6 +229,22 @@ export default function GreenhousePage() {
           </div>
         </div>
       </section>
+
+      <div className="px-6 pb-3">
+        <div className="mx-auto max-w-5xl">
+          <Eyebrow>Earlier design · The Treehouse</Eyebrow>
+          <p className="mt-2 max-w-xl text-sm text-foreground/70">
+            The Greenhouse, renamed and reorganized as four places: the Clubhouse, the Hideout, the Den and the Nest. Move the sun through the day and the fin wall draws light stripes across the Campfire.
+          </p>
+        </div>
+      </div>
+      <section className="relative h-[72vh] min-h-[420px] w-full overflow-hidden border-y border-border">
+        <GreenhouseSceneTreehouse />
+        <p className="pointer-events-none absolute bottom-4 left-6 max-w-[40%] text-xs text-muted">
+          Drag to rotate · scroll to zoom · not to scale · sun angles for Philadelphia, building orientation assumed
+        </p>
+      </section>
+      <div className="pb-24" />
     </div>
   );
 }

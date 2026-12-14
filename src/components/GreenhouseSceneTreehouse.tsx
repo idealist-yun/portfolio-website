@@ -155,7 +155,7 @@ const plainWho = (who: string) => who.replace(/^(Neurodivergent student|Student 
 export type TreehouseVariant = "low" | "medium" | "high";
 const VARIANT_LABEL: Record<TreehouseVariant, string> = { low: "Low", medium: "Medium", high: "High" };
 
-export default function GreenhouseSceneTreehouse({ embed = false, variant }: { embed?: boolean; variant?: TreehouseVariant } = {}) {
+export default function GreenhouseSceneTreehouse({ embed = false, variant, viewOnly = false }: { embed?: boolean; variant?: TreehouseVariant; viewOnly?: boolean } = {}) {
   // variant: the budget option shown on the hidden options page; the public page has none and shows the full design (High)
   const V: TreehouseVariant = variant ?? "high";
   MEASURED = !!variant; // the options page uses the measured room sizes; the public page keeps the old plan
@@ -1420,8 +1420,8 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
     // options page: nothing by the guard or across the mural, only the divider between the Clubhouse and the Nest
     if (OPT) FIN_A.splice(0, FIN_A.length, [684, 450], [662, 449], [642, 452], [628, 461], [618, 473]);
     // options High: the long wall is back, wrapping from the guard side round to the Nest
-    if (OPT && HI) FIN_A.splice(0, FIN_A.length, [600, 208], [652, 214], [676, 236], [682, 290], [682, 360], [672, 410], [656, 436], [646, 450], [634, 456]);
-    if (OPT && V === "medium") FIN_A.splice(0, FIN_A.length, [683, 366], [668, 373], [658, 392], [646, 424], [638, 444], [628, 456]);
+    if (OPT && HI) FIN_A.splice(0, FIN_A.length, [600, 208], [652, 214], [676, 236], [682, 290], [682, 360], [672, 410], [657, 434], [642, 445], [625, 452], [612, 463], [606, 478]);
+    if (OPT && V === "medium") FIN_A.splice(0, FIN_A.length, [683, 366], [668, 373], [658, 392], [646, 424], [636, 442], [624, 452], [612, 462], [608, 473]);
     const FIN_B: [number, number][] = !OPT ? [[597, 512], [595, 535], [595, 558], [595, 574]]
       : V === "medium" ? [[598, 510], [586, 522], [580, 544], [580, 574]] : [[580, 512], [578, 535], [578, 558], [578, 574]];
     const DIV_X = V === "low" ? 418 : V === "medium" ? 433 : 409; // Hideout | Den
@@ -1472,7 +1472,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
         return h0 + (h1 - h0) * (1 - Math.cos(f * Math.PI)) / 2;
       };
       const mA = count();
-      finWall(FIN_A, 2.1, 1.9, 22, 6, false, 8, HI ? curve([[0, 1.55], [0.2, 1.55], [0.4, 1.2], [0.55, 1.1], [0.68, 0.95], [0.85, 1.45], [1, 1.45]]) : undefined); // low, gentle waves: the mural and the framed prints stay in view
+      finWall(FIN_A, 2.1, 1.9, 22, 6, false, 8, HI ? curve([[0, 1.55], [0.18, 1.55], [0.36, 1.2], [0.49, 1.1], [0.61, 0.95], [0.76, 1.45], [1, 1.45]]) : undefined); // low, gentle waves: the mural and the framed prints stay in view
       claim("wall-clubhouse", mA);
       // divider between the Hidden Forest and the Cave: lower, so the glass room stays open
       movable("wall-nest", () => finWall(FIN_B, 1.3, 1.9, 22, 10, false, 8, HI ? curve([[0, 1.15], [1, 1.9]]) : undefined));
@@ -2626,7 +2626,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       fairy([[309, 455, 1.9], [309, 495, 1.9], [309, 532, 1.9]], 0.2); // Hideout, west glass
       fairy([[420, 572, 1.82], [462, 572, 1.82], [505, 572, 1.82], [548, 572, 1.82], [592, 572, 1.82]], 0.18); // Den, south glass
       fairy([[682, 452, 1.9], [682, 495, 1.9], [682, 535, 1.84], [682, 572, 1.78]], 0.18); // Nest, east glass
-      fairy([[682, 445, 1.75], [656, 437, 1.62], [634, 456, 1.55]], 0.04); // along the top of the Nest divider
+      fairy([[682, 445, 1.75], [656, 435, 1.62], [628, 450, 1.55], [606, 478, 1.55]], 0.04); // along the top of the Nest divider
       fairy([[492, 439, 0.66], [513, 439, 0.7], [533, 439, 0.66], [553, 439, 0.71], [569, 439, 0.66]], 0.06); // along the planter's front rim
 
       // the wooden tree in the corner between the Clubhouse and the Hideout
@@ -2811,7 +2811,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       }
       nameSign("Hideout", 357, 450.5, 1.55, 2.3, 0, 0.9, 0.26, true); // grey back wall
       // Nest: on the outer face of the divider between the Clubhouse and the Nest, seen on the way in
-      if (HI) nameSign("Nest", 640.5, 444.6, 1.28, 1.6, Math.atan2(-0.64, -0.77), 0.6, 0.2, true);
+      if (HI) nameSign("Nest", 646, 434.6, 1.28, 1.6, Math.atan2(-0.59, -0.81), 0.6, 0.2, true);
       else if (V === "low") nameSign("Nest", 572.2, 510, 1.5, 1.74, Math.atan2(-22, -12), 0.46, 0.2, true); // on the Den | Nest screen
       else nameSign("Nest", 582.5, 520.5, 1.25, 1.48, Math.atan2(-0.86, -0.51), 0.55, 0.2, true); // on the curled end of the Den | Nest wall
     } else {
@@ -3891,7 +3891,8 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
       const key = `treehouse-layout-v1:${V}`;
       const shipped = ((savedLayout as unknown) as Record<string, Record<string, Pose>>)[V] ?? {};
       let mine: Record<string, Pose> = {};
-      try { mine = JSON.parse(window.localStorage.getItem(key) ?? "{}") as Record<string, Pose>; } catch {}
+      // the public page shows the saved arrangement only, never what was tried out in this browser
+      if (!viewOnly) try { mine = JSON.parse(window.localStorage.getItem(key) ?? "{}") as Record<string, Pose>; } catch {}
       const put2 = (id: string, q: Pose) => { const g = items.get(id); if (g) { g.position.x = q[0]; g.position.z = q[1]; g.rotation.y = q[2]; } };
       for (const [id, q] of Object.entries({ ...shipped, ...mine })) put2(id, q);
       const settle = () => links.forEach((f) => f());
@@ -4405,7 +4406,7 @@ export default function GreenhouseSceneTreehouse({ embed = false, variant }: { e
             W A S D or arrows to move · mouse / trackpad to look · E to sit, work the curtain and door{variant ? "" : ", or start the robot vacuum"} · R at a whiteboard to draw · F to read why the nearest part looks this way
           </p>
         )}
-        {variant && !walking && (
+        {variant && !viewOnly && !walking && (
           <button
             onClick={() => {
               const next = !editing;

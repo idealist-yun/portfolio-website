@@ -22,8 +22,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;text-align:left;
 <script>if(location.protocol==='file:')document.getElementById('fileWarn').hidden=false</script>
 <div class="top"><h1>Guided Arm: circle task dashboard</h1><span id="devChip" class="ch out">Device: not connected</span></div>
 
+<div id="demoBar" hidden style="margin:0 0 14px;padding:10px 12px;border:1px solid #d9d3c7;border-radius:8px;background:#faf7f0;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Web demo: a real right-hand session recorded at the Dec 10 demo, compared with six healthy baseline circles.</span><button id="bDemo">Play the session again</button></div>
 <section id="sStart">
-<div id="demoBar" hidden style="margin:0 0 14px;padding:10px 12px;border:1px solid #d9d3c7;border-radius:8px;background:#faf7f0;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Web demo: no gripper is connected. Replay a real session recorded at the Dec 10 demo (right hand, 16 s) through the same pipeline.</span><button class="pri" id="bDemo">Replay recorded session</button></div>
 <h2>New session</h2>
 <div class="row"><input type="text" id="fName" placeholder="Name or code, e.g. P01"></div>
 <div class="row"><span class="lbl">Drawing hand</span><label><input type="radio" name="hand" value="R" checked> Right hand</label><label><input type="radio" name="hand" value="L"> Left hand</label></div>
@@ -288,9 +288,15 @@ let simUsed=false;function stopSim(){}  // the development simulator was removed
 /* ---------- live device (receiver.py: board WiFi -> this page) ---------- */
 let devN=0,devLast=0,devSrc='board';
 function devText(){const age=(Date.now()-devLast)/1000,ok=devLast&&age<1.5,c=$('devChip');c.textContent=!devLast?'Device: waiting for the gripper':ok?'Device: live'+(devSrc==='fake'?' (fake board)':''):'Device: no data for '+Math.round(age)+' s';c.className='ch '+(ok?'ok':'out')}
-function showDemo(){const d=$('demoBar');d.hidden=false;d.style.display='flex';$('devChip').textContent='Device: not connected (web demo)'}
-let demoT=null;$('bDemo').onclick=()=>{fetch('demo_session.json').then(r=>r.json()).then(seq=>{cfg={name:'Demo replay (Dec 10)',hand:'R',role:'patient'};beginRun();let i=0;clearInterval(demoT);
- demoT=setInterval(()=>{if(i>=seq.length||$('sRun').hidden){clearInterval(demoT);return}const r=seq[i++];feed({state:r[0],v:r.slice(1)})},50)})};
+let demoT=null,demoSeq=null;
+function demoResult(seq){cfg={name:'Demo session (Dec 10)',hand:'R',role:'patient'};beginRun();phase='measuring';V=[[],[],[],[],[],[]];
+ seq.forEach(r=>{if(r[0]===2)r.slice(1).forEach((x,k)=>V[k].push(x))});finish();demoUi()}
+function demoUi(){$('actions').hidden=true;$('actions').style.display='none';$('bCancel').style.display='none';$('chip').textContent='Recorded session';$('devChip').textContent='Web demo'}
+function showDemo(){const d=$('demoBar');d.hidden=false;d.style.display='flex';$('sStart').hidden=true;
+ const seed=localStorage.getItem('ga_sessions')?Promise.resolve():fetch('ga_sessions_seed.json').then(r=>r.json()).then(a=>{if(Array.isArray(a))store(a)}).catch(()=>{});
+ seed.then(()=>fetch('demo_session.json')).then(r=>r.json()).then(seq=>{demoSeq=seq;demoResult(seq)})}
+$('bDemo').onclick=()=>{if(!demoSeq)return;clearInterval(demoT);cfg={name:'Demo session (Dec 10)',hand:'R',role:'patient'};beginRun();$('bCancel').style.display='none';let i=0;
+ demoT=setInterval(()=>{if(i>=demoSeq.length){clearInterval(demoT);return}const r=demoSeq[i++];feed({state:r[0],v:r.slice(1)});if(phase==='done'){clearInterval(demoT);demoUi()}},50)};
 fetch('/status',{cache:'no-store'}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('json')?r.json():null).then(j=>{if(!j||!j.receiver){showDemo();return}devSrc=j.source;devText();setInterval(devText,1000);
  const es=new EventSource('/stream');es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}devN++;devLast=Date.now();feed({state:m.state,v:m.v})}}).catch(showDemo);
 renderStart();

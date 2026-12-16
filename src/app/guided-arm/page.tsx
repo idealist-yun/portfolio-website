@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Eyebrow } from "@/components/ui";
+import GuidedArmMechanism from "@/components/GuidedArmMechanism";
 
 export const metadata: Metadata = {
   title: "Guided Arm — Ian Lee",
@@ -141,6 +142,9 @@ export default function GuidedArmPage() {
               <li>With both fins closed, recording starts. The person draws the printed circle clockwise from the top.</li>
               <li>The release button opens the fins slowly and ends the session. The dashboard then shows the result against the healthy range.</li>
             </ol>
+            <div className="mt-8">
+              <GuidedArmMechanism />
+            </div>
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               <Photo src={`${G}/img/fins-open.jpg`} alt="A hand placed on the device with the fins still upright" caption="Hand in place, fins still open." />
               <Photo src={`${G}/img/session.jpg`} alt="Fins closed around the wrist while the circle is drawn, with the dashboard on a laptop behind" caption="Fins closed, circle in progress. The laptop behind shows the same session." />
@@ -163,12 +167,10 @@ export default function GuidedArmPage() {
           </div>
 
           <div>
-            <H2>Testing clips</H2>
-            <P>Short clips from the first full tests on Dec 8, before the side panels were added. Sound on.</P>
-            <div className="mt-8 grid gap-6 sm:grid-cols-3">
-              <Clip src={`${G}/v/clip_1709.mp4`} poster={`${G}/v/clip_1709.jpg`} caption="Hannah wiring the sensors on the open prototype." />
-              <Clip src={`${G}/v/clip_1710.mp4`} poster={`${G}/v/clip_1710.jpg`} caption="Hannah walks through the fin closing sequence." />
-              <Clip src={`${G}/v/clip_1712.mp4`} poster={`${G}/v/clip_1712.jpg`} caption="Walking through the setup, then a first drawing test." />
+            <H2>First drawing test</H2>
+            <P>The first full test on Dec 8, before the side panels were added: a walk through the setup, then the fins close and the first lines go down on paper. Sound on.</P>
+            <div className="mt-8 max-w-sm">
+              <Clip src={`${G}/v/clip_1712.mp4`} poster={`${G}/v/clip_1712.jpg`} caption="Dec 8, open-frame prototype." />
             </div>
           </div>
 
@@ -189,7 +191,7 @@ export default function GuidedArmPage() {
               />
             </div>
             <p className="mt-2 text-sm text-muted">
-              The real dashboard, running in your browser. With no device attached, press “Replay recorded session” to play a 16-second right-hand session recorded at the Dec 10 demo. The six saved sessions are the healthy baselines.{" "}
+              The real dashboard, running in your browser. It opens on the result of a 16-second right-hand session recorded at the Dec 10 demo, compared with six healthy baseline circles. “Play the session again” replays it at real speed.{" "}
               <a href={`${G}/dashboard/index.html`} target="_blank" rel="noopener noreferrer" className="text-accent underline">Open full screen</a>
             </p>
             <div className="mt-8 grid gap-6 sm:grid-cols-3">
@@ -211,13 +213,10 @@ export default function GuidedArmPage() {
           </div>
 
           <div>
-            <H2>More from the process</H2>
-            <div className="mt-6 grid gap-6 sm:grid-cols-3">
+            <H2>More from the demo</H2>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
               <Photo src={`${G}/img/session-2.jpg`} alt="Demo session seen from the side" />
               <Photo src={`${G}/img/session-4.jpg`} alt="Demo session with the dashboard on screen" />
-              <div className="flex aspect-[3/4] items-center justify-center rounded-lg border-2 border-dashed border-foreground/20 p-6 text-center text-sm text-muted">
-                Photos of earlier prototypes, print tests and the mold casting will be added here.
-              </div>
             </div>
           </div>
         </div>

@@ -8,6 +8,7 @@ import SensoryPlan from "@/components/SensoryPlan";
 import GreenhouseScene from "@/components/GreenhouseScene";
 import GreenhouseOptions from "@/components/GreenhouseOptions";
 import { LazyScene } from "@/components/sceneMobile";
+import TeaserVideo from "@/components/TeaserVideo";
 
 export const metadata: Metadata = {
   title: "The Greenhouse — Ian Lee",
@@ -99,6 +100,16 @@ export default function GreenhousePage() {
           </p>
         </div>
       </header>
+
+      <div className="px-6 pb-6">
+        <div className="mx-auto max-w-5xl">
+          <TeaserVideo
+            src="/images/greenhouse/treehouse-teaser.mp4"
+            poster="/images/greenhouse/treehouse-teaser-poster.jpg"
+            label="A 30 second night walkthrough of the Treehouse"
+          />
+        </div>
+      </div>
 
       <div id="model" className="scroll-mt-24">
         <GreenhouseOptions publicPage />
